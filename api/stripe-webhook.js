@@ -282,7 +282,7 @@ export default async function handler(req, res) {
 
       if (pt.email) {
         try {
-          const pe = clinicOrderEmail({ reference: m.reference, clinic: HYDRALYFE.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home, attached: !!form, paid: true });
+          const pe = clinicOrderEmail({ reference: m.reference, clinic: HYDRALYFE.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home, attached: !!form, paid: true, reviewed: false });
           await send({ from: process.env.ENQUIRY_FROM, to: [pt.email], reply_to: process.env.ENQUIRY_TO.split(',')[0], subject: pe.subject, html: pe.html, text: pe.text, ...(form ? { attachments: [form] } : {}) });
         } catch (e) { console.error('hydralyfe patient email failed:', e.message); }
       }
@@ -349,7 +349,7 @@ export default async function handler(req, res) {
 
       if (pt.email) {
         try {
-          const pe = clinicOrderEmail({ reference: m.reference, clinic: HYDRALYFE.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: allLines, home, attached: !!form, paid: true });
+          const pe = clinicOrderEmail({ reference: m.reference, clinic: HYDRALYFE.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: allLines, home, attached: !!form, paid: true, reviewed: false });
           await send({ from: process.env.ENQUIRY_FROM, to: [pt.email], reply_to: process.env.ENQUIRY_TO.split(',')[0], subject: pe.subject, html: pe.html, text: pe.text, ...(form ? { attachments: [form] } : {}) });
         } catch (e) { console.error('hydralyfe api patient email failed:', e.message); }
       }

@@ -151,7 +151,7 @@ const html = `<!DOCTYPE html>
   <div class="hero-inner">
     <span class="eyebrow">Hydralyfe — Blood Tests</span>
     <h1>Deeper insights.<br><span class="accent">Measurable</span> optimisation.</h1>
-    <p>Choose your panel, and a qualified nurse collects at your home, work or accommodation — or walk into any of 2,000+ collection centres nationally. Results reviewed, then straight to your Hydralyfe practitioner.</p>
+    <p>Choose your panel, and a qualified nurse collects at your home, work or accommodation — or walk into any of 2,000+ collection centres nationally. Results go straight to your Hydralyfe practitioner.</p>
   </div>
 </div>
 
@@ -254,7 +254,7 @@ ${cards}
         <div class="srow"><span>Collection</span><span class="sv" id="sMode">At-home nurse visit</span></div>
         <div class="srow" id="sFeeRow"><span>Home visit</span><span class="sv">$75.00</span></div>
         <div class="srow total"><span>Total</span><span class="sv" id="sTotal">—</span></div>
-        <div class="incl" id="sNote">Your pathology request form is issued electronically and emailed with your confirmation. Results are reviewed and sent to your Hydralyfe practitioner.</div>
+        <div class="incl" id="sNote">Your pathology request form is issued electronically and emailed with your confirmation. Results go straight to your Hydralyfe practitioner.</div>
         <button class="btn btn-primary paybtn" id="payBtn" type="button" disabled>Select a panel to continue</button>
         <div class="secure">Secure card payment via Stripe · Powered by Express Pathology</div>
         <div class="err-box" id="orderErr"></div>
@@ -288,10 +288,10 @@ ${cards}
     $('confList').innerHTML = wasHome
       ? ci('Payment received. A confirmation email with your pathology request form is on its way.') +
         ci('Our team will contact you within 4 hours to confirm the exact time of your visit — your nurse brings everything, nothing to print.') +
-        ci('Results are reviewed and sent to your Hydralyfe practitioner.')
+        ci('Results are sent straight to your Hydralyfe practitioner.')
       : ci('Payment received. A confirmation email with your pathology request form is on its way.') +
         ci('Print your request form and bring it with photo ID to any partner collection centre — no appointment needed.') +
-        ci('Results are reviewed and sent to your Hydralyfe practitioner.');
+        ci('Results are sent straight to your Hydralyfe practitioner.');
     $('formCard').style.display = 'none';
     $('summaryCard').style.display = 'none';
     $('confirmCard').classList.add('show');
