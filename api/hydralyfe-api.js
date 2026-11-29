@@ -35,17 +35,19 @@ const catalogue = () => ({
   currency: 'aud',
   billing: 'Orders are invoiced to Hydralyfe on one consolidated monthly invoice. No payment is taken from the patient.',
   home_visit_fee: HYDRALYFE.homeFee,
+  custom_markers: 'Orders may carry a "markers" array (up to 40 test names) instead of, or on top of, a panel code — for doctor-directed rechecks of specific markers. Custom markers are priced per marker on the monthly invoice.',
   panels: Object.entries(HYDRALYFE.panels).map(([code, p]) => ({
     code, name: p.n, price: p.p, gst_included: true, fasting: !!p.fasting, markers: p.lines
   }))
 });
 
 export default async function handler(req, res) {
-  // --- auth ---
-  const key = process.env.HYDRALYFE_API_KEY;
-  if (!key) return res.status(503).json({ error: 'API access is being set up. Contact express@expresspathology.com.au.' });
+  // --- auth (live key, or the sandbox key: validates everything, sends nothing) ---
+  const key = process.env.HYDRALYFE_API_KEY, testKey = process.env.HYDRALYFE_TEST_API_KEY;
+  if (!key && !testKey) return res.status(503).json({ error: 'API access is being set up. Contact express@expresspathology.com.au.' });
   const given = str(req.headers['x-api-key'], 200);
-  if (!given || !timingSafeEqual(sha(given), sha(key))) return res.status(401).json({ error: 'Invalid API key.' });
+  const isTest = !!(testKey && given && timingSafeEqual(sha(given), sha(testKey)));
+  if (!isTest && !(key && given && timingSafeEqual(sha(given), sha(key)))) return res.status(401).json({ error: 'Invalid API key.' });
 
   if (req.method === 'GET') return res.status(200).json(catalogue());
   if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return res.status(405).json({ error: 'Method not allowed' }); }
@@ -55,18 +57,25 @@ export default async function handler(req, res) {
   body = body || {};
   const action = str(body.action, 10);
 
+  // A request carries a panel code, a custom marker list, or both (panel + extra markers).
   const panelKey = str(body.panel, 20);
-  const panel = HYDRALYFE.panels[panelKey];
-  if (!panel) return res.status(400).json({ error: 'Unknown panel code. GET this endpoint for the catalogue.', panels: Object.keys(HYDRALYFE.panels) });
+  const panel = panelKey ? HYDRALYFE.panels[panelKey] : null;
+  if (panelKey && !panel) return res.status(400).json({ error: 'Unknown panel code. GET this endpoint for the catalogue.', panels: Object.keys(HYDRALYFE.panels) });
+  const markers = (Array.isArray(body.markers) ? body.markers : []).map((t) => str(t, 80)).filter(Boolean).slice(0, 40);
+  if (!panel && !markers.length) return res.status(400).json({ error: 'Provide a panel code, a markers list, or both.' });
   const home = ['home', 'mobile'].includes(str(body.collection, 10));
-  const total = panel.p + (home ? HYDRALYFE.homeFee : 0);
+  const total = (panel ? panel.p : 0) + (home ? HYDRALYFE.homeFee : 0);
+  const markerNote = markers.length ? 'Custom markers are priced per marker on the monthly invoice. Per-marker pricing on this endpoint is coming — it does not block ordering.' : undefined;
 
   if (action === 'quote') {
     return res.status(200).json({
-      panel: { code: panelKey, name: panel.n, price: panel.p },
+      panel: panel ? { code: panelKey, name: panel.n, price: panel.p } : null,
+      markers: markers.length ? markers : undefined,
+      markers_note: markerNote,
       collection: home ? 'home' : 'centre',
       home_visit_fee: home ? HYDRALYFE.homeFee : 0,
-      total, currency: 'aud', gst_included: true,
+      total, total_is_complete: !markers.length,
+      currency: 'aud', gst_included: true,
       billing: 'Invoiced to Hydralyfe monthly — no payment taken from the patient.'
     });
   }
@@ -90,33 +99,56 @@ export default async function handler(req, res) {
   if (!/^\d{4}$/.test(p.postcode)) return res.status(400).json({ error: 'patient.postcode must be 4 digits.' });
 
   const clinicRef = str(body.clinic_reference, 60);
+  const clinicName = str(body.clinic_name, 120);
+  const doctor = str(body.doctor, 120);
   const extraTests = (Array.isArray(body.extra_tests) ? body.extra_tests : []).map((t) => str(t, 80)).filter(Boolean).slice(0, 10);
+  const allMarkers = [...markers, ...extraTests];
+  const fasting = panel ? !!panel.fasting : str(body.fasting, 5) === 'true' || body.fasting === true;
   const preferred = [str(body.preferred_date, 10), str(body.preferred_time, 20)].filter(Boolean).join(', ');
-  const reference = 'HYD-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+  const reference = (isTest ? 'TEST-HYD-' : 'HYD-') + Math.random().toString(36).slice(2, 7).toUpperCase();
+  const itemsLabel = panel ? panel.n : 'Custom marker list';
+  const allLines = [...(panel ? panel.lines : []), ...allMarkers];
 
   // --- request form (commercial account: the lab bills Express, never the patient) ---
   let form = null, formError = '';
   try {
-    const items = [{ title: `${panel.n} — Hydralyfe`, lines: panel.lines }];
-    if (extraTests.length) items.push({ title: 'Additional tests (requested via LyfeHub)', lines: extraTests });
+    const items = [];
+    if (panel) items.push({ title: `${panel.n} — Hydralyfe`, lines: panel.lines });
+    if (allMarkers.length) items.push({ title: panel ? 'Additional markers (requested via LyfeHub)' : 'Requested markers — Hydralyfe (via LyfeHub)', lines: allMarkers });
     const bytes = await requestFormPdf({
-      reference, patient: p, items, fasting: !!panel.fasting,
+      reference, patient: p, items, fasting,
       billingLine: 'Commercial account order — do not bill the patient. Bill Express Pathology using the codes in the bottom-left of this form.',
       billingBanner: 'DO NOT BILL THE PATIENT · COMMERCIAL ACCOUNT ORDER · BILL EXPRESS PATHOLOGY USING THE CODES ABOVE',
-      notes: 'Hydralyfe order via LyfeHub — invoiced to Hydralyfe monthly, no payment due from the patient.'
+      notes: ['Hydralyfe order via LyfeHub — invoiced to Hydralyfe monthly, no payment due from the patient.',
+        doctor ? `Requested through ${doctor}${clinicName ? ', ' + clinicName : ''} (LyfeHub).` : (clinicName ? `Ordering clinic: ${clinicName} (LyfeHub).` : '')].filter(Boolean).join(' ')
     });
     form = { filename: `Pathology request form ${reference}.pdf`, content: Buffer.from(bytes).toString('base64') };
   } catch (e) { formError = e.message; console.error('hydralyfe api form failed:', e.message); }
 
+  // --- sandbox: full validation + a real request form render, but no emails and no order record ---
+  if (isTest) {
+    return res.status(201).json({
+      test: true, reference, status: 'accepted',
+      note: 'Sandbox order — validated and request form generated, but no emails were sent and no order was created.',
+      panel: panel ? { code: panelKey, name: panel.n, price: panel.p } : null,
+      markers: allMarkers.length ? allMarkers : undefined,
+      doctor: doctor || undefined, clinic_name: clinicName || undefined, clinic_reference: clinicRef || undefined,
+      collection: home ? 'home' : 'centre', total, currency: 'aud',
+      form_generated: !!form, form_error: formError || undefined
+    });
+  }
+
   // --- team email (system of record: failure here fails the order) ---
   const d = {
-    reference, clinic: HYDRALYFE.clinic, channel: 'LyfeHub API', clinic_reference: clinicRef,
+    reference, clinic: HYDRALYFE.clinic, channel: 'LyfeHub API', clinic_name: clinicName, clinic_reference: clinicRef,
+    requesting_doctor: doctor,
     billing: 'Invoice Hydralyfe monthly — no payment taken at order',
-    panel: `${panel.n} — $${panel.p} incl. GST`,
-    extra_tests: extraTests.length ? extraTests.join('; ') + ' — price on monthly invoice' : '',
+    panel: panel ? `${panel.n} — $${panel.p} incl. GST` : '',
+    custom_markers: allMarkers.length ? allMarkers.join('; ') + ' — price on monthly invoice' : '',
+    fasting: fasting ? 'Yes' : '',
     collection: home ? `Home visit (+$${HYDRALYFE.homeFee}) — contact the patient within 4 hours to confirm the time` : 'Collection centre',
     preferred: home ? (preferred || 'No preference') : '',
-    order_total: `$${total.toFixed(2)} incl. GST${extraTests.length ? ' + additional tests' : ''}`,
+    order_total: `$${total.toFixed(2)} incl. GST${allMarkers.length ? ' + custom markers' : ''}`,
     patient: `${p.firstName} ${p.lastName}`, dob: p.dob, sex: p.sex,
     patient_email: p.email, patient_phone: p.phone,
     address: [p.address, p.suburb, p.state, p.postcode].join(', ')
@@ -125,7 +157,7 @@ export default async function handler(req, res) {
   try {
     await send({
       from: process.env.ENQUIRY_FROM, to: process.env.ENQUIRY_TO.split(',').map((s) => s.trim()),
-      subject: `HYDRALYFE API ORDER ${reference} (invoice monthly): ${d.patient} — ${panel.n} — ${home ? 'Home visit ' + p.postcode : 'Collection centre'}`,
+      subject: `HYDRALYFE API ORDER ${reference} (invoice monthly): ${d.patient} — ${itemsLabel}${allMarkers.length ? ` +${allMarkers.length}` : ''} — ${home ? 'Home visit ' + p.postcode : 'Collection centre'}`,
       html: `<table>${rows}</table>` + (form
         ? `<p>The pathology request form is attached and has been emailed to the patient${home ? ' (home visit: the nurse brings the form)' : ' with collection instructions'}. The patient email contains no pricing.</p>`
         : `<p style="color:#B3261E"><strong>Request form generation failed (${esc(formError)}) — generate and send it manually.</strong></p>`),
@@ -142,10 +174,10 @@ export default async function handler(req, res) {
       description: `Hydralyfe API order ${reference} (${p.firstName} ${p.lastName})`, email: p.email,
       metadata: {
         type: 'clinic_order', partner: HYDRALYFE.partner, reference, channel: 'api',
-        clinic_ref: clinicRef,
+        clinic_ref: clinicRef, clinic_name: clinicName.slice(0, 120), doctor: doctor.slice(0, 120),
         patient: `${p.firstName} ${p.lastName}`.slice(0, 120), email: p.email, phone: p.phone, dob: p.dob, sex: p.sex,
-        items: `${panel.n}${extraTests.length ? ' + ' + extraTests.length + ' extra' : ''}`.slice(0, 480),
-        tests: [...panel.lines, ...extraTests].join('; ').slice(0, 480),
+        items: `${itemsLabel}${allMarkers.length ? ' + ' + allMarkers.length + ' marker' + (allMarkers.length > 1 ? 's' : '') : ''}`.slice(0, 480),
+        tests: allLines.join('; ').slice(0, 480),
         collection: home ? 'Home visit' : 'Collection centre', preferred,
         total: String(total), address: [p.address, p.suburb, p.state, p.postcode].join(', ').slice(0, 480),
         ops_stage: 'form_sent'
@@ -159,7 +191,7 @@ export default async function handler(req, res) {
       reference, clinic: HYDRALYFE.clinic, firstName: p.firstName, state: p.state,
       preferredDate: str(body.preferred_date, 10), preferredTime: str(body.preferred_time, 20),
       address: p.address, suburb: p.suburb, postcode: p.postcode,
-      tests: [...panel.lines, ...extraTests], home, attached: !!form
+      tests: allLines, home, attached: !!form
     });
     await send({
       from: process.env.ENQUIRY_FROM, to: [p.email],
@@ -171,10 +203,13 @@ export default async function handler(req, res) {
 
   return res.status(201).json({
     reference, status: 'accepted',
-    panel: { code: panelKey, name: panel.n, price: panel.p },
-    collection: home ? 'home' : 'centre', total, currency: 'aud',
+    panel: panel ? { code: panelKey, name: panel.n, price: panel.p } : null,
+    markers: allMarkers.length ? allMarkers : undefined,
+    markers_note: markerNote,
+    doctor: doctor || undefined, clinic_name: clinicName || undefined, clinic_reference: clinicRef || undefined,
+    collection: home ? 'home' : 'centre', total, total_is_complete: !allMarkers.length, currency: 'aud',
     billing: 'Invoiced to Hydralyfe monthly — no payment taken from the patient.',
     patient_notified: true,
-    results: 'PDF results are reviewed and returned to the Hydralyfe clinical team. A structured results feed is in development.'
+    results: 'Reviewed PDF results are returned to the Hydralyfe clinical team.'
   });
 }

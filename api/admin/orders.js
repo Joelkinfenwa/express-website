@@ -176,6 +176,11 @@ export default async function handler(req, res) {
       if (b.appt !== undefined) { const a = String(b.appt).slice(0, 16); if (a && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(a)) return res.status(400).json({ error: 'Invalid appointment time.' }); metadata.ops_appt = a; }
       if (isShop) await saveShopify(id, Object.fromEntries(Object.entries(metadata).map(([k, v]) => [k.replace(/^ops_/, ''), v])));
       else await stripe('POST', path, { metadata });
+      // Push the status change to partner platforms (LyfeHub) — never blocks the update
+      if (!isShop && metadata.ops_stage && path.startsWith('/customers/')) {
+        try { const { notifyPartner } = await import('../../lib/partner-webhook.mjs'); await notifyPartner(id, metadata.ops_stage); }
+        catch (e) { console.error('partner webhook failed:', e.message); }
+      }
       return res.status(200).json({ ok: true, updated: metadata.ops_updated.split('|')[0], by: who });
     }
     return res.status(405).end();
