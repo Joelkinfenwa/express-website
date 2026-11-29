@@ -377,10 +377,9 @@
     $('noTest').style.display = 'none';
     $('selTest').style.display = 'flex';
     $('stName').textContent = PANELS[key].n;
-    $('stSub').textContent = PANELS[key].sub;
     $('stPrice').textContent = label(PANELS[key].p);
     updateSummary();
-    $('order').scrollIntoView({behavior:'smooth'});
+    $('checkout').scrollIntoView({behavior:'smooth'});
   }
   $('stChange').addEventListener('click', function(){ document.getElementById('tests').scrollIntoView({behavior:'smooth'}); });
 
