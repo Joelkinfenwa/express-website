@@ -9,7 +9,7 @@ import { requestFormPdf, orderFromSession } from '../lib/request-form.js';
 import { patientEmail, homeUpgradePaidEmail, clinicOrderEmail } from '../lib/patient-email.js';
 import { ETN } from '../lib/etn.mjs';
 import { COMO } from '../lib/como.mjs';
-import { HYDRALYFE } from '../lib/hydralyfe.mjs';
+import { HYDRALYFE, TESTS as HYDRALYFE_TESTS } from '../lib/hydralyfe.mjs';
 import { orderNumber } from '../lib/order-number.js';
 import { klaviyoEvent } from '../lib/klaviyo.js';
 
@@ -301,6 +301,75 @@ export default async function handler(req, res) {
         });
       } catch (e) { console.error('hydralyfe order record failed:', e.message); }
       return res.status(200).json({ received: true, hydralyfe: true });
+    }
+    // Hydralyfe order via the LyfeHub partner API: patient paid through the payment_url the
+    // API returned. Issue the request form (panel and/or individual tests, with the requesting
+    // doctor noted), email the team and the patient, and record the order.
+    if (m.order_type === 'hydralyfe_api_order') {
+      const panel = m.panel ? HYDRALYFE.panels[m.panel] : null;
+      const tests = String(m.tests || '').split(',').filter(Boolean).map((c) => HYDRALYFE_TESTS[c]).filter(Boolean);
+      if (!panel && !tests.length) { console.error('hydralyfe_api_order with no items:', m.panel, m.tests); return res.status(200).json({ received: true }); }
+      const home = m.collection === 'home';
+      const pt = { firstName: m.first_name, lastName: m.last_name, email: s.customer_email || (s.customer_details || {}).email || '', phone: m.phone, dob: m.dob, sex: m.sex, address: m.address, suburb: m.suburb, state: m.state, postcode: m.postcode };
+      const total = (s.amount_total || 0) / 100;
+      const when = [m.preferred_date, m.preferred_time].filter(Boolean).join(', ');
+      const allLines = [...(panel ? panel.lines : []), ...tests.map((t) => t.n)];
+      const itemsLabel = panel ? panel.n : 'Individual tests';
+
+      let form = null, formError = '';
+      try {
+        const items = [];
+        if (panel) items.push({ title: `${panel.n} — Hydralyfe`, lines: panel.lines });
+        if (tests.length) items.push({ title: 'Individual tests — Hydralyfe (via LyfeHub)', lines: tests.map((t) => t.n) });
+        const bytes = await requestFormPdf({
+          reference: m.reference, patient: pt, items,
+          fasting: panel ? !!panel.fasting : m.fasting === '1',
+          notes: ['Hydralyfe order via LyfeHub — paid in full at checkout. Results go to the Hydralyfe clinical team.',
+            m.doctor ? `Requested through ${m.doctor}${m.clinic_name ? ', ' + m.clinic_name : ''} (LyfeHub).` : (m.clinic_name ? `Ordering clinic: ${m.clinic_name} (LyfeHub).` : '')].filter(Boolean).join(' ')
+        });
+        form = { filename: `Pathology request form ${m.reference}.pdf`, content: Buffer.from(bytes).toString('base64') };
+      } catch (e) { formError = e.message; console.error('hydralyfe api form failed:', e.message); }
+
+      const rows = [['Order', m.reference], ['Clinic', HYDRALYFE.clinic], ['Channel', 'LyfeHub API'],
+        ['Ordering clinic', m.clinic_name || ''], ['Requesting doctor', m.doctor || ''], ['Clinic reference', m.clinic_ref || ''],
+        ['Panel', panel ? `${panel.n} — $${panel.p} incl. GST` : ''],
+        ['Individual tests', tests.length ? tests.map((t) => `${t.n} — $${t.p}`).join('; ') : ''],
+        ['Collection', home ? `Home visit (+$${HYDRALYFE.homeFee}) — contact the patient within 4 hours to confirm the time` : 'Collection centre'],
+        ['Preferred', home ? (when || 'No preference') : ''], ['Paid', `$${total.toFixed(2)} incl. GST (Stripe)`],
+        ['Patient', `${pt.firstName} ${pt.lastName}`], ['DOB', pt.dob], ['Sex', pt.sex], ['Email', pt.email], ['Phone', pt.phone],
+        ['Address', [pt.address, pt.suburb, pt.state, pt.postcode].filter(Boolean).join(', ')]];
+      await send({
+        from: process.env.ENQUIRY_FROM, to: process.env.ENQUIRY_TO.split(',').map((x) => x.trim()),
+        subject: `HYDRALYFE API ORDER ${m.reference} (PAID): ${pt.firstName} ${pt.lastName} — ${itemsLabel}${tests.length && panel ? ` +${tests.length}` : ''} — ${home ? 'Home visit ' + pt.postcode : 'Collection centre'}`,
+        html: `<table>${rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#5A645E">${esc(k)}</td><td style="padding:4px 0">${esc(String(v))}</td></tr>`).join('')}</table>` + (form
+          ? '<p>The pathology request form is attached and has been emailed to the patient.</p>'
+          : `<p style="color:#B3261E"><strong>Request form generation failed (${esc(formError)}) — generate and send it manually.</strong></p>`),
+        ...(form ? { attachments: [form] } : {})
+      });
+
+      if (pt.email) {
+        try {
+          const pe = clinicOrderEmail({ reference: m.reference, clinic: HYDRALYFE.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: allLines, home, attached: !!form, paid: true });
+          await send({ from: process.env.ENQUIRY_FROM, to: [pt.email], reply_to: process.env.ENQUIRY_TO.split(',')[0], subject: pe.subject, html: pe.html, text: pe.text, ...(form ? { attachments: [form] } : {}) });
+        } catch (e) { console.error('hydralyfe api patient email failed:', e.message); }
+      }
+
+      try {
+        await stripe('POST', '/customers', {
+          description: `Hydralyfe API order ${m.reference} (${pt.firstName} ${pt.lastName})`, email: pt.email,
+          metadata: {
+            type: 'clinic_order', partner: HYDRALYFE.partner, reference: m.reference, channel: 'api',
+            clinic_ref: m.clinic_ref || '', clinic_name: m.clinic_name || '', doctor: m.doctor || '',
+            patient: `${pt.firstName} ${pt.lastName}`.slice(0, 120), email: pt.email, phone: pt.phone, dob: pt.dob, sex: pt.sex,
+            items: `${itemsLabel}${tests.length && panel ? ' + ' + tests.length + ' test' + (tests.length > 1 ? 's' : '') : ''} (paid)`.slice(0, 480),
+            tests: allLines.join('; ').slice(0, 480),
+            collection: home ? 'Home visit' : 'Collection centre', preferred: when,
+            total: String(total), address: [pt.address, pt.suburb, pt.state, pt.postcode].filter(Boolean).join(', ').slice(0, 480),
+            ops_stage: 'form_sent'
+          }
+        });
+      } catch (e) { console.error('hydralyfe api record failed:', e.message); }
+      return res.status(200).json({ received: true, hydralyfe_api: true });
     }
     // Home visit upgrade on a clinic order (/optimal-home): notify the team, confirm to the
     // patient, and mark the clinic order record. No request form or order number is involved.
