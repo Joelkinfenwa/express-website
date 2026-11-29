@@ -25,6 +25,8 @@ const catalogue = () => ({
   currency: 'aud',
   payment: 'Every order is paid by card at checkout via the payment_url returned on order creation. The order processes the moment payment completes.',
   home_visit_fee: HYDRALYFE.homeFee,
+  test_order_base_fee: HYDRALYFE.testBaseFee,
+  test_order_base_fee_note: 'Applied once per order when individual tests are ordered without a panel. Not charged when tests are added to a panel.',
   panels: Object.entries(HYDRALYFE.panels).map(([code, p]) => ({
     code, name: p.n, price: p.p, gst_included: true, fasting: !!p.fasting, markers: p.lines
   })),
@@ -62,7 +64,10 @@ export default async function handler(req, res) {
   const tests = testCodes.map((c) => ({ code: c, ...TESTS[c] }));
   if (!panel && !tests.length) return res.status(400).json({ error: 'Provide a panel code, test codes, or both.' });
   const home = ['home', 'mobile'].includes(str(body.collection, 10));
-  const total = (panel ? panel.p : 0) + tests.reduce((a, t) => a + t.p, 0) + (home ? HYDRALYFE.homeFee : 0);
+  // Individual-test orders with no panel carry the per-order base fee (mirrors iMedical's
+  // build-your-own base fee, which is likewise removed when combined with a panel).
+  const baseFee = !panel && tests.length ? HYDRALYFE.testBaseFee : 0;
+  const total = (panel ? panel.p : 0) + tests.reduce((a, t) => a + t.p, 0) + baseFee + (home ? HYDRALYFE.homeFee : 0);
 
   if (action === 'quote') {
     return res.status(200).json({
@@ -70,6 +75,7 @@ export default async function handler(req, res) {
       tests: tests.length ? tests.map((t) => ({ code: t.code, name: t.n, price: t.p })) : undefined,
       collection: home ? 'home' : 'centre',
       home_visit_fee: home ? HYDRALYFE.homeFee : 0,
+      base_fee: baseFee || undefined,
       total, currency: 'aud', gst_included: true,
       payment: 'Paid by card at checkout — the order call returns a payment_url.'
     });
@@ -125,6 +131,7 @@ export default async function handler(req, res) {
   const items = [];
   if (panel) items.push({ quantity: 1, price_data: { currency: 'aud', unit_amount: panel.p * 100, product_data: { name: `${panel.n} — Hydralyfe blood panel`, description: `${panel.lines.length} tests, GST included` } } });
   for (const t of tests) items.push({ quantity: 1, price_data: { currency: 'aud', unit_amount: t.p * 100, product_data: { name: `${t.n} — Hydralyfe`, description: 'Individual test, GST included' } } });
+  if (baseFee) items.push({ quantity: 1, price_data: { currency: 'aud', unit_amount: baseFee * 100, product_data: { name: 'Pathology request fee', description: 'Per-order fee on individual-test orders. Not charged when ordered with a panel.' } } });
   if (home) items.push({ quantity: 1, price_data: { currency: 'aud', unit_amount: HYDRALYFE.homeFee * 100, product_data: { name: 'At-home nurse visit', description: 'A qualified nurse collects at your home or workplace. Exact time confirmed within 4 hours.' } } });
 
   try {
@@ -153,7 +160,7 @@ export default async function handler(req, res) {
       panel: panel ? { code: panelKey, name: panel.n, price: panel.p } : null,
       tests: tests.length ? tests.map((t) => ({ code: t.code, name: t.n, price: t.p })) : undefined,
       doctor: doctor || undefined, clinic_name: clinicName || undefined, clinic_reference: clinicRef || undefined,
-      collection: home ? 'home' : 'centre', total, currency: 'aud', gst_included: true,
+      collection: home ? 'home' : 'centre', base_fee: baseFee || undefined, total, currency: 'aud', gst_included: true,
       next: 'Send the patient to payment_url. On payment the order processes: request form issued and emailed to the patient, collection actioned, status events pushed.'
     });
   } catch (e) {
