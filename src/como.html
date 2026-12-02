@@ -170,11 +170,11 @@
   <div class="wrap">
     <div class="kicker">Choose the panel</div>
     <h2 class="sec">Como Wellness blood panels</h2>
-    <p class="sub">Pricing is being finalised — ordering opens shortly. Every marker shown up front — the same panel at every review, so results compare like for like.</p>
+    <p class="sub">Every marker shown up front — the same panel at every review, so results compare like for like.</p>
     <div class="panels">
       <div class="panel" id="pan-base">
         <h3>Peptides Base</h3>
-        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="price">$119 <span>incl. GST</span></div>
         <div class="count">3 tests · No fasting needed</div>
         <button type="button" class="mtoggle" data-list="ml-base">Hide markers</button>
         <ul class="mlist" id="ml-base">
@@ -186,7 +186,7 @@
       </div>
       <div class="panel" id="pan-energy">
         <h3>Peptides Energy</h3>
-        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="price">$169 <span>incl. GST</span></div>
         <div class="count">5 tests · No fasting needed</div>
         <button type="button" class="mtoggle" data-list="ml-energy">Hide markers</button>
         <ul class="mlist" id="ml-energy">
@@ -200,7 +200,7 @@
       </div>
       <div class="panel" id="pan-weightloss">
         <h3>Peptides Weight Loss</h3>
-        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="price">$199 <span>incl. GST</span></div>
         <div class="count">7 tests · Fasting required</div>
         <button type="button" class="mtoggle" data-list="ml-weightloss">Hide markers</button>
         <ul class="mlist" id="ml-weightloss">
@@ -216,7 +216,7 @@
       </div>
       <div class="panel" id="pan-perimeno">
         <h3>Peri / Menopause</h3>
-        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="price">$269 <span>incl. GST</span></div>
         <div class="count">13 tests · Fasting required</div>
         <button type="button" class="mtoggle" data-list="ml-perimeno">Hide markers</button>
         <ul class="mlist" id="ml-perimeno">
@@ -238,7 +238,7 @@
       </div>
       <div class="panel" id="pan-hormone">
         <h3>Hormone Baseline (TRT)</h3>
-        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="price">$229 <span>incl. GST</span></div>
         <div class="count">10 tests · No fasting needed</div>
         <button type="button" class="mtoggle" data-list="ml-hormone">Hide markers</button>
         <ul class="mlist" id="ml-hormone">
@@ -257,7 +257,7 @@
       </div>
       <div class="panel" id="pan-trtpsa">
         <h3>TRT + PSA</h3>
-        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="price">$249 <span>incl. GST</span></div>
         <div class="count">11 tests · No fasting needed</div>
         <button type="button" class="mtoggle" data-list="ml-trtpsa">Hide markers</button>
         <ul class="mlist" id="ml-trtpsa">
@@ -277,7 +277,7 @@
       </div>
       <div class="panel" id="pan-g6pd">
         <h3>G6PD</h3>
-        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="price">$79 <span>incl. GST</span></div>
         <div class="count">1 test · No fasting needed</div>
         <button type="button" class="mtoggle" data-list="ml-g6pd">Hide markers</button>
         <ul class="mlist" id="ml-g6pd">
@@ -399,13 +399,13 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var PANELS = {
-    base: {n:"Peptides Base", p:null},
-    energy: {n:"Peptides Energy", p:null},
-    weightloss: {n:"Peptides Weight Loss", p:null},
-    perimeno: {n:"Peri / Menopause", p:null},
-    hormone: {n:"Hormone Baseline (TRT)", p:null},
-    trtpsa: {n:"TRT + PSA", p:null},
-    g6pd: {n:"G6PD", p:null}
+    base: {n:"Peptides Base", p:119},
+    energy: {n:"Peptides Energy", p:169},
+    weightloss: {n:"Peptides Weight Loss", p:199},
+    perimeno: {n:"Peri / Menopause", p:269},
+    hormone: {n:"Hormone Baseline (TRT)", p:229},
+    trtpsa: {n:"TRT + PSA", p:249},
+    g6pd: {n:"G6PD", p:79}
   };
   var HOME_FEE = 75, selPanel = null;
   function money(v){ return '$' + v.toFixed(2); }
