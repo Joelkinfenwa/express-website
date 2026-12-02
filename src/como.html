@@ -170,53 +170,120 @@
   <div class="wrap">
     <div class="kicker">Choose the panel</div>
     <h2 class="sec">Como Wellness blood panels</h2>
-    <p class="sub">Final composition and pricing are being confirmed with the Como clinical team. Every marker shown up front — the same panel at every review, so results compare like for like.</p>
+    <p class="sub">Pricing is being finalised — ordering opens shortly. Every marker shown up front — the same panel at every review, so results compare like for like.</p>
     <div class="panels">
-      <div class="panel" id="pan-baseline">
-        <h3>Como Baseline</h3>
+      <div class="panel" id="pan-base">
+        <h3>Peptides Base</h3>
         <div class="price">$TBC <span>incl. GST</span></div>
-        <div class="count">The core screen before any protocol</div>
-        <button type="button" class="mtoggle" data-list="ml-baseline">Hide markers</button>
-        <ul class="mlist" id="ml-baseline">
-          <li>Full Blood Count</li>
-          <li>Kidney, liver &amp; electrolytes</li>
-          <li>Fasting glucose, HbA1c</li>
-          <li>Full lipid profile</li>
-          <li>CRP (high sensitivity)</li>
+        <div class="count">3 tests · No fasting needed</div>
+        <button type="button" class="mtoggle" data-list="ml-base">Hide markers</button>
+        <ul class="mlist" id="ml-base">
+          <li>Full Blood Count (FBC)</li>
+          <li>Liver Function Test (LFT)</li>
+          <li>Electrolytes, Urea &amp; Creatinine (EUC)</li>
+        </ul>
+        <button class="btn btn-dark btn-sm" type="button" data-pick="base">Select this panel</button>
+      </div>
+      <div class="panel" id="pan-energy">
+        <h3>Peptides Energy</h3>
+        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="count">5 tests · No fasting needed</div>
+        <button type="button" class="mtoggle" data-list="ml-energy">Hide markers</button>
+        <ul class="mlist" id="ml-energy">
+          <li>Full Blood Count (FBC)</li>
+          <li>Liver Function Test (LFT)</li>
+          <li>Electrolytes, Urea &amp; Creatinine (EUC)</li>
+          <li>Vitamin D</li>
+          <li>Iron Studies incl. Ferritin</li>
+        </ul>
+        <button class="btn btn-dark btn-sm" type="button" data-pick="energy">Select this panel</button>
+      </div>
+      <div class="panel" id="pan-weightloss">
+        <h3>Peptides Weight Loss</h3>
+        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="count">7 tests · Fasting required</div>
+        <button type="button" class="mtoggle" data-list="ml-weightloss">Hide markers</button>
+        <ul class="mlist" id="ml-weightloss">
+          <li>Full Blood Count (FBC)</li>
+          <li>Liver Function Test (LFT)</li>
+          <li>Electrolytes, Urea &amp; Creatinine (EUC)</li>
+          <li>Fasting Glucose</li>
+          <li>HbA1c</li>
+          <li>Fasting Insulin</li>
+          <li>Lipid Studies incl. HDL</li>
+        </ul>
+        <button class="btn btn-dark btn-sm" type="button" data-pick="weightloss">Select this panel</button>
+      </div>
+      <div class="panel" id="pan-perimeno">
+        <h3>Peri / Menopause</h3>
+        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="count">13 tests · Fasting required</div>
+        <button type="button" class="mtoggle" data-list="ml-perimeno">Hide markers</button>
+        <ul class="mlist" id="ml-perimeno">
+          <li>Full Blood Count (FBC)</li>
+          <li>Liver Function Test (LFT)</li>
+          <li>Electrolytes, Urea &amp; Creatinine (EUC)</li>
+          <li>Fasting Glucose</li>
+          <li>Lipid Studies incl. HDL</li>
+          <li>Vitamin D</li>
+          <li>Iron Studies incl. Ferritin</li>
+          <li>Calcium, Magnesium &amp; Phosphate</li>
           <li>TSH</li>
-          <li>Iron studies, Vitamin D</li>
+          <li>LH</li>
+          <li>FSH</li>
+          <li>Oestradiol (E2)</li>
+          <li>DHEA-S</li>
         </ul>
-        <button class="btn btn-dark btn-sm" type="button" data-pick="baseline">Select this panel</button>
+        <button class="btn btn-dark btn-sm" type="button" data-pick="perimeno">Select this panel</button>
       </div>
-      <div class="panel" id="pan-protocol">
-        <h3>Peptide Protocol Panel</h3>
+      <div class="panel" id="pan-hormone">
+        <h3>Hormone Baseline (TRT)</h3>
         <div class="price">$TBC <span>incl. GST</span></div>
-        <div class="count">Baseline plus the markers your doctor monitors on protocol</div>
-        <button type="button" class="mtoggle" data-list="ml-protocol">Hide markers</button>
-        <ul class="mlist" id="ml-protocol">
-          <li>Everything in Como Baseline</li>
-          <li>Lipase, Amylase</li>
-          <li>IGF-1</li>
-          <li>Fasting insulin</li>
-          <li>Testosterone + SHBG, Oestradiol (E2)</li>
-          <li>Free T3, Free T4</li>
+        <div class="count">10 tests · No fasting needed</div>
+        <button type="button" class="mtoggle" data-list="ml-hormone">Hide markers</button>
+        <ul class="mlist" id="ml-hormone">
+          <li>Full Blood Count (FBC)</li>
+          <li>Liver Function Test (LFT)</li>
+          <li>Electrolytes, Urea &amp; Creatinine (EUC)</li>
+          <li>HbA1c</li>
+          <li>Lipid Studies incl. HDL</li>
+          <li>Free Testosterone — incl. Total T, SHBG, FAI</li>
+          <li>LH</li>
+          <li>FSH</li>
+          <li>Oestradiol (E2)</li>
+          <li>Prolactin</li>
         </ul>
-        <button class="btn btn-dark btn-sm" type="button" data-pick="protocol">Select this panel</button>
+        <button class="btn btn-dark btn-sm" type="button" data-pick="hormone">Select this panel</button>
       </div>
-      <div class="panel" id="pan-complete">
-        <h3>Como Complete</h3>
+      <div class="panel" id="pan-trtpsa">
+        <h3>TRT + PSA</h3>
         <div class="price">$TBC <span>incl. GST</span></div>
-        <div class="count">The full metabolic, hormone and recovery screen</div>
-        <button type="button" class="mtoggle" data-list="ml-complete">Hide markers</button>
-        <ul class="mlist" id="ml-complete">
-          <li>Everything in the Peptide Protocol Panel</li>
-          <li>Morning cortisol, DHEA-S</li>
-          <li>LH, FSH, Prolactin</li>
-          <li>Vitamin B12, Folate, Homocysteine</li>
-          <li>Magnesium, Zinc</li>
-          <li>LDH, Creatine kinase</li>
+        <div class="count">11 tests · No fasting needed</div>
+        <button type="button" class="mtoggle" data-list="ml-trtpsa">Hide markers</button>
+        <ul class="mlist" id="ml-trtpsa">
+          <li>Full Blood Count (FBC)</li>
+          <li>Liver Function Test (LFT)</li>
+          <li>Electrolytes, Urea &amp; Creatinine (EUC)</li>
+          <li>HbA1c</li>
+          <li>Lipid Studies incl. HDL</li>
+          <li>Free Testosterone — incl. Total T, SHBG, FAI</li>
+          <li>LH</li>
+          <li>FSH</li>
+          <li>Oestradiol (E2)</li>
+          <li>Prolactin</li>
+          <li>PSA</li>
         </ul>
-        <button class="btn btn-dark btn-sm" type="button" data-pick="complete">Select this panel</button>
+        <button class="btn btn-dark btn-sm" type="button" data-pick="trtpsa">Select this panel</button>
+      </div>
+      <div class="panel" id="pan-g6pd">
+        <h3>G6PD</h3>
+        <div class="price">$TBC <span>incl. GST</span></div>
+        <div class="count">1 test · No fasting needed</div>
+        <button type="button" class="mtoggle" data-list="ml-g6pd">Hide markers</button>
+        <ul class="mlist" id="ml-g6pd">
+          <li>G6PD — vitamin C screening</li>
+        </ul>
+        <button class="btn btn-dark btn-sm" type="button" data-pick="g6pd">Select this panel</button>
       </div>
     </div>
   </div>
@@ -332,9 +399,13 @@
 (function(){
   var $ = function(id){ return document.getElementById(id); };
   var PANELS = {
-    baseline: {n:'Como Baseline',          p:null, sub:'Core screen'},
-    protocol: {n:'Peptide Protocol Panel', p:null, sub:'Baseline + protocol monitoring'},
-    complete: {n:'Como Complete',          p:null, sub:'Full metabolic, hormone and recovery screen'}
+    base: {n:"Peptides Base", p:null},
+    energy: {n:"Peptides Energy", p:null},
+    weightloss: {n:"Peptides Weight Loss", p:null},
+    perimeno: {n:"Peri / Menopause", p:null},
+    hormone: {n:"Hormone Baseline (TRT)", p:null},
+    trtpsa: {n:"TRT + PSA", p:null},
+    g6pd: {n:"G6PD", p:null}
   };
   var HOME_FEE = 75, selPanel = null;
   function money(v){ return '$' + v.toFixed(2); }
