@@ -23,7 +23,6 @@ const catalogue = () => ({
   clinic: SAINTHAVEN.clinic,
   currency: 'aud',
   payment: 'Every order is paid by card at checkout via the payment_url returned on order creation. The order processes the moment payment completes.',
-  home_visit_fee: SAINTHAVEN.homeFee,
   panels: Object.entries(SAINTHAVEN.panels).map(([code, p]) => ({
     code, name: p.n, price: p.p, gst_included: true, fasting: !!p.fasting, markers: p.lines
   }))
@@ -47,14 +46,16 @@ export default async function handler(req, res) {
   const panelKey = str(body.panel, 20) || 'sainthaven';
   const panel = SAINTHAVEN.panels[panelKey];
   if (!panel) return res.status(400).json({ error: 'Unknown panel code. GET this endpoint for the catalogue.', panels: Object.keys(SAINTHAVEN.panels) });
-  const home = ['home', 'mobile'].includes(str(body.collection, 10));
-  const total = panel.p + (home ? SAINTHAVEN.homeFee : 0);
+  if (['home', 'mobile'].includes(str(body.collection, 10))) {
+    return res.status(400).json({ error: 'In-home collection is not enabled for Saint Haven yet — collection must be "centre" (any of 2,000+ partner centres nationally).' });
+  }
+  const home = false;
+  const total = panel.p;
 
   if (action === 'quote') {
     return res.status(200).json({
       panel: { code: panelKey, name: panel.n, price: panel.p },
-      collection: home ? 'home' : 'centre',
-      home_visit_fee: home ? SAINTHAVEN.homeFee : 0,
+      collection: 'centre',
       total, currency: 'aud', gst_included: true,
       payment: 'Paid by card at checkout — the order call returns a payment_url.'
     });
@@ -95,13 +96,12 @@ export default async function handler(req, res) {
       note: 'Sandbox order — validated and request form rendered, but no checkout was created and nothing was sent.',
       panel: { code: panelKey, name: panel.n, price: panel.p },
       member_reference: memberRef || undefined,
-      collection: home ? 'home' : 'centre', total, currency: 'aud',
+      collection: 'centre', total, currency: 'aud',
       payment_url: null, form_generated: formOk, form_error: formError || undefined
     });
   }
 
   const items = [{ quantity: 1, price_data: { currency: 'aud', unit_amount: panel.p * 100, product_data: { name: `${panel.n} — Saint Haven`, description: `${panel.lines.length} tests, GST included` } } }];
-  if (home) items.push({ quantity: 1, price_data: { currency: 'aud', unit_amount: SAINTHAVEN.homeFee * 100, product_data: { name: 'In-home nurse visit', description: 'A qualified nurse collects at your home, workplace or club. Exact time confirmed within 4 hours.' } } });
 
   try {
     const session = await stripe('POST', '/checkout/sessions', {
@@ -127,7 +127,7 @@ export default async function handler(req, res) {
       payment_url: session.url, payment_expires_in_hours: 24,
       panel: { code: panelKey, name: panel.n, price: panel.p },
       member_reference: memberRef || undefined,
-      collection: home ? 'home' : 'centre', total, currency: 'aud', gst_included: true,
+      collection: 'centre', total, currency: 'aud', gst_included: true,
       next: 'Present payment_url to the member. On payment the order processes: request form issued and emailed, collection actioned, status events pushed.'
     });
   } catch (e) {
