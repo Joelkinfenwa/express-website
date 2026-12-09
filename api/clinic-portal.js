@@ -10,7 +10,8 @@ const CLINICS = {
   ETN: { env: 'ETN_PORTAL_PASSWORD', name: 'Empowered Through Nutrition' },
   COMO: { env: 'COMO_PORTAL_PASSWORD', name: 'Como Wellness' },
   LH: { env: 'LH_PORTAL_PASSWORD', name: 'Lighthouse WBH' },
-  HYDRALYFE: { env: 'HYDRALYFE_PORTAL_PASSWORD', name: 'Hydralyfe' }
+  HYDRALYFE: { env: 'HYDRALYFE_PORTAL_PASSWORD', name: 'Hydralyfe' },
+  SAINTHAVEN: { env: 'SAINTHAVEN_PORTAL_PASSWORD', name: 'Saint Haven' }
 };
 
 // Clinic-facing status from the internal ops stage
