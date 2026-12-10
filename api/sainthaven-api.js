@@ -23,6 +23,7 @@ const catalogue = () => ({
   clinic: SAINTHAVEN.clinic,
   currency: 'aud',
   payment: 'Every order is paid by card at checkout via the payment_url returned on order creation. The order processes the moment payment completes.',
+  collection: 'All collection takes place on-site at the member\'s Saint Haven club.',
   panels: Object.entries(SAINTHAVEN.panels).map(([code, p]) => ({
     code, name: p.n, price: p.p, gst_included: true, fasting: !!p.fasting, markers: p.lines
   }))
@@ -47,7 +48,7 @@ export default async function handler(req, res) {
   const panel = SAINTHAVEN.panels[panelKey];
   if (!panel) return res.status(400).json({ error: 'Unknown panel code. GET this endpoint for the catalogue.', panels: Object.keys(SAINTHAVEN.panels) });
   if (['home', 'mobile'].includes(str(body.collection, 10))) {
-    return res.status(400).json({ error: 'In-home collection is not enabled for Saint Haven yet — collection must be "centre" (any of 2,000+ partner centres nationally).' });
+    return res.status(400).json({ error: 'Home visits are not enabled for Saint Haven — collection takes place on-site at the member\'s club. Omit collection or send "club".' });
   }
   const home = false;
   const total = panel.p;
@@ -55,7 +56,7 @@ export default async function handler(req, res) {
   if (action === 'quote') {
     return res.status(200).json({
       panel: { code: panelKey, name: panel.n, price: panel.p },
-      collection: 'centre',
+      collection: 'club',
       total, currency: 'aud', gst_included: true,
       payment: 'Paid by card at checkout — the order call returns a payment_url.'
     });
@@ -96,7 +97,7 @@ export default async function handler(req, res) {
       note: 'Sandbox order — validated and request form rendered, but no checkout was created and nothing was sent.',
       panel: { code: panelKey, name: panel.n, price: panel.p },
       member_reference: memberRef || undefined,
-      collection: 'centre', total, currency: 'aud',
+      collection: 'club', total, currency: 'aud',
       payment_url: null, form_generated: formOk, form_error: formError || undefined
     });
   }
@@ -115,7 +116,7 @@ export default async function handler(req, res) {
       metadata: {
         order_type: 'sainthaven_api_order', reference, panel: panelKey,
         member_ref: memberRef,
-        collection: home ? 'home' : 'clinic',
+        collection: 'club',
         preferred_date: str(body.preferred_date, 10), preferred_time: str(body.preferred_time, 20),
         first_name: p.firstName, last_name: p.lastName, phone: p.phone, dob: p.dob, sex: p.sex,
         address: p.address, suburb: p.suburb, state: p.state, postcode: p.postcode
@@ -127,8 +128,8 @@ export default async function handler(req, res) {
       payment_url: session.url, payment_expires_in_hours: 24,
       panel: { code: panelKey, name: panel.n, price: panel.p },
       member_reference: memberRef || undefined,
-      collection: 'centre', total, currency: 'aud', gst_included: true,
-      next: 'Present payment_url to the member. On payment the order processes: request form issued and emailed, collection actioned, status events pushed.'
+      collection: 'club', total, currency: 'aud', gst_included: true,
+      next: 'Present payment_url to the member. On payment the order processes: request form issued and emailed, the member is collected at their club, status events pushed.'
     });
   } catch (e) {
     console.error('sainthaven checkout failed:', e.message);

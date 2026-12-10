@@ -167,7 +167,7 @@ export default async function handler(req, res) {
 
       if (pt.email) {
         try {
-          const pe = clinicOrderEmail({ reference: m.reference, clinic: ETN.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home, attached: !!form, paid: true });
+          const pe = clinicOrderEmail({ reference: m.reference, clinic: ETN.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home: false, onsite: SAINTHAVEN.venue, attached: !!form, paid: true });
           await send({ from: process.env.ENQUIRY_FROM, to: [pt.email], reply_to: process.env.ENQUIRY_TO.split(',')[0], subject: pe.subject, html: pe.html, text: pe.text, ...(form ? { attachments: [form] } : {}) });
         } catch (e) { console.error('etn patient email failed:', e.message); }
       }
@@ -225,7 +225,7 @@ export default async function handler(req, res) {
 
       if (pt.email) {
         try {
-          const pe = clinicOrderEmail({ reference: m.reference, clinic: COMO.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home, attached: !!form, paid: true });
+          const pe = clinicOrderEmail({ reference: m.reference, clinic: COMO.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home: false, onsite: SAINTHAVEN.venue, attached: !!form, paid: true });
           await send({ from: process.env.ENQUIRY_FROM, to: [pt.email], reply_to: process.env.ENQUIRY_TO.split(',')[0], subject: pe.subject, html: pe.html, text: pe.text, ...(form ? { attachments: [form] } : {}) });
         } catch (e) { console.error('como patient email failed:', e.message); }
       }
@@ -388,7 +388,7 @@ export default async function handler(req, res) {
           reference: m.reference, patient: pt,
           items: [{ title: `${panel.n} — Saint Haven`, lines: panel.lines }],
           fasting: !!panel.fasting,
-          notes: 'Saint Haven member order — paid in full at checkout.'
+          notes: 'Saint Haven member order — paid in full at checkout. Collection on-site at the Saint Haven club.'
         });
         form = { filename: `Pathology request form ${m.reference}.pdf`, content: Buffer.from(bytes).toString('base64') };
       } catch (e) { formError = e.message; console.error('sainthaven form failed:', e.message); }
@@ -396,13 +396,13 @@ export default async function handler(req, res) {
       const rows = [['Order', m.reference], ['Clinic', SAINTHAVEN.clinic], ['Channel', 'Saint Haven app API'],
         ['Member reference', m.member_ref || ''],
         ['Panel', `${panel.n} — $${panel.p} incl. GST`],
-        ['Collection', home ? `Home visit (+$${SAINTHAVEN.homeFee}) — contact the member within 4 hours to confirm the time` : 'Collection centre'],
-        ['Preferred', home ? (when || 'No preference') : ''], ['Paid', `$${total.toFixed(2)} incl. GST (Stripe)`],
+        ['Collection', 'On-site at the Saint Haven club'],
+        ['Preferred', when || ''], ['Paid', `$${total.toFixed(2)} incl. GST (Stripe)`],
         ['Member', `${pt.firstName} ${pt.lastName}`], ['DOB', pt.dob], ['Sex', pt.sex], ['Email', pt.email], ['Phone', pt.phone],
         ['Address', [pt.address, pt.suburb, pt.state, pt.postcode].filter(Boolean).join(', ')]];
       await send({
         from: process.env.ENQUIRY_FROM, to: process.env.ENQUIRY_TO.split(',').map((x) => x.trim()),
-        subject: `SAINT HAVEN ORDER ${m.reference} (PAID): ${pt.firstName} ${pt.lastName} — ${home ? 'Home visit ' + pt.postcode : 'Collection centre'}`,
+        subject: `SAINT HAVEN ORDER ${m.reference} (PAID): ${pt.firstName} ${pt.lastName} — Club collection`,
         html: `<table>${rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#5A645E">${esc(k)}</td><td style="padding:4px 0">${esc(String(v))}</td></tr>`).join('')}</table>` + (form
           ? '<p>The pathology request form is attached and has been emailed to the member.</p>'
           : `<p style="color:#B3261E"><strong>Request form generation failed (${esc(formError)}) — generate and send it manually.</strong></p>`),
@@ -411,7 +411,7 @@ export default async function handler(req, res) {
 
       if (pt.email) {
         try {
-          const pe = clinicOrderEmail({ reference: m.reference, clinic: SAINTHAVEN.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home, attached: !!form, paid: true });
+          const pe = clinicOrderEmail({ reference: m.reference, clinic: SAINTHAVEN.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: panel.lines, home: false, onsite: SAINTHAVEN.venue, attached: !!form, paid: true });
           await send({ from: process.env.ENQUIRY_FROM, to: [pt.email], reply_to: process.env.ENQUIRY_TO.split(',')[0], subject: pe.subject, html: pe.html, text: pe.text, ...(form ? { attachments: [form] } : {}) });
         } catch (e) { console.error('sainthaven member email failed:', e.message); }
       }
