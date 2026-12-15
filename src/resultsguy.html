@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Results Guy Complete Blood Panel — Powered by Express Pathology</title>
+<!--analytics-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0f1113);--soft:light-dark(#f4f4f2,#171a1d);--card:light-dark(#ffffff,#1b1f23);
+--ink:light-dark(#121417,#f2f2f0);--muted:light-dark(#4d535a,#a9afb5);--line:light-dark(#e2e2de,#2b3035);
+--dark:#121417;--dark2:#1c2024;--acc:#ff5a36;--acc2:#ff7a5c;--ok:#1e9e6a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.brand,.price,.btn{font-family:"Instrument Sans",system-ui,sans-serif}
+em,i{font-style:normal}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;transition:background .15s}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.btn-acc{background:var(--acc);color:#fff}.btn-acc:hover{background:var(--acc2)}
+.btn-line{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.35)}.btn-line:hover{border-color:#fff}
+.btn-ink{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:default}
+
+header{position:sticky;top:0;z-index:40;background:rgba(18,20,23,.94);backdrop-filter:blur(10px);color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:12px}
+.brand{font-size:20px;font-weight:700;letter-spacing:-.01em;line-height:1.1}
+.brand span{color:var(--acc)}
+.pby{display:block;font-family:Figtree,sans-serif;font-size:12px;font-weight:500;color:rgba(255,255,255,.6);margin-top:2px}
+
+.hero{background:var(--dark);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(45% 60% at 80% 30%,rgba(255,90,54,.28),transparent 70%);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:center;padding-block:64px 72px}
+.hero h1{font-size:clamp(34px,5.2vw,54px);line-height:1.05;letter-spacing:-.02em;font-weight:700}
+.hero p.lede{margin-top:18px;font-size:18px;color:rgba(255,255,255,.78);max-width:520px}
+.hero-price{margin-top:26px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px}
+.hero-price .price{font-size:44px;font-weight:700;color:#fff}
+.hero-price small{font-size:14px;color:rgba(255,255,255,.65)}
+.ctas{margin-top:26px;display:flex;flex-wrap:wrap;gap:12px}
+.board{background:var(--dark2);border:1px solid rgba(255,255,255,.09);border-radius:22px;padding:24px}
+.board h3{font-size:15px;font-weight:600;color:rgba(255,255,255,.7);display:flex;justify-content:space-between;gap:10px}
+.board h3 b{color:#fff}
+.rows{margin-top:16px;display:grid;gap:9px}
+.row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em;gap:10px;align-items:center;font-size:13.5px;color:rgba(255,255,255,.82)}
+.bar{height:8px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--acc)}
+.row .n{text-align:right;font-weight:600;color:#fff}
+
+.stats{background:var(--acc);color:#fff}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-block:22px}
+.stats div b{display:block;font-family:"Instrument Sans",sans-serif;font-size:19px;font-weight:700}
+.stats div span{font-size:14px;opacity:.9}
+
+section{padding:72px 0}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.1;letter-spacing:-.015em;font-weight:700}
+.sub{margin-top:10px;color:var(--muted);font-size:17px;max-width:620px}
+.steps{margin-top:36px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.step{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:24px}
+.step .num{width:34px;height:34px;border-radius:99px;background:var(--dark);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:"Instrument Sans",sans-serif;margin-bottom:16px}
+.step h3{font-size:17px;margin-bottom:6px}
+.step p{font-size:14.5px;color:var(--muted)}
+
+.panel-sec{background:var(--soft);border-block:1px solid var(--line)}
+.panel-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:18px}
+.toggle{background:var(--card);color:var(--ink);border:1.5px solid var(--line);border-radius:99px;min-height:44px;padding:0 18px;font:600 14px Figtree,sans-serif;cursor:pointer}
+.cats{margin-top:30px;columns:3 300px;column-gap:16px}
+.cat{break-inside:avoid;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;margin-bottom:16px}
+.cat h3{font-size:16.5px;display:flex;justify-content:space-between;gap:10px}
+.cat h3 span{color:var(--acc);font-weight:700}
+.cat ul{margin-top:10px;padding-left:18px;font-size:14px;color:var(--muted);display:grid;gap:3px}
+.cat p{margin-top:8px;font-size:14px;color:var(--muted)}
+body.hide .cat ul,body.hide .cat p{display:none}
+.buy{margin-top:10px;background:var(--dark);color:#fff;border-radius:20px;padding:26px 28px;display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between}
+.buy .price{font-size:36px;font-weight:700}
+.buy small{display:block;font-size:14px;color:rgba(255,255,255,.65)}
+
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:30px}
+.notes div{border-left:3px solid var(--acc);padding:4px 0 4px 16px}
+.notes b{display:block;font-family:"Instrument Sans",sans-serif;font-size:17px}
+.notes span{font-size:14.5px;color:var(--muted)}
+
+.book-grid{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
+.fs{padding-bottom:24px;margin-bottom:24px;border-bottom:1px solid var(--line)}
+.fs:last-child{border:0;margin:0;padding:0}
+.fs h3{font-size:17px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.fs h3 .num{width:26px;height:26px;border-radius:99px;background:var(--dark);color:#fff;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice{position:relative;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:var(--card)}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice b{display:block;font-size:15px;padding-right:70px}
+.choice span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.choice .fee{position:absolute;top:13px;right:14px;font-size:12.5px;font-weight:600;color:var(--acc);background:rgba(255,90,54,.1);border-radius:99px;padding:2px 10px}
+.choice.sel{border-color:var(--acc);background:rgba(255,90,54,.06)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:5px}
+.field input,.field select{width:100%;font:16px Figtree,sans-serif;color:var(--ink);background:var(--card);padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;min-height:46px}
+.field input.err,.field select.err{border-color:#e0453a}
+.hint{font-size:13px;color:var(--muted);background:var(--soft);border-radius:10px;padding:10px 13px;margin-top:10px}
+.summary{position:sticky;top:84px}
+.summary h3{font-size:16px;margin-bottom:12px}
+.srow{display:flex;justify-content:space-between;gap:10px;font-size:14.5px;padding:7px 0;color:var(--muted)}
+.srow b{color:var(--ink);font-weight:600;text-align:right}
+.srow.total{border-top:1px solid var(--line);margin-top:6px;padding-top:12px;font-size:16px}
+.srow.total b{font-size:20px}
+.summary .btn{width:100%;margin-top:14px}
+.small{font-size:12.5px;color:var(--muted);margin-top:10px;text-align:center}
+.done{display:none}
+.done.show{display:block}
+.done h3{font-size:22px}
+.done pre{margin-top:14px;white-space:pre-wrap;font:13.5px/1.5 Figtree,sans-serif;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px;max-height:320px;overflow:auto}
+.done .acts{margin-top:14px;display:flex;flex-wrap:wrap;gap:10px}
+
+.express{background:var(--dark);color:#fff;text-align:center}
+.express h2{max-width:760px;margin:0 auto}
+.express p{margin:14px auto 0;max-width:640px;color:rgba(255,255,255,.72)}
+.express .tag{font-size:14px;color:var(--acc2);font-weight:600;margin-bottom:10px}
+footer{padding:28px 0;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+
+@media(max-width:900px){.hero-grid,.book-grid{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{position:static}}
+@media(max-width:620px){.stats .wrap,.notes,.steps,.choices,.grid2{grid-template-columns:minmax(0,1fr)}.nav .btn{display:none}.hero-grid{padding-block:44px 52px}section{padding:56px 0}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a href="#top" style="text-decoration:none"><div class="brand">The Results Guy<span>.</span></div><span class="pby">Powered by Express Pathology</span></a>
+    <a class="btn btn-acc" href="#order">Order your panel</a>
+  </div>
+</header>
+
+<div class="hero" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Your complete blood panel, collected at your door.</h1>
+      <p class="lede">92 blood markers plus stool analysis, in one order. A nurse comes to your home for an early fasted collection, so the test fits around your morning, not the other way round.</p>
+      <div class="hero-price"><span class="price">$500</span><small>Complete panel · at-home nurse visit +$75</small></div>
+      <div class="ctas">
+        <a class="btn btn-acc" href="#order">Order your panel</a>
+        <a class="btn btn-line" href="#panel">See every marker</a>
+      </div>
+    </div>
+    <div class="board" aria-label="Markers by category">
+      <h3>The Results Guy Complete Panel <b>92 blood markers</b></h3>
+      <div class="rows" id="rows"></div>
+    </div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="wrap">
+    <div><b>60+ mobile collectors</b><span>Nationwide network</span></div>
+    <div><b>At home</b><span>A nurse comes to you</span></div>
+    <div><b>Reviewed</b><span>Every result checked before release</span></div>
+  </div>
+</div>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">Four steps from ordering to a plan built on your numbers.</p>
+    <div class="steps">
+      <div class="step"><div class="num">1</div><h3>Order online</h3><p>Choose home or collection-centre collection and pick a preferred morning.</p></div>
+      <div class="step"><div class="num">2</div><h3>A nurse visits you</h3><p>A qualified mobile collector comes to your home or workplace for a fasted collection.</p></div>
+      <div class="step"><div class="num">3</div><h3>Results reviewed</h3><p>Samples go to an accredited laboratory, and every result is checked before release.</p></div>
+      <div class="step"><div class="num">4</div><h3>Dan builds your plan</h3><p>Your results go to The Results Guy, so your training and nutrition are built on real data.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="panel-sec" id="panel">
+  <div class="wrap">
+    <div class="panel-head">
+      <div>
+        <h2>What's tested</h2>
+        <p class="sub">Every marker in the panel, grouped by category.</p>
+      </div>
+      <button class="toggle" id="tog" type="button" aria-pressed="false">Hide markers</button>
+    </div>
+    <div class="cats" id="cats"></div>
+    <div class="buy">
+      <div><span class="price">$500</span><small>The Results Guy Complete Panel · optional at-home nurse visit +$75</small></div>
+      <a class="btn btn-acc" href="#order">Order your panel</a>
+    </div>
+    <div class="notes">
+      <div><b>At-home nurse visit, $75</b><span>Book an early morning visit at home or work. Or collect at a partner centre at no extra cost.</span></div>
+      <div><b>Fasting required</b><span>Nothing to eat or drink except water for 8 to 12 hours before collection. Book a morning time.</span></div>
+      <div><b>Retest and compare</b><span>Run the same panel after your program block and see exactly what moved.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="order">
+  <div class="wrap">
+    <h2>Order your panel</h2>
+    <p class="sub">Takes about two minutes. Pay securely by card, and our team contacts you within 4 hours to confirm your visit time.</p>
+    <div class="book-grid">
+      <div class="card" id="formCard">
+        <div class="fs">
+          <h3><span class="num">1</span>How would you like your bloods collected?</h3>
+          <div class="choices">
+            <label class="choice sel" id="chHome"><input type="radio" name="mode" value="home" checked><b>At-home nurse visit</b><span>A nurse comes to your home or work</span><span class="fee">+ $75</span></label>
+            <label class="choice" id="chCentre"><input type="radio" name="mode" value="centre"><b>Collection centre</b><span>Walk into a partner collection centre</span><span class="fee">Included</span></label>
+          </div>
+          <div id="homeFields">
+            <div class="grid2" style="margin-top:14px">
+              <div class="field"><label for="pdate">Preferred date</label><input id="pdate" type="date"></div>
+              <div class="field"><label for="pwin">Preferred time</label>
+                <select id="pwin"><option value="">Select a window</option><option>6:30 am to 7:30 am</option><option>7:30 am to 8:30 am</option><option>8:30 am to 9:30 am</option><option>9:30 am to 10:30 am</option></select></div>
+            </div>
+          </div>
+          <div class="hint">Fasting collection: water only for 8 to 12 hours beforehand. Morning times only.</div>
+        </div>
+        <div class="fs">
+          <h3><span class="num">2</span>Your details</h3>
+          <div class="grid2">
+            <div class="field"><label for="fname">First name</label><input id="fname" autocomplete="given-name"></div>
+            <div class="field"><label for="lname">Last name</label><input id="lname" autocomplete="family-name"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+            <div class="field"><label for="mobile">Mobile</label><input id="mobile" inputmode="tel" autocomplete="tel"></div>
+          </div>
+          <div class="grid2">
+            <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date"></div>
+            <div class="field"><label for="sex">Sex</label><select id="sex"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+          </div>
+          <div class="field"><label for="addr">Street address</label><input id="addr" autocomplete="address-line1" placeholder="Unit and street"></div>
+          <div class="grid2">
+            <div class="field"><label for="suburb">Suburb</label><input id="suburb" autocomplete="address-level2"></div>
+            <div class="grid2">
+              <div class="field"><label for="state">State</label><select id="state"><option value="">State</option><option>NSW</option><option>VIC</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>ACT</option><option>NT</option></select></div>
+              <div class="field"><label for="pc">Postcode</label><input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card done" id="doneCard">
+        <h3>Your order is confirmed</h3>
+        <p class="sub" style="font-size:15px" id="doneRef"></p>
+        <ul style="margin-top:14px;padding-left:18px;display:grid;gap:8px;color:var(--muted)" id="doneList"></ul>
+      </div>
+
+      <div class="card summary" id="sumCard">
+        <h3>Your order</h3>
+        <div class="srow"><span>Complete Panel</span><b>$500.00</b></div>
+        <div class="srow"><span>Collection</span><b id="sMode">At-home nurse visit</b></div>
+        <div class="srow" id="sFee"><span>Home visit</span><b>$75.00</b></div>
+        <div class="srow total"><span>Total</span><b id="sTotal">$575.00</b></div>
+        <button class="btn btn-acc" id="goBtn" type="button">Confirm and pay $575.00</button>
+        <p class="small" id="orderErr" style="color:#e0453a;display:none"></p>
+        <p class="small">Secure card payment via Stripe. Your pathology request form is emailed to you as soon as you've paid.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="express">
+  <div class="wrap">
+    <div class="tag">Powered by Express Pathology</div>
+    <h2>Australia's largest mobile blood collection network</h2>
+    <p>Express Pathology runs the collection, laboratory lodgement and results for The Results Guy, so Dan can stay focused on your coaching.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© Express Pathology Pty Ltd · ABN 87 681 058 319 · expresspathology.com.au</span>
+    <span>express@expresspathology.com.au</span>
+  </div>
+</footer>
+
+<script>
+{
+const CATS=[
+ ['Hormones',['Total testosterone','Oestrogen','Progesterone','DHEA-S','FSH','LH','Prolactin','SHBG (sex hormone binding globulin)']],
+ ['Lipid profile',['Total cholesterol','Triglycerides','HDL cholesterol','LDL cholesterol','VLDL cholesterol','Total cholesterol / HDL ratio','LDL / HDL ratio','Non-HDL cholesterol']],
+ ['Iron studies',['Iron saturation (%)','Transferrin','TIBC','Iron','Ferritin']],
+ ['Kidney function',['Blood urea nitrogen (BUN)','Urea / creatinine ratio','Urea','Uric acid','Creatinine','Calcium','Albumin / creatinine ratio','Microalbumin','Bicarbonate']],
+ ['Inflammation markers',['CRP','ESR']],
+ ['Full blood count',['Red blood cell count','Haemoglobin','Haematocrit','Mean corpuscular volume (MCV)','Mean corpuscular haemoglobin (MCH)','Mean corpuscular haemoglobin concentration (MCHC)','Red cell distribution width (RDW)','White blood cell count','Neutrophils (%)','Lymphocytes (%)','Monocytes (%)','Eosinophils (%)','Basophils (%)','Absolute neutrophils','Absolute lymphocytes','Absolute monocytes','Absolute eosinophils','Absolute basophils','Platelet count','Mean platelet volume (MPV)','RDW-SD']],
+ ['Electrolytes',['Chloride','Sodium','Potassium']],
+ ['Diabetes profile',['Mean blood glucose','Fasting glucose','HbA1c','Insulin']],
+ ['Advanced thyroid',['T3','T4','TSH','Free T3','Free T4','Anti-TPO','Anti-thyroglobulin']],
+ ['Liver function',['AST (SGOT)','ALT (SGPT)','Total protein','Albumin','Globulin','Albumin / globulin ratio','Alkaline phosphatase','Bilirubin, total','Bilirubin, direct','Bilirubin, indirect','GGT','AST / ALT ratio']],
+ ['Vitamins',['Vitamin D','Vitamin B12']],
+ ['Cardiac risk markers',['CK (creatine kinase)','Lipoprotein (a)','Apolipoprotein A1','Apolipoprotein B','Homocysteine']],
+ ['Cancer markers',['Total PSA (men)','Free PSA (men)']],
+ ['Minerals',['Zinc','Ionised calcium','Magnesium','Phosphorus']]
+];
+const $=id=>document.getElementById(id);
+const max=Math.max(...CATS.map(c=>c[1].length));
+$('rows').innerHTML=CATS.map(([n,m])=>`<div class="row"><span>${n}</span><span class="bar"><i style="width:${m.length/max*100}%"></i></span><span class="n">${m.length}</span></div>`).join('');
+$('cats').innerHTML=CATS.map(([n,m])=>`<div class="cat"><h3>${n}<span>${m.length}</span></h3><ul>${m.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')
+ +`<div class="cat"><h3>Stool analysis<span>10</span></h3><p>A stool sample, separate from your blood collection. Instructions come with your booking confirmation.</p></div>`;
+
+const tog=$('tog');
+tog.addEventListener('click',()=>{const h=document.body.classList.toggle('hide');tog.textContent=h?'Show markers':'Hide markers';tog.setAttribute('aria-pressed',h)});
+
+const PANEL=500,FEE=75,money=v=>'$'+v.toFixed(2);
+const isHome=()=>document.querySelector('input[name=mode]:checked').value==='home';
+function upd(){
+ const h=isHome();
+ $('chHome').classList.toggle('sel',h);$('chCentre').classList.toggle('sel',!h);
+ $('homeFields').style.display=h?'':'none';
+ $('sMode').textContent=h?'At-home nurse visit':'Collection centre';
+ $('sFee').style.display=h?'':'none';
+ const t=PANEL+(h?FEE:0);
+ $('sTotal').textContent=money(t);$('goBtn').textContent='Confirm and pay '+money(t);
+}
+document.querySelectorAll('input[name=mode]').forEach(r=>r.addEventListener('change',upd));
+$('pc').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+const d=new Date();d.setDate(d.getDate()+1);
+$('pdate').min=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+const q=new URLSearchParams(location.search);
+if(q.get('paid')==='1'){
+ const wasHome=q.get('home')==='1';
+ $('doneRef').textContent='Order reference '+(q.get('ref')||'')+'. Payment received.';
+ const items=wasHome
+  ?['A confirmation email with your pathology request form is on its way.','Our team will contact you within 4 hours to confirm the exact time of your fasted morning visit. Your nurse brings everything.','Results are reviewed and sent to The Results Guy.']
+  :['A confirmation email with your pathology request form is on its way.','Bring the form and photo ID to a partner collection centre, fasted, in the morning.','Results are reviewed and sent to The Results Guy.'];
+ $('doneList').innerHTML=items.map(t=>'<li>'+t+'</li>').join('');
+ $('formCard').style.display='none';$('sumCard').style.display='none';$('doneCard').classList.add('show');
+ setTimeout(()=>$('order').scrollIntoView({block:'start'}),50);
+}
+$('goBtn').addEventListener('click',()=>{
+ const need=['fname','lname','email','mobile','dob','sex','addr','suburb','state','pc'].concat(isHome()?['pdate','pwin']:[]);
+ let first=null;
+ need.forEach(id=>{const el=$(id);const v=el.value.trim();const bad=!v||(id==='pc'&&v.length!==4)||(id==='email'&&!v.includes('@'));el.classList.toggle('err',bad);if(bad&&!first)first=el});
+ if(first){first.scrollIntoView({behavior:'smooth',block:'center'});first.focus({preventScroll:true});return}
+ const btn=$('goBtn'),err=$('orderErr'),v=id=>$(id).value.trim(),h=isHome();
+ btn.disabled=true;btn.textContent='Taking you to payment…';err.style.display='none';
+ fetch('/api/resultsguy-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+  panel:'complete',collection:h?'home':'clinic',preferredDate:h?v('pdate'):'',preferredTime:h?v('pwin'):'',
+  firstName:v('fname'),lastName:v('lname'),email:v('email'),phone:v('mobile'),dob:v('dob'),sex:v('sex'),
+  address:v('addr'),suburb:v('suburb'),state:v('state'),postcode:v('pc')})})
+  .then(r=>r.json().then(j=>({ok:r.ok,j})))
+  .then(res=>{if(!res.ok||!res.j.url)throw new Error((res.j&&res.j.error)||'We could not start checkout.');location.href=res.j.url})
+  .catch(e=>{err.textContent=e.message||'We could not start checkout. Please call us on 02 9545 2940.';err.style.display='block';btn.disabled=false;upd()});
+});
+upd();
+}
+</script>
+</body>
+</html>
