@@ -150,11 +150,20 @@ body{background:#fff!important}.site-header{background:#fff!important}
 :root{--ivory:#fff}html,body,.hp,.hp main{background:#fff!important}
 @media (max-width:899px){.hp-hero{display:block;min-height:0}.hp-hero>img{position:static;height:400px;object-position:50% 42%}.hp-hero:after{display:none}.hp-hero-in{padding:26px 22px 30px}}
 .mbar{background:#fff!important}
+.hp-hero .hp-hero-kit{display:none}
+.hp-hero.box{background:#fff;color:var(--ink);border-bottom:1px solid #E7EAE6}.hp-hero.box:after{display:none}
+.hp-hero.box>img{display:none}.hp-hero.box>img.hp-hero-kit{display:block;object-fit:contain;object-position:50% 50%}
+.hp-hero.box p{color:#33453F}.hp .hp-hero.box .hp-btn-a{background:var(--ink);color:#fff}.hp .hp-hero.box .hp-btn-o{border-color:var(--ink);color:var(--ink)}
+.hp-hero.box .hp-hstats{border-top-color:rgba(13,24,21,.16)}.hp-hero.box .hp-hstats span{color:#4A5A54}
+@media (min-width:900px){.hp-hero.box>img.hp-hero-kit{left:50%;width:46%;top:5%;height:90%}}
+@media (max-width:899px){.hp-hero.box>img.hp-hero-kit{height:330px;width:100%;padding-top:10px}}
 </style>
 <div class="hp">
 <main id="main">
 <section class="hp-hero">
 <img src="/assets/img/home/hero.jpg" alt="A runner in full stride on a beach under a clear blue sky" width="1060" height="1782" fetchpriority="high">
+<img class="hp-hero-kit" src="/assets/img/home/hero-box.jpg" alt="An Express Pathology box with a blood collection tube" width="1400" height="1522">
+<script>if(/[?&]hero=box/.test(location.search))document.currentScript.parentNode.classList.add("box")</script>
 <div class="hp-hero-in">
 <span class="hp-pill">Rated 4.6 on Google · 5,000+ Australians tested</span>
 <h1>Australia's fastest and most convenient blood test</h1>
