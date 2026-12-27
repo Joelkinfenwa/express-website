@@ -63,7 +63,19 @@ const QUIZ_DISCOUNT = (() => { const n = posNum(config.quizDiscountPercent); ret
 // Version asset URLs so browsers pick up new CSS/JS straight after a deploy
 const ASSET_VER = Date.now().toString(36);
 function finalize(html, rel) { return finalizeBase(html, rel).replace(/(["'])(\/assets\/[\w./-]+\.(?:js|css))\1/g, `$1$2?v=${ASSET_VER}$1`); }
+// ---------- Redesign: one header, announcement bar and white page on every standard page ----------
+const NAV_NEW = '<a href="/tests">Blood tests</a><a href="/tests/essential-mens-panel">Men</a><a href="/tests/essential-womens-health-check">Women</a><a href="/test-finder">Find my test</a><a href="/#how">How it works</a><a href="{{bookingUrl}}">Nurse visits</a><a href="/partners">For clinics</a>';
+const TOP_BAR = '<div style="text-align: center; font-size: 13px; font-weight: 700; padding: 9px 16px; background: #17302A; color: #FFFFFF">No referral needed · Results in 48 to 72 hours · Afterpay available</div>';
+function redesignChrome(html) {
+  if (!html.includes('<header class="site-header">')) return html;
+  html = html.replace(/<div class="nav-links" id="nav-links">[\s\S]*?<\/div>/, '<div class="nav-links" id="nav-links">' + NAV_NEW + '</div>');
+  html = html.replace('<div class="nav-actions"><a href="{{bookingUrl}}" class="btn btn-dark">Book a nurse</a>', '<div class="nav-actions"><a href="tel:{{phoneTel}}" class="quiet">{{phone}}</a><a href="/tests" class="btn btn-dark">Shop tests</a>');
+  if (!/Afterpay available<\/div>\s*<header class="site-header">/.test(html)) html = html.replace('<header class="site-header">', TOP_BAR + '\n<header class="site-header">');
+  html = html.replace(/(<body[^>]*>\s*<div style="[^"]*?)background: #F7F4EF/, '$1background: #FFFFFF');
+  return html;
+}
 function finalizeBase(html, rel) {
+  html = redesignChrome(html);
   html = html.replace('<!--analytics-->', analytics());
   html = html.replace('<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">', '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/img/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">');
   html = html.replace('<a href="/collection-centres">Collection centres</a></div>', '<a href="/collection-centres">Collection centres</a><a href="/guides">Guides</a></div>');
@@ -116,9 +128,32 @@ function card(t, dark = false) {
 <span style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 30px">${money(t.price)}</span><span style="font-weight: 700">View test →</span></span>
 </a>`;
 }
+// ---------- Redesign: photo cards (shop grid and related tests) and sections shared with the home page ----------
+const SHOP_IMG = {
+  'ultimate-performance-screen': ['b-ups', 'A sprinter driving out of the blocks in morning sun', 'Flagship'],
+  'core-health-check': ['b-core', 'Two runners on a beachfront promenade', 'Start here'],
+  'womens-hormonal-package': ['b-whp', 'A woman training outdoors in morning sun'],
+  'male-hormonal-test': ['b-male', 'A man training outdoors in morning sun'],
+  'essential-womens-health-check': ['b-ewh', 'A woman playing tennis in morning sun'],
+  'complete-wellness-panel': ['b-cwp', 'A fit person outdoors in morning sun', 'Most complete'],
+  'essential-mens-panel': ['c-men', 'A man outdoors in morning sun'],
+  'extensive-thyroid-panel': ['c-energy', 'A woman leaping on the beach in morning sun'],
+  'sti-screen': ['after-run', 'Two runners on a promenade by the sea']
+};
+const shopImg = (t) => SHOP_IMG[t.handle] || ['c-general', 'A person outdoors in morning sun'];
+function photoCard(t) {
+  const [img, alt, tag] = shopImg(t);
+  const names = displayNames(t);
+  const chips = names.slice(0, 4).map((n) => `<span>${esc(n)}</span>`).join('') + (names.length > 4 ? `<span>+${names.length - 4} more</span>` : '');
+  return `<a class="hp-card" href="/tests/${t.handle}"><span class="hp-card-img"><img src="/assets/img/home/${img}.jpg" alt="${esc(alt)}" loading="lazy" width="800" height="600"><span class="hp-shade"></span>${tag ? `<span class="hp-tag">${esc(tag)}</span>` : ''}<span class="hp-card-name"><b>${esc(t.title)}</b><span>${esc(CATEGORY_LABELS[primaryCat(t)])} · ${names.length} tests</span></span></span><span class="hp-card-body"><span class="hp-chips">${chips}</span><span class="hp-card-foot"><span><b class="hp-price">${money(t.price)}</b><small>Doctor review included</small></span><span class="hp-view">View test</span></span></span></a>`;
+}
+const HOME_SRC = readFileSync(join(SRC, 'index.html'), 'utf8');
+const grabSection = (start) => { const i = HOME_SRC.indexOf(start); if (i < 0) return ''; return HOME_SRC.slice(i, HOME_SRC.indexOf('</section>', i) + 10); };
+const HP_REVIEWS = `<div class="hp" style="padding-bottom: clamp(56px,8vw,120px)">${grabSection('<section class="hp-sec"><div class="hp-wrap hp-revs">')}</div>`;
+const HP_REPORT = `<div class="hp">${grabSection('<section class="hp-band">').replace('<section class="hp-band">', '<section class="hp-band" style="margin-top: 0">')}</div>`;
 function row(t) {
   const search = esc([t.title, ...t.markers, ...displayNames(t)].join(' ').toLowerCase());
-  return card(t).replace('<a href=', `<a class="cat-row" data-cats="${t.cats.join(' ')}" data-search="${search}" href=`);
+  return photoCard(t).replace('<a class="hp-card" href=', `<a class="hp-card cat-row" data-cats="${t.cats.join(' ')}" data-search="${search}" href=`);
 }
 const featured = catalog.featured.map((h) => catalog.tests.find((t) => t.handle === h)).filter(Boolean);
 const usedCats = CATEGORY_ORDER.filter((c) => catalog.tests.some((t) => t.cats.includes(c)));
@@ -183,6 +218,8 @@ function singleTests(t) {
 const fragments = {
   FEATURED: featured.map((t, i) => card(t, i === 0)).join('\n'),
   CATEGORY_BUTTONS: catButtons,
+  REVIEWS: HP_REVIEWS,
+  REPORT: HP_REPORT,
   ALL_TESTS: sorted.map(row).join('\n'),
   HOME_TESTS: homeTests(),
   BUILDER_FEE: catalog.base ? `A ${money(catalog.base.price)} build-your-own fee applies to each order.` : '',
@@ -348,7 +385,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
   };
   const photoName = (HERO.products || {})[t.handle];
   const photo = heroPhoto(photoName, `${t.title} home blood collection`, 'object-position: center 25%', { eager: false });
-  const slots = { PHOTO: photo ? `<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px"><div style="width: 100%; height: clamp(240px, 40vw, 560px); border-radius: 28px; overflow: hidden; background: #E8EDE6">${photo}</div></section>` : '', FACTS: facts, SUITED: suited, GLANCE: glance, CENTRE_OPTION: centreOption, HOME_OPTION: homeOption, UPGRADE: upgrade, MARKERS: markersHtml, PREP: prepHtml, FAQ: faqHtml, RELATED: related.map((x) => card(x)).join('\n') };
+  const slots = { PHOTO: false ? `<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px"><div style="width: 100%; height: clamp(240px, 40vw, 560px); border-radius: 28px; overflow: hidden; background: #E8EDE6">${photo}</div></section>` : '', FACTS: facts, SUITED: suited, GLANCE: glance, CENTRE_OPTION: centreOption, HOME_OPTION: homeOption, UPGRADE: upgrade, MARKERS: markersHtml, PREP: prepHtml, FAQ: faqHtml, RELATED: related.map((x) => photoCard(x)).join('\n'), PIMG: `<div class="hp-pimg"><img src="/assets/img/home/${shopImg(t)[0]}.jpg" alt="${esc(shopImg(t)[1])}" width="800" height="600" fetchpriority="high"></div>`, REPORT: HP_REPORT.replace('href="/tests" style="margin-top: 22px">Choose your test', 'href="#pp-box" style="margin-top: 22px">Order this test'), REVIEWS: HP_REVIEWS };
   const html = tpl.replace(/\{\{@(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m)).replace(/<!--@([A-Z_]+)-->/g, (m, k) => (k in slots ? slots[k] : m));
   const rel = `tests/${t.handle}.html`;
   writeFileSync(join(OUT, rel), finalize(html, rel));

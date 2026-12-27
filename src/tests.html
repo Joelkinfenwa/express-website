@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
 <!--analytics-->
 </head>
 <body>
@@ -38,7 +39,7 @@
 <section style="max-width: 1320px; margin: 0 auto; padding: 48px 24px 40px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-end; justify-content: space-between">
 <div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 18px">
 <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A4502E">Private blood tests · No referral needed</span>
-<h1 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(42px, 5.8vw, 80px); line-height: 1.02; letter-spacing: -0.035em">Order the blood test you want. We collect it.</h1>
+<h1 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance">Private blood tests, without the referral</h1>
 <p style="margin: 0; font-size: 19px; color: #4B5650; max-width: 640px">Choose one of our panels, or build your own from individual tests. Visit any of 2,000+ partner collection centres, or have a registered nurse come to your home or workplace. Every result is reviewed by an Australian doctor.</p>
 </div>
 <div style="display: flex; flex-wrap: wrap; gap: 10px">
@@ -61,17 +62,9 @@
 </div>
 </section>
 
-<!-- Popular -->
-<section id="panels" style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px; display: flex; flex-direction: column; gap: 28px">
-<h2 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(30px, 3.4vw, 44px); line-height: 1.05; letter-spacing: -0.035em">Most popular</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px">
-<!--@FEATURED-->
-</div>
-</section>
-
 <!-- All tests -->
-<section id="all-tests" style="background: #FFFFFF; border-top: 1px solid #DCE0D8; border-bottom: 1px solid #DCE0D8">
-<div style="max-width: 1320px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 28px">
+<section id="all-tests" style="background: #FFFFFF">
+<div style="max-width: 1320px; margin: 0 auto; padding: 0 24px 88px; display: flex; flex-direction: column; gap: 28px">
 <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px">
 <div style="display: flex; flex-direction: column; gap: 10px; max-width: 680px">
 <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A4502E">All panels</span>
@@ -86,12 +79,15 @@
 <!--@CATEGORY_BUTTONS-->
 </div>
 <p id="cat-count" role="status" aria-live="polite" style="margin: 0; font-size: 15px; color: #4B5650"></p>
-<div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 20px" id="cat-list">
+<div class="hp hp-grid" id="cat-list">
 <!--@ALL_TESTS-->
 </div>
 <p id="cat-empty" hidden style="margin: 0; padding: 24px; border-radius: 18px; background: #F7F4EF; color: #4B5650">No panel matches that search. You can add individual tests in <a href="#build" style="text-decoration: underline">Build your own</a>.</p>
 </div>
 </section>
+
+<!--@REPORT-->
+<!--@REVIEWS-->
 
 <!-- Build your own -->
 <section id="build" style="background: #E8EDE6">

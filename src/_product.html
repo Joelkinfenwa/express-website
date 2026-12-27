@@ -18,6 +18,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/redesign.css">
 <script type="application/ld+json">{{@jsonld}}</script>
 <!--analytics-->
 </head>
@@ -39,8 +40,10 @@
 
 <section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
 <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
+<div class="hp"><!--@PIMG--></div>
 <span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: #E8EDE6; font-size: 13px; font-weight: 700">{{@kindLabel}} · {{@categoryLabel}}</span>
-<h1 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(40px, 5.2vw, 72px); line-height: 1.02; letter-spacing: -0.035em">{{@title}}</h1>
+<h1 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance">{{@title}}</h1>
+<div class="hp-rate"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l2.3 4.7 5.2.8-3.7 3.6.9 5.1L9 13.3 4.3 15.700l.9-5.100L1.500 7l5.200-.8z" fill="#F2A981"/></svg><span>Rated 4.6 on Google</span><span style="color: #5A645E; font-weight: 500">· 5,000+ Australians tested</span></div>
 <p style="margin: 0; font-size: 20px; color: #4B5650; max-width: 640px">{{@lead}}</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid #1C2420; max-width: 760px">
 <!--@FACTS-->
@@ -82,6 +85,8 @@
 </div>
 </section>
 
+<!--@REPORT-->
+
 <!--@PREP-->
 
 <section style="max-width: 1320px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 32px">
@@ -94,6 +99,8 @@
 </div>
 </section>
 
+<!--@REVIEWS-->
+
 <section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 88px; display: flex; flex-wrap: wrap; gap: 48px">
 <h2 style="flex: 1 1 320px; margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.04; letter-spacing: -0.035em">Questions</h2>
 <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; border-top: 1px solid #1C2420">
@@ -103,7 +110,7 @@
 
 <section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 96px; display: flex; flex-direction: column; gap: 24px">
 <h2 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(28px, 3.2vw, 40px); letter-spacing: -0.035em">Related tests</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">
+<div class="hp hp-grid">
 <!--@RELATED-->
 </div>
 </section>
