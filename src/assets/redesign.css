@@ -196,3 +196,13 @@ body{background:#fff!important}.site-header{background:#fff!important}
 .sh-tools{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:flex-end;justify-content:space-between;margin:26px 0 8px}
 @media (max-width:899px){.sh-hero:after{background:linear-gradient(0deg,rgba(10,22,16,.94) 0%,rgba(10,22,16,.6) 55%,rgba(10,22,16,.2) 100%)}}
 .btn{border-radius:10px}
+/* ===== STI page ===== */
+.sti-opt{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 16px;border:1px solid #D3D8D0;border-radius:12px;cursor:pointer}
+.sti-opt>span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}.sti-opt b{font-size:16px}.sti-opt small{font-size:13.5px;color:#4A5A54;line-height:1.35}
+.sti-opt em{font-style:normal;font-family:'Instrument Sans',sans-serif;font-weight:700;font-size:20px}
+.sti-opt i{font-style:normal;font-size:11px;font-weight:700;background:var(--apricot);color:#17302A;border-radius:8px;padding:2px 7px;margin-left:6px;vertical-align:2px}
+.sti-opt input{accent-color:#17302A;width:18px;height:18px;flex:none}
+.pd-cmp .no{color:#9AA39E}
+.sti .pd-panel h1{font-size:clamp(34px,4.2vw,56px)}
+@media (min-width:960px){.sti .pd-gal{order:-1}}
+@media (max-width:959px){.sti .pd-panel{gap:12px}.sti .pd-lead{font-size:16px}.sti .pd-buy{padding-top:14px;gap:12px}}

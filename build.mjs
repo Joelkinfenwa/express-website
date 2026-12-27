@@ -416,7 +416,31 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
   const slots = { ...PD, PHOTO: false ? `<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px"><div style="width: 100%; height: clamp(240px, 40vw, 560px); border-radius: 28px; overflow: hidden; background: #E8EDE6">${photo}</div></section>` : '', FACTS: facts, SUITED: suited, GLANCE: glance, CENTRE_OPTION: centreOption, HOME_OPTION: homeOption, UPGRADE: upgrade, MARKERS: markersHtml, PREP: prepHtml, FAQ: faqHtml, RELATED: related.map((x) => photoCard(x)).join('\n'), PIMG: `<div class="hp-pimg"><img src="/assets/img/home/${shopImg(t)[0]}.jpg" alt="${esc(shopImg(t)[1])}" width="800" height="600" fetchpriority="high"></div>`, REPORT: HP_REPORT.replace('href="/tests" style="margin-top: 22px">Choose your test', 'href="#pp-box" style="margin-top: 22px">Order this test'), REVIEWS: HP_REVIEWS };
   const html = tpl.replace(/\{\{@(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m)).replace(/<!--@([A-Z_]+)-->/g, (m, k) => (k in slots ? slots[k] : m));
   const rel = `tests/${t.handle}.html`;
-  writeFileSync(join(OUT, rel), finalize(html, rel));
+  let outHtml = html;
+  if (t.handle === 'sti-screen' && existsSync(join(SRC, '_sti.html'))) {
+    // Preview: three-level STI page at the same address
+    const STI_FAQ = [
+      ['What is an STI health check?', 'An STI health check is a set of tests for common sexually transmissible infections. Many cause no symptoms, so a check is the only way to know. Our Standard test covers chlamydia, gonorrhoea, syphilis, HIV, hepatitis B and hepatitis C.'],
+      ['Is an STD check the same as an STI test?', 'Yes. STD and STI mean the same thing. STI is the term Australian health services use now.'],
+      ['Do I need symptoms to get tested?', 'No. This test is for people without symptoms who want a routine check. If you have symptoms, see a doctor or a sexual health clinic, because you may need an examination and different tests.'],
+      ['How is the sample collected?', 'Chlamydia and gonorrhoea are tested from a urine sample. Syphilis, HIV, hepatitis and herpes are tested from a blood sample. Both are collected at the same visit.'],
+      ['Is it confidential?', 'Yes. You order online, your request form is emailed to you, and your results are sent to you. We do not send them to your GP unless you choose to share them. By law, laboratories notify the health department of some infections; that process is confidential.'],
+      ['How soon after sex can I test?', 'It depends on the infection. Some show within two weeks and others take up to 12 weeks or longer. See the waiting periods on this page. If you test early, you may need to test again.'],
+      ['What happens if my result is positive?', 'A doctor reviews every result. For HIV, syphilis and hepatitis, a doctor phones you. Your report explains the next step, and your doctor or a sexual health clinic confirms the result and arranges treatment.'],
+      ['Is this covered by Medicare?', 'No. This is a private test ordered without a referral, so Medicare rebates do not apply. Testing through a GP or a public sexual health clinic is often free.']
+    ];
+    const faqHtml2 = STI_FAQ.map(([q, a]) => `<details class="hp-faq"><summary>${q}</summary><p>${a}</p></details>`).join('');
+    const stiMain = readFileSync(join(SRC, '_sti.html'), 'utf8').replace('<!--@STI_FAQ-->', faqHtml2).replace('<!--@REPORT-->', HP_REPORT.replace('href="/tests" style="margin-top: 22px">Choose your test', 'href="#pp-box" style="margin-top: 22px">Choose your STI test'));
+    const stiDesc = 'Order a private STI test online with no referral. Chlamydia, gonorrhoea, syphilis, HIV and hepatitis options, collected at 2,000+ centres or at home, with doctor-reviewed results.';
+    const stiLd = JSON.stringify([{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: STI_FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }]).replace(/</g, '\\u003c');
+    outHtml = html.replace(/<main id="main">[\s\S]*<\/main>/, () => stiMain)
+      .replace(/<title>[\s\S]*?<\/title>/, '<title>STI Test Online | Private STI Check, No Referral | Express Pathology</title>')
+      .replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="${stiDesc}">`)
+      .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="Private STI test, ordered online | Express Pathology">')
+      .replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${stiDesc}">`)
+      .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => `<script type="application/ld+json">${stiLd}</script>`);
+  }
+  writeFileSync(join(OUT, rel), finalize(outHtml, rel));
   pages.push(`/tests/${t.handle}`);
 }
 if (unmapped.size) console.warn('Note: panel markers without a plain-English description (add to data/markers.json):\n  ' + [...unmapped].join('\n  '));
