@@ -393,7 +393,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
   // ----- Redesigned product page slots -----
   const pdImg = shopImg(t);
   const pdImg2 = pdImg[0] === 'c-energy' ? ['b-whp', 'A woman by the sea in morning sun'] : ['c-energy', 'A woman leaping on the beach in morning sun'];
-  const pdFirst = ['testosterone', 'ferritin', 'vitamin-d', 'tsh', 'hba1c'].map((k) => items.find((x) => x.key === k)).find(Boolean) || items.find((x) => x.key) || items[0];
+  const pdFirst = ['testosterone', 'ferritin', 'vitamin-d', 'tsh', 'hba1c'].map((k) => items.find((x) => x.key === k)).find(Boolean);
   const pdWho = ((copy.whoFor || []).length ? copy.whoFor : ['Anyone who wants a clear baseline of their health', 'People keeping an eye on something they already know about', 'Anyone who wants results explained by a doctor']).map((w) => `<li>${esc(w)}</li>`).join('');
   const pdCmp = [t, ...related.slice(0, 2)];
   const pdGroupsOf = (x) => { const o = {}; for (const mk of resolved.get(x.handle)) o[mk.group] = (o[mk.group] || 0) + 1; return o; };
@@ -403,7 +403,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
     PD_PHOTO: `<img src="/assets/img/home/${pdImg[0]}.jpg" alt="${esc(pdImg[1])}" width="800" height="600" fetchpriority="high">`,
     PD_PHOTO2: `<img class="hp-photo" src="/assets/img/home/${pdImg2[0]}.jpg" alt="${esc(pdImg2[1])}" width="800" height="600" loading="lazy">`,
     PD_COUNT: esc(countLabel),
-    PD_SAMPLE: `<b>${esc((pdFirst ? pdFirst.name : 'Ferritin').replace(/ \(.*\)$/, ''))}</b>`,
+    PD_SAMPLE: pdFirst ? `<div class="pd-float" aria-hidden="true"><small>Sample result</small><b>${esc(pdFirst.name.replace(/ \(.*\)$/, ''))}</b><i><u></u></i><em>In range</em></div>` : '',
     PD_FACTS: [countLabel, 'No referral needed', 'Results in 48 to 72 hours', prepLabel].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join(''),
     PD_GLANCE: groups.length > 1 ? `<ul class="pd-glance">${groups.map(([g, ms]) => `<li>${esc(GROUP_LABEL[g] || 'Also included')}<span>${ms.length}</span></li>`).join('')}</ul>` : '',
     PD_GROUPS: groups.map(([g, ms], i) => `<details class="pd-acc"${i === 0 ? ' open' : ''}><summary>${esc(g === 'other' ? (groups.length === 1 ? t.title : 'Also included') : GROUP_LABEL[g])}<small>${ms.length} ${ms.length === 1 ? 'test' : 'tests'}</small></summary><ul>${ms.map((mk) => `<li><b>${esc(mk.name)}</b>${mk.about ? `<span>${esc(mk.about)}</span>` : ''}</li>`).join('')}</ul></details>`).join('\n'),
