@@ -138,14 +138,16 @@ const SHOP_IMG = {
   'complete-wellness-panel': ['b-cwp', 'A fit person outdoors in morning sun', 'Most complete'],
   'essential-mens-panel': ['c-men', 'A man outdoors in morning sun'],
   'extensive-thyroid-panel': ['c-energy', 'A woman leaping on the beach in morning sun'],
-  'sti-screen': ['after-run', 'Two runners on a promenade by the sea']
+  'sti-screen': ['hero-pool', 'An ocean rock pool at first light, seen from above']
 };
 const shopImg = (t) => SHOP_IMG[t.handle] || ['c-general', 'A person outdoors in morning sun'];
+const PCOPY = (() => { try { return JSON.parse(readFileSync(join(ROOT, 'data/panel-content.json'), 'utf8')); } catch { return {}; } })();
 function photoCard(t) {
   const [img, alt, tag] = shopImg(t);
+  const blurb = (PCOPY[t.handle] || {}).lead || t.blurb || '';
   const names = displayNames(t);
   const chips = names.slice(0, 4).map((n) => `<span>${esc(n)}</span>`).join('') + (names.length > 4 ? `<span>+${names.length - 4} more</span>` : '');
-  return `<a class="hp-card" href="/tests/${t.handle}"><span class="hp-card-img"><img src="/assets/img/home/${img}.jpg" alt="${esc(alt)}" loading="lazy" width="800" height="600"><span class="hp-shade"></span>${tag ? `<span class="hp-tag">${esc(tag)}</span>` : ''}<span class="hp-card-name"><b>${esc(t.title)}</b><span>${esc(CATEGORY_LABELS[primaryCat(t)])} · ${names.length} tests</span></span></span><span class="hp-card-body"><span class="hp-chips">${chips}</span><span class="hp-card-foot"><span><b class="hp-price">${money(t.price)}</b><small>Doctor review included</small></span><span class="hp-view">View test</span></span></span></a>`;
+  return `<a class="hp-card" href="/tests/${t.handle}"><span class="hp-card-img"><img src="/assets/img/home/${img}.jpg" alt="${esc(alt)}" loading="lazy" width="800" height="600"><span class="hp-shade"></span>${tag ? `<span class="hp-tag">${esc(tag)}</span>` : ''}<span class="hp-card-name"><b>${esc(t.title)}</b><span>${esc(CATEGORY_LABELS[primaryCat(t)])} · ${names.length} tests</span></span></span><span class="hp-card-body">${blurb ? `<span class="hp-blurb">${esc(blurb)}</span>` : ''}<span class="hp-chips">${chips}</span><span class="hp-card-foot"><span><b class="hp-price">${money(t.price)}</b><small>Doctor review included</small></span><span class="hp-view">View test</span></span></span></a>`;
 }
 const HOME_SRC = readFileSync(join(SRC, 'index.html'), 'utf8');
 const grabSection = (start) => { const i = HOME_SRC.indexOf(start); if (i < 0) return ''; return HOME_SRC.slice(i, HOME_SRC.indexOf('</section>', i) + 10); };
@@ -220,6 +222,8 @@ const fragments = {
   CATEGORY_BUTTONS: catButtons,
   REVIEWS: HP_REVIEWS,
   REPORT: HP_REPORT,
+  GOALS: `<div class="hp">${grabSection('<section class="hp-sec"><div class="hp-wrap"><h2>What do you want to find out?</h2>')}</div>`,
+  WHYS: `<div class="hp">${grabSection('<section class="hp-dark">')}</div>`,
   ALL_TESTS: sorted.map(row).join('\n'),
   HOME_TESTS: homeTests(),
   BUILDER_FEE: catalog.base ? `A ${money(catalog.base.price)} build-your-own fee applies to each order.` : '',
@@ -385,7 +389,31 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
   };
   const photoName = (HERO.products || {})[t.handle];
   const photo = heroPhoto(photoName, `${t.title} home blood collection`, 'object-position: center 25%', { eager: false });
-  const slots = { PHOTO: false ? `<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px"><div style="width: 100%; height: clamp(240px, 40vw, 560px); border-radius: 28px; overflow: hidden; background: #E8EDE6">${photo}</div></section>` : '', FACTS: facts, SUITED: suited, GLANCE: glance, CENTRE_OPTION: centreOption, HOME_OPTION: homeOption, UPGRADE: upgrade, MARKERS: markersHtml, PREP: prepHtml, FAQ: faqHtml, RELATED: related.map((x) => photoCard(x)).join('\n'), PIMG: `<div class="hp-pimg"><img src="/assets/img/home/${shopImg(t)[0]}.jpg" alt="${esc(shopImg(t)[1])}" width="800" height="600" fetchpriority="high"></div>`, REPORT: HP_REPORT.replace('href="/tests" style="margin-top: 22px">Choose your test', 'href="#pp-box" style="margin-top: 22px">Order this test'), REVIEWS: HP_REVIEWS };
+
+  // ----- Redesigned product page slots -----
+  const pdImg = shopImg(t);
+  const pdImg2 = pdImg[0] === 'c-energy' ? ['b-whp', 'A woman by the sea in morning sun'] : ['c-energy', 'A woman leaping on the beach in morning sun'];
+  const pdFirst = ['testosterone', 'ferritin', 'vitamin-d', 'tsh', 'hba1c'].map((k) => items.find((x) => x.key === k)).find(Boolean) || items.find((x) => x.key) || items[0];
+  const pdWho = ((copy.whoFor || []).length ? copy.whoFor : ['Anyone who wants a clear baseline of their health', 'People keeping an eye on something they already know about', 'Anyone who wants results explained by a doctor']).map((w) => `<li>${esc(w)}</li>`).join('');
+  const pdCmp = [t, ...related.slice(0, 2)];
+  const pdGroupsOf = (x) => { const o = {}; for (const mk of resolved.get(x.handle)) o[mk.group] = (o[mk.group] || 0) + 1; return o; };
+  const pdG = pdCmp.map(pdGroupsOf);
+  const pdRows = [...GROUP_ORDER, 'other'].filter((g) => pdG.some((o) => o[g]));
+  const PD = {
+    PD_PHOTO: `<img src="/assets/img/home/${pdImg[0]}.jpg" alt="${esc(pdImg[1])}" width="800" height="600" fetchpriority="high">`,
+    PD_PHOTO2: `<img class="hp-photo" src="/assets/img/home/${pdImg2[0]}.jpg" alt="${esc(pdImg2[1])}" width="800" height="600" loading="lazy">`,
+    PD_COUNT: esc(countLabel),
+    PD_SAMPLE: `<b>${esc((pdFirst ? pdFirst.name : 'Ferritin').replace(/ \(.*\)$/, ''))}</b>`,
+    PD_FACTS: [countLabel, 'No referral needed', 'Results in 48 to 72 hours', prepLabel].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join(''),
+    PD_GLANCE: groups.length > 1 ? `<ul class="pd-glance">${groups.map(([g, ms]) => `<li>${esc(GROUP_LABEL[g] || 'Also included')}<span>${ms.length}</span></li>`).join('')}</ul>` : '',
+    PD_GROUPS: groups.map(([g, ms], i) => `<details class="pd-acc"${i === 0 ? ' open' : ''}><summary>${esc(g === 'other' ? (groups.length === 1 ? t.title : 'Also included') : GROUP_LABEL[g])}<small>${ms.length} ${ms.length === 1 ? 'test' : 'tests'}</small></summary><ul>${ms.map((mk) => `<li><b>${esc(mk.name)}</b>${mk.about ? `<span>${esc(mk.about)}</span>` : ''}</li>`).join('')}</ul></details>`).join('\n'),
+    PD_WHO: pdWho,
+    PD_STEPS: `<div>${grabSection('<section class="hp-sec" id="how">').replace(' id="how"', '')}</div>`,
+    PD_PREP: `<section class="hp-sec"><div class="hp-wrap"><h2>How to prepare</h2><p class="hp-sub">If your doctor has given you different instructions, follow those.</p><div class="hp-steps">${prep.map(([h, d], i) => `<div class="hp-step"><span class="hp-step-num">${i + 1}</span><div><h3>${esc(h)}</h3><p>${esc(d)}</p></div></div>`).join('')}</div></div></section>`,
+    PD_COMPARE: pdCmp.length > 1 ? `<section class="hp-sec"><div class="hp-wrap"><h2>How ${esc(t.title)} compares</h2><div class="pd-scroll"><table class="pd-cmp"><thead><tr><th scope="col"></th>${pdCmp.map((x, i) => `<th scope="col"${i === 0 ? ' class="me"' : ''}>${i === 0 ? '<small>THIS TEST</small>' : ''}${esc(x.title)}</th>`).join('')}</tr></thead><tbody><tr><td>Price</td>${pdCmp.map((x, i) => `<td${i === 0 ? ' class="me"' : ''}><b>${money(x.price)}</b></td>`).join('')}</tr><tr><td>Tests included</td>${pdCmp.map((x, i) => `<td${i === 0 ? ' class="me"' : ''}>${resolved.get(x.handle).length}</td>`).join('')}</tr>${pdRows.map((g) => `<tr><td>${esc(GROUP_LABEL[g] || 'Other')}</td>${pdG.map((o, i) => `<td${i === 0 ? ' class="me"' : ''}>${o[g] ? o[g] + (o[g] === 1 ? ' test' : ' tests') : '<span style="color: #9AA39E">Not included</span>'}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td></td>${pdCmp.map((x, i) => `<td${i === 0 ? ' class="me"' : ''}>${i === 0 ? '<a href="#pp-box">Order this test</a>' : `<a href="/tests/${x.handle}">View test</a>`}</td>`).join('')}</tr></tfoot></table></div></div></section>` : '',
+    PD_FAQ: faq.map(([q, an]) => `<details class="hp-faq"><summary>${q}</summary><p>${an}</p></details>`).join('')
+  };
+  const slots = { ...PD, PHOTO: false ? `<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px"><div style="width: 100%; height: clamp(240px, 40vw, 560px); border-radius: 28px; overflow: hidden; background: #E8EDE6">${photo}</div></section>` : '', FACTS: facts, SUITED: suited, GLANCE: glance, CENTRE_OPTION: centreOption, HOME_OPTION: homeOption, UPGRADE: upgrade, MARKERS: markersHtml, PREP: prepHtml, FAQ: faqHtml, RELATED: related.map((x) => photoCard(x)).join('\n'), PIMG: `<div class="hp-pimg"><img src="/assets/img/home/${shopImg(t)[0]}.jpg" alt="${esc(shopImg(t)[1])}" width="800" height="600" fetchpriority="high"></div>`, REPORT: HP_REPORT.replace('href="/tests" style="margin-top: 22px">Choose your test', 'href="#pp-box" style="margin-top: 22px">Order this test'), REVIEWS: HP_REVIEWS };
   const html = tpl.replace(/\{\{@(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m)).replace(/<!--@([A-Z_]+)-->/g, (m, k) => (k in slots ? slots[k] : m));
   const rel = `tests/${t.handle}.html`;
   writeFileSync(join(OUT, rel), finalize(html, rel));

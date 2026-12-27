@@ -34,86 +34,97 @@
 </nav>
 </header>
 <main id="main">
-<nav aria-label="Breadcrumb" style="max-width: 1320px; margin: 0 auto; padding: 8px 24px 20px; font-size: 14px; color: #5A645E">
-<a href="/" style="color: #5A645E">Home</a> / <a href="/tests" style="color: #5A645E">Blood tests</a> / <span style="color: #1C2420; font-weight: 600">{{@title}}</span>
-</nav>
+<div class="hp">
+<nav aria-label="Breadcrumb" class="pd-crumb"><a href="/">Home</a> / <a href="/tests">Blood tests</a> / <b>{{@title}}</b></nav>
 
-<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px; display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start">
-<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 24px">
-<div class="hp"><!--@PIMG--></div>
-<span style="align-self: flex-start; padding: 6px 14px; border-radius: 999px; background: #E8EDE6; font-size: 13px; font-weight: 700">{{@kindLabel}} · {{@categoryLabel}}</span>
-<h1 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(36px, 4.4vw, 60px); line-height: 1.02; letter-spacing: -0.035em; text-wrap: balance">{{@title}}</h1>
-<div class="hp-rate"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l2.3 4.7 5.2.8-3.7 3.6.9 5.1L9 13.3 4.3 15.700l.9-5.100L1.500 7l5.200-.8z" fill="#F2A981"/></svg><span>Rated 4.6 on Google</span><span style="color: #5A645E; font-weight: 500">· 5,000+ Australians tested</span></div>
-<p style="margin: 0; font-size: 20px; color: #4B5650; max-width: 640px">{{@lead}}</p>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid #1C2420; max-width: 760px">
-<!--@FACTS-->
+<section class="pd-top">
+<div class="pd-gal">
+<div class="pd-gal-main"><!--@PD_PHOTO--><span class="pd-gal-tag"><!--@PD_COUNT--></span>
+<div class="pd-float" aria-hidden="true"><small>Sample result</small><!--@PD_SAMPLE--><i><u></u></i><em>In range</em></div></div>
+<div class="pd-tiles">
+<div class="pd-tile"><b>Order online</b>Your request form is emailed straight away.</div>
+<div class="pd-tile"><b>Get collected</b>Walk in to 2,000+ centres, or a nurse comes to you.</div>
+<div class="pd-tile"><b>Read your report</b>Doctor-reviewed, 48 to 72 hours after collection.</div>
 </div>
-<!--@SUITED-->
-<!--@GLANCE-->
 </div>
 
-<aside id="pp-box" aria-label="Order this test" style="flex: 1 1 360px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE0D8; border-radius: 28px; padding: 30px; display: flex; flex-direction: column; gap: 18px; position: sticky; top: 16px">
-<div style="display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 48px; letter-spacing: -0.03em" id="pp-price">{{@priceLabel}}</span><span style="color: #5A645E">includes doctor review</span></div>
-<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
-<legend style="font-weight: 700; margin-bottom: 10px">How would you like to be tested?</legend>
+<div class="pd-panel">
+<span class="pd-cat">{{@kindLabel}} · {{@categoryLabel}}</span>
+<h1>{{@title}}</h1>
+<div class="hp-rate"><svg width="16" height="16" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 1.5l2.3 4.7 5.2.8-3.7 3.6.9 5.1L9 13.3l-4.7 2.4.9-5.1L1.5 7l5.2-.8z" fill="#F2A981"/></svg><span>Rated 4.6 on Google</span><span style="color: #5A645E; font-weight: 500">· 5,000+ Australians tested</span></div>
+<p class="pd-lead">{{@lead}}</p>
+<div class="pd-facts"><!--@PD_FACTS--></div>
+<div class="pd-buy" id="pp-box" aria-label="Order this test">
+<div class="pd-price"><b id="pp-price">{{@priceLabel}}</b><span>includes doctor review</span></div>
+<fieldset>
+<legend>How would you like to be tested?</legend>
 <!--@CENTRE_OPTION-->
 <!--@HOME_OPTION-->
 </fieldset>
-<a id="pp-buy" href="{{@buyUrl}}" rel="nofollow" style="min-height: 56px; border-radius: 999px; background: #17302A; color: #F7F4EF; font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: center">Order this test</a>
-<ul style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: #4B5650">
-<li style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="2.4" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Request form issued with your order, no GP visit</li>
-<li style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="2.4" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Results reviewed by an Australian doctor</li>
-<li style="display: flex; gap: 8px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#17302A" stroke-width="2.4" aria-hidden="true" style="flex: none; margin-top: 3px"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Secure checkout · Afterpay available</li>
-</ul>
+<a id="pp-buy" class="pd-cta" href="{{@buyUrl}}" rel="nofollow">Order this test</a>
+<p class="pd-after">Secure checkout · Afterpay available</p>
+<ul class="pd-ticks"><li>No referral or GP visit needed</li><li>Every result reviewed by an Australian doctor</li><li>Full refund if we cannot arrange your collection</li></ul>
 <!--@UPGRADE-->
-</aside>
+</div>
+</div>
 </section>
-<!--@PHOTO-->
 
-<section style="background: #E8EDE6">
-<div style="max-width: 1320px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 40px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px">
-<div style="display: flex; flex-direction: column; gap: 14px; max-width: 640px">
-<span style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A4502E">What is tested</span>
-<h2 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.04; letter-spacing: -0.035em">{{@includedHeading}}</h2>
+<div class="pd-trust">
+<div><b>NATA-accredited labs</b><span>The same laboratories doctors use.</span></div>
+<div><b>Doctor reviewed</b><span>Every result, before it reaches you.</span></div>
+<div><b>2,000+ centres</b><span>Walk in, with no booking.</span></div>
+<div><b>48 to 72 hours</b><span>From collection to your report.</span></div>
 </div>
-<p style="margin: 0; color: #4B5650; max-width: 420px">Every result comes with its reference range in a doctor-reviewed report.</p>
-</div>
-<div class="pp-groups">
-<!--@MARKERS-->
-</div>
-</div>
-</section>
+
+<section class="hp-sec"><div class="hp-wrap pd-tested">
+<div><h2>{{@includedHeading}}</h2><p class="hp-sub">Every result comes with its reference range in a doctor-reviewed report.</p><!--@PD_GLANCE--></div>
+<div><!--@PD_GROUPS--></div>
+</div></section>
+
+<section class="hp-sec"><div class="hp-wrap hp-two">
+<div><h2>Is this the right test for you?</h2><ul class="hp-list"><!--@PD_WHO--></ul><div class="hp-btns" style="margin-top: 26px"><a class="hp-btn hp-btn-d" href="#pp-box">Order this test</a><a class="hp-btn" href="/test-finder" style="border: 2px solid #17302A">Not sure? Find my test</a></div></div>
+<!--@PD_PHOTO2-->
+</div></section>
 
 <!--@REPORT-->
 
-<!--@PREP-->
+<!--@PD_STEPS-->
 
-<section style="max-width: 1320px; margin: 0 auto; padding: 88px 24px; display: flex; flex-direction: column; gap: 32px">
-<h2 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.04; letter-spacing: -0.035em">How it works</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); border-top: 1px solid #1C2420">
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px 24px 24px 0"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; color: #A4502E">01</span><h3 style="margin: 0; font-size: 20px; font-weight: 700">Order online</h3><p style="margin: 0; color: #4B5650">Your pathology request form is issued with your order.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; color: #A4502E">02</span><h3 style="margin: 0; font-size: 20px; font-weight: 700">Get collected</h3><p style="margin: 0; color: #4B5650">Walk in to a partner centre, or add a home visit and a registered nurse comes to you.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; color: #A4502E">03</span><h3 style="margin: 0; font-size: 20px; font-weight: 700">Doctor review</h3><p style="margin: 0; color: #4B5650">An Australian doctor reviews your results.</p></div>
-<div style="display: flex; flex-direction: column; gap: 8px; padding: 24px"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; color: #A4502E">04</span><h3 style="margin: 0; font-size: 20px; font-weight: 700">Your report</h3><p style="margin: 0; color: #4B5650">Every result and reference range, sent to you by email.</p></div>
-</div>
-</section>
+<!--@PD_PREP-->
+
+<!--@PD_COMPARE-->
+
+<section class="hp-sec"><div class="hp-wrap">
+<h2>Express compared with the usual route</h2>
+<div class="pd-scroll"><table class="pd-cmp">
+<thead><tr><th scope="col"></th><th scope="col" class="me">With Express</th><th scope="col">Through a GP</th></tr></thead>
+<tbody>
+<tr><td>Getting the request</td><td class="me">Issued with your order, online</td><td>A GP appointment first</td></tr>
+<tr><td>Choosing what is tested</td><td class="me">You choose the panel</td><td>Your GP decides what is clinically needed</td></tr>
+<tr><td>Collection</td><td class="me">2,000+ centres, or a nurse at home</td><td>A collection centre</td></tr>
+<tr><td>Results</td><td class="me">A doctor-reviewed report, emailed to you</td><td>Usually through your GP</td></tr>
+<tr><td>Cost</td><td class="me">One private price, shown upfront</td><td>Often covered by Medicare when your GP orders it</td></tr>
+</tbody></table></div>
+<p class="hp-sub" style="font-size: 15px">If you have symptoms or a health concern, see your GP. Private testing does not replace medical care.</p>
+</div></section>
 
 <!--@REVIEWS-->
 
-<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 88px; display: flex; flex-wrap: wrap; gap: 48px">
-<h2 style="flex: 1 1 320px; margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.04; letter-spacing: -0.035em">Questions</h2>
-<div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; border-top: 1px solid #1C2420">
-<!--@FAQ-->
-</div>
-</section>
+<section class="hp-sec" style="padding-top: 0"><div class="hp-wrap"><div class="hp-finder">
+<h2 style="font-size: clamp(26px,3vw,38px)!important; line-height: 1.08">Our promise</h2>
+<ul class="pd-promise"><li>Full refund if we cannot arrange your collection</li><li>Every result reviewed by an Australian doctor</li><li>Processed by NATA-accredited laboratories</li><li>Your report is yours to keep and share with your GP</li></ul>
+<a class="hp-btn hp-btn-d" href="#pp-box" style="margin-top: 8px">Order {{@title}}</a>
+</div></div></section>
 
-<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 96px; display: flex; flex-direction: column; gap: 24px">
-<h2 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(28px, 3.2vw, 40px); letter-spacing: -0.035em">Related tests</h2>
-<div class="hp hp-grid">
+<section class="hp-sec"><div class="hp-wrap"><h2 style="margin-bottom: 24px">Common questions</h2>
+<!--@PD_FAQ-->
+</div></section>
+
+<section class="hp-sec" style="padding-bottom: clamp(56px,8vw,120px)"><div class="hp-wrap"><h2 style="margin-bottom: 28px">Related tests</h2>
+<div class="hp-grid lg">
 <!--@RELATED-->
+</div></div></section>
 </div>
-</section>
 
 <div class="pp-bar" id="pp-bar" aria-hidden="true">
 <span style="display: flex; flex-direction: column; min-width: 0"><span style="font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{@title}}</span><span style="font-size: 14px; color: #4B5650" id="pp-bar-price">{{@priceLabel}}</span></span>
