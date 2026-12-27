@@ -155,14 +155,20 @@ body{background:#fff!important}.site-header{background:#fff!important}
 .hp-hero.box>img{display:none}.hp-hero.box>img.hp-hero-kit{display:block;object-fit:contain;object-position:50% 50%}
 .hp-hero.box p{color:#33453F}.hp .hp-hero.box .hp-btn-a{background:var(--ink);color:#fff}.hp .hp-hero.box .hp-btn-o{border-color:var(--ink);color:var(--ink)}
 .hp-hero.box .hp-hstats{border-top-color:rgba(13,24,21,.16)}.hp-hero.box .hp-hstats span{color:#4A5A54}
-@media (min-width:900px){.hp-hero.box>img.hp-hero-kit{left:50%;width:46%;top:5%;height:90%}}
+.hp-hero-chips{display:none}
+@media (min-width:900px){.hp-hero.box>img.hp-hero-kit{left:45%;width:54%;top:2%;height:96%}
+.hp-hero.box .hp-hero-chips{display:block;position:absolute;left:45%;width:54%;top:0;bottom:0;z-index:2;pointer-events:none}
+.hp-chip{position:absolute;background:#fff;border-radius:14px;box-shadow:0 14px 40px rgba(13,24,21,.14),0 0 0 1px rgba(13,24,21,.06);color:var(--ink);font-size:14px;font-weight:700}
+.hp-chip-a{right:7%;top:15%;width:212px;padding:14px 16px 13px}.hp-chip-a small{display:block;font-size:11px;font-weight:600;color:#4A5A54;margin-bottom:4px}.hp-chip-a b{display:flex;justify-content:space-between;font-size:15px}.hp-chip-a i{display:block;position:relative;height:6px;border-radius:3px;margin:10px 0 8px;background:linear-gradient(90deg,#F6D9C8 0 22%,#B9CDBE 22% 78%,#F6D9C8 78%)}.hp-chip-a u{position:absolute;left:52%;top:-3px;width:12px;height:12px;border-radius:50%;background:#1F5A43;border:2px solid #fff}.hp-chip-a em{font-style:normal;font-size:12px;color:#1F5A43}
+.hp-chip-b{left:6%;bottom:13%;display:flex;align-items:center;gap:9px;padding:11px 16px 11px 12px;border-radius:24px}}
 @media (max-width:899px){.hp-hero.box>img.hp-hero-kit{height:330px;width:100%;padding-top:10px}}
 </style>
 <div class="hp">
 <main id="main">
 <section class="hp-hero">
 <img src="/assets/img/home/hero.jpg" alt="A runner in full stride on a beach under a clear blue sky" width="1060" height="1782" fetchpriority="high">
-<img class="hp-hero-kit" src="/assets/img/home/hero-box.jpg" alt="An Express Pathology box with a blood collection tube" width="1400" height="1522">
+<img class="hp-hero-kit" src="/assets/img/home/hero-box.jpg" alt="An open Express Pathology box holding three blood collection tubes" width="1500" height="1463">
+<div class="hp-hero-chips" aria-hidden="true"><div class="hp-chip hp-chip-a"><small>Sample result</small><b>Ferritin <span>112 µg/L</span></b><i><u></u></i><em>In range</em></div><div class="hp-chip hp-chip-b"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#F2A981"/><path d="M5 9.300l2.600 2.600L13 6.500" fill="none" stroke="#0D1815" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reviewed by a doctor</div></div>
 <script>if(/[?&]hero=box/.test(location.search))document.currentScript.parentNode.classList.add("box")</script>
 <div class="hp-hero-in">
 <span class="hp-pill">Rated 4.6 on Google · 5,000+ Australians tested</span>
