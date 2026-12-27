@@ -162,14 +162,26 @@ body{background:#fff!important}.site-header{background:#fff!important}
 .hp-chip-a{right:7%;top:15%;width:212px;padding:14px 16px 13px}.hp-chip-a small{display:block;font-size:11px;font-weight:600;color:#4A5A54;margin-bottom:4px}.hp-chip-a b{display:flex;justify-content:space-between;font-size:15px}.hp-chip-a i{display:block;position:relative;height:6px;border-radius:3px;margin:10px 0 8px;background:linear-gradient(90deg,#F6D9C8 0 22%,#B9CDBE 22% 78%,#F6D9C8 78%)}.hp-chip-a u{position:absolute;left:52%;top:-3px;width:12px;height:12px;border-radius:50%;background:#1F5A43;border:2px solid #fff}.hp-chip-a em{font-style:normal;font-size:12px;color:#1F5A43}
 .hp-chip-b{left:6%;bottom:13%;display:flex;align-items:center;gap:9px;padding:11px 16px 11px 12px;border-radius:24px}}
 @media (max-width:899px){.hp-hero.box>img.hp-hero-kit{height:330px;width:100%;padding-top:10px}}
+.hp-hero .hp-hero-road,.hp-hero .hp-hero-vid{display:none}
+.hp-hero.road>img,.hp-hero.box>img.hp-hero-run{display:none}
+.hp-hero.road>img.hp-hero-road,.hp-hero.road>.hp-hero-vid{display:block;position:absolute;inset:0;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:66% 40%}
+.hp-hero.road{background:#0A1610;display:flex;align-items:flex-end;min-height:640px;overflow:hidden}
+.hp-hero.road:after{display:block;background:linear-gradient(180deg,rgba(10,22,16,.4) 0%,rgba(10,22,16,0) 26%),linear-gradient(0deg,rgba(10,22,16,.94) 0%,rgba(10,22,16,.62) 44%,rgba(10,22,16,.12) 100%)}
+.hp-hero.road h1{text-shadow:0 2px 24px rgba(0,0,0,.25)}
+@media (min-width:900px){.hp-hero.road{min-height:min(100vh,820px);align-items:center}
+.hp-hero.road:after{background:linear-gradient(180deg,rgba(10,22,16,.4) 0%,rgba(10,22,16,0) 26%),linear-gradient(90deg,rgba(10,22,16,.78) 0%,rgba(10,22,16,.42) 42%,rgba(10,22,16,.04) 72%),linear-gradient(0deg,rgba(10,22,16,.55) 0%,rgba(10,22,16,0) 45%)}}
+@media (max-width:899px){.hp-hero.road>img.hp-hero-road,.hp-hero.road>.hp-hero-vid{height:400px;bottom:auto;object-position:72% 50%;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}.hp-hero.road:after{display:block;background:linear-gradient(180deg,rgba(10,22,16,.35) 0,rgba(10,22,16,0) 110px)}.hp-hero.road .hp-hero-in{padding:350px 22px 30px}}
+@media (prefers-reduced-motion:reduce){.hp-hero-vid{display:none!important}}
 </style>
 <div class="hp">
 <main id="main">
-<section class="hp-hero">
-<img src="/assets/img/home/hero.jpg" alt="A runner in full stride on a beach under a clear blue sky" width="1060" height="1782" fetchpriority="high">
-<img class="hp-hero-kit" src="/assets/img/home/hero-box.jpg" alt="An open Express Pathology box holding three blood collection tubes" width="1500" height="1463">
+<section class="hp-hero road">
+<img class="hp-hero-road" src="/assets/img/home/hero-road.jpg" alt="A lone runner on an empty coastal road beside the ocean at sunrise" width="1280" height="720" fetchpriority="high">
+<video class="hp-hero-vid" autoplay muted loop playsinline preload="metadata" poster="/assets/img/home/hero-road.jpg" aria-hidden="true"><source src="/assets/img/home/hero-road.mp4" type="video/mp4"></video>
+<img class="hp-hero-run" src="/assets/img/home/hero.jpg" alt="A runner in full stride on a beach under a clear blue sky" width="1060" height="1782" loading="lazy">
+<img class="hp-hero-kit" src="/assets/img/home/hero-box.jpg" alt="An open Express Pathology box holding three blood collection tubes" width="1500" height="1463" loading="lazy">
 <div class="hp-hero-chips" aria-hidden="true"><div class="hp-chip hp-chip-a"><small>Sample result</small><b>Ferritin <span>112 µg/L</span></b><i><u></u></i><em>In range</em></div><div class="hp-chip hp-chip-b"><svg width="18" height="18" viewBox="0 0 18 18"><circle cx="9" cy="9" r="9" fill="#F2A981"/><path d="M5 9.300l2.600 2.600L13 6.500" fill="none" stroke="#0D1815" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Reviewed by a doctor</div></div>
-<script>if(/[?&]hero=box/.test(location.search))document.currentScript.parentNode.classList.add("box")</script>
+<script>(function(){var m=/[?&]hero=(box|runner)/.exec(location.search),h=document.currentScript.parentNode;if(m){h.classList.remove("road");if(m[1]=="box")h.classList.add("box");var v=h.querySelector("video");if(v)v.remove()}})()</script>
 <div class="hp-hero-in">
 <span class="hp-pill">Rated 4.6 on Google · 5,000+ Australians tested</span>
 <h1>Australia's fastest and most convenient blood test</h1>
