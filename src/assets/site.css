@@ -182,3 +182,27 @@ button[disabled]{opacity:.6;cursor:progress}
 }
 @media (max-width:520px){.nav-mega-grid{grid-template-columns:1fr}.logo{font-size:21px}}
 @media (max-width:1000px){.nav-links.open{max-height:calc(100vh - 96px);overflow-y:auto}}
+
+/* ===== Phone menu v2 ===== */
+.nav-mpanel{display:none!important}
+@media (max-width:1000px){
+  html:has(.nav-links.open){overflow:hidden}
+  .site-header:has(.nav-links.open){pointer-events:auto;position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(18,17,15,.45)!important;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+  .site-header:has(.nav-links.open) .nav{background:#fff}
+  .nav-toggle[aria-expanded=true] svg{display:none}
+  .nav-toggle[aria-expanded=true]:after{content:"";width:16px;height:16px;background:linear-gradient(currentColor,currentColor) center/100% 2px no-repeat,linear-gradient(currentColor,currentColor) center/2px 100% no-repeat;transform:rotate(45deg)}
+  .nav-links.open{border-top:0;padding:6px 8px 12px;max-height:calc(100dvh - 92px)}
+  .nav-dd{display:none}
+  .nav-mpanel{display:block!important;border-bottom:0!important;padding:0!important}
+  .nav-mpanel .nav-mega-h{padding:10px 4px 10px}
+  .nav-mgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .nav-mgrid a{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:76px;padding:12px 14px;border-radius:16px;background:#F4EFE9;border-bottom:0!important;font-size:15px}
+  .nav-mgrid a:last-child{grid-column:1/-1;flex-direction:row;align-items:center;min-height:52px}
+  .nav-mgrid b{font-weight:600;line-height:1.2}.nav-mgrid span{font-size:14px;color:#5F5C57}
+  .nav-mbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 6px}
+  .nav-mbtns a{display:flex;align-items:center;justify-content:center;height:52px;border-radius:999px;font-weight:600;font-size:16px;border:1px solid #D9D3CA!important}
+  .nav-mbtns a:first-child{background:#17302A;color:#fff;border-color:#17302A!important}
+  .nav-links>a{padding:14px 6px;font-size:16px;border-bottom:1px solid #EFEAE3}
+  .nav-links>a.nav-call{border-bottom:0;color:#5F5C57}
+}
+@media (max-width:1000px){.nav-mgrid a{min-height:62px;gap:6px;padding:10px 14px}.nav-mgrid a:last-child{min-height:46px}.nav-mbtns a{height:48px}.nav-links>a{padding:12px 6px}}
