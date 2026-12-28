@@ -150,7 +150,7 @@ function photoCard(t) {
   const incl = names.slice(0, 4).join(', ') + (names.length > 4 ? ` and ${names.length - 4} more` : '');
   return `<a class="hp-card" href="/tests/${t.handle}"><span class="hp-card-img"><img src="/assets/img/home/${img}.jpg" alt="${esc(alt)}" loading="lazy" width="1400" height="1000"></span><span class="hp-card-body"><span class="rl-meta">${esc(CATEGORY_LABELS[primaryCat(t)])} · ${names.length} tests</span><b class="rl-title">${esc(t.title)}</b>${blurb ? `<span class="hp-blurb">${esc(blurb)}</span>` : ''}<span class="rl-incl">Includes ${esc(incl)}</span><span class="hp-card-foot"><span><b class="hp-price">${money(t.price)}</b><small>Doctor review included</small></span><span class="rl-link">View test</span></span></span></a>`;
 }
-const HOME_SRC = readFileSync(join(SRC, 'index.html'), 'utf8');
+const HOME_SRC = readFileSync(join(SRC, '_home-parts.html'), 'utf8');
 const grabSection = (start) => { const i = HOME_SRC.indexOf(start); if (i < 0) return ''; return HOME_SRC.slice(i, HOME_SRC.indexOf('</section>', i) + 10); };
 const HP_REVIEWS = `<div class="hp" style="padding-bottom: clamp(56px,8vw,120px)">${grabSection('<section class="hp-sec"><div class="hp-wrap hp-revs">')}</div>`;
 const HP_REPORT = `<div class="hp">${grabSection('<section class="hp-band">').replace('<section class="hp-band">', '<section class="hp-band" style="margin-top: 0">')}</div>`;
@@ -223,6 +223,7 @@ const fragments = {
   CATEGORY_BUTTONS: catButtons,
   REVIEWS: HP_REVIEWS,
   REPORT: HP_REPORT,
+  HP_ROWS: catalog.tests.map((t) => { const names = displayNames(t); const blurb = (PCOPY[t.handle] || {}).lead || t.blurb || ''; return `<a class="x-row" href="/tests/${t.handle}"><span class="x-row-name"><b>${esc(t.title)}</b><span>${esc(blurb)}</span></span><span class="x-row-incl">${esc(names.slice(0, 4).join(', '))}${names.length > 4 ? ` and ${names.length - 4} more` : ''}</span><span class="x-row-n">${names.length} tests</span><span class="x-row-p">${money(t.price)}</span><span class="x-row-go" aria-hidden="true">→</span></a>`; }).join('\n'),
   HP_CARDS: ['ultimate-performance-screen', 'core-health-check', 'male-hormonal-test', 'womens-hormonal-package', 'complete-wellness-panel', 'extensive-thyroid-panel'].map((h) => catalog.tests.find((x) => x.handle === h)).filter(Boolean).map(photoCard).join('\n'),
   GOALS: `<div class="hp">${grabSection('<section class="hp-sec"><div class="hp-wrap"><h2>What do you want to find out?</h2>')}</div>`,
   WHYS: `<div class="hp">${grabSection('<section class="hp-dark">')}</div>`,
