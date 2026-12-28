@@ -130,24 +130,25 @@ function card(t, dark = false) {
 }
 // ---------- Redesign: photo cards (shop grid and related tests) and sections shared with the home page ----------
 const SHOP_IMG = {
-  'ultimate-performance-screen': ['b-ups', 'A sprinter driving out of the blocks in morning sun', 'Flagship'],
-  'core-health-check': ['b-core', 'Two runners on a beachfront promenade', 'Start here'],
-  'womens-hormonal-package': ['b-whp', 'A woman training outdoors in morning sun'],
-  'male-hormonal-test': ['b-male', 'A man training outdoors in morning sun'],
-  'essential-womens-health-check': ['b-ewh', 'A woman playing tennis in morning sun'],
-  'complete-wellness-panel': ['b-cwp', 'A fit person outdoors in morning sun', 'Most complete'],
-  'essential-mens-panel': ['c-men', 'A man outdoors in morning sun'],
-  'extensive-thyroid-panel': ['c-energy', 'A woman leaping on the beach in morning sun'],
-  'sti-screen': ['hero-pool', 'An ocean rock pool at first light, seen from above']
+  'ultimate-performance-screen': ['r-run', 'A man lacing his running shoes on his front step'],
+  'core-health-check': ['r-walk', 'A woman walking her dog along a suburban street'],
+  'womens-hormonal-package': ['r-kitchen', 'A woman holding a mug at her kitchen table'],
+  'male-hormonal-test': ['r-gym', 'A man resting on a change room bench after a workout'],
+  'essential-womens-health-check': ['r-phone', 'A woman reading on her phone at the kitchen bench'],
+  'complete-wellness-panel': ['r-swim', 'A man wading into the sea for a morning swim'],
+  'essential-mens-panel': ['r-done', 'A man with a small plaster on his arm after a blood test'],
+  'extensive-thyroid-panel': ['r-desk', 'A woman at her desk in the afternoon, looking out of the window'],
+  'sti-screen': ['r-done', 'A small plaster on an arm after a blood test']
 };
-const shopImg = (t) => SHOP_IMG[t.handle] || ['c-general', 'A person outdoors in morning sun'];
+const shopImg = (t) => SHOP_IMG[t.handle] || ['r-walk', 'A woman walking her dog along a suburban street'];
 const PCOPY = (() => { try { return JSON.parse(readFileSync(join(ROOT, 'data/panel-content.json'), 'utf8')); } catch { return {}; } })();
 function photoCard(t) {
   const [img, alt, tag] = shopImg(t);
   const blurb = (PCOPY[t.handle] || {}).lead || t.blurb || '';
   const names = displayNames(t);
   const chips = names.slice(0, 4).map((n) => `<span>${esc(n)}</span>`).join('') + (names.length > 4 ? `<span>+${names.length - 4} more</span>` : '');
-  return `<a class="hp-card" href="/tests/${t.handle}"><span class="hp-card-img"><img src="/assets/img/home/${img}.jpg" alt="${esc(alt)}" loading="lazy" width="800" height="600"><span class="hp-shade"></span>${tag ? `<span class="hp-tag">${esc(tag)}</span>` : ''}<span class="hp-card-name"><b>${esc(t.title)}</b><span>${esc(CATEGORY_LABELS[primaryCat(t)])} · ${names.length} tests</span></span></span><span class="hp-card-body">${blurb ? `<span class="hp-blurb">${esc(blurb)}</span>` : ''}<span class="hp-chips">${chips}</span><span class="hp-card-foot"><span><b class="hp-price">${money(t.price)}</b><small>Doctor review included</small></span><span class="hp-view">View test</span></span></span></a>`;
+  const incl = names.slice(0, 4).join(', ') + (names.length > 4 ? ` and ${names.length - 4} more` : '');
+  return `<a class="hp-card" href="/tests/${t.handle}"><span class="hp-card-img"><img src="/assets/img/home/${img}.jpg" alt="${esc(alt)}" loading="lazy" width="1400" height="1000"></span><span class="hp-card-body"><span class="rl-meta">${esc(CATEGORY_LABELS[primaryCat(t)])} · ${names.length} tests</span><b class="rl-title">${esc(t.title)}</b>${blurb ? `<span class="hp-blurb">${esc(blurb)}</span>` : ''}<span class="rl-incl">Includes ${esc(incl)}</span><span class="hp-card-foot"><span><b class="hp-price">${money(t.price)}</b><small>Doctor review included</small></span><span class="rl-link">View test</span></span></span></a>`;
 }
 const HOME_SRC = readFileSync(join(SRC, 'index.html'), 'utf8');
 const grabSection = (start) => { const i = HOME_SRC.indexOf(start); if (i < 0) return ''; return HOME_SRC.slice(i, HOME_SRC.indexOf('</section>', i) + 10); };
@@ -222,6 +223,7 @@ const fragments = {
   CATEGORY_BUTTONS: catButtons,
   REVIEWS: HP_REVIEWS,
   REPORT: HP_REPORT,
+  HP_CARDS: ['ultimate-performance-screen', 'core-health-check', 'male-hormonal-test', 'womens-hormonal-package', 'complete-wellness-panel', 'extensive-thyroid-panel'].map((h) => catalog.tests.find((x) => x.handle === h)).filter(Boolean).map(photoCard).join('\n'),
   GOALS: `<div class="hp">${grabSection('<section class="hp-sec"><div class="hp-wrap"><h2>What do you want to find out?</h2>')}</div>`,
   WHYS: `<div class="hp">${grabSection('<section class="hp-dark">')}</div>`,
   ALL_TESTS: sorted.map(row).join('\n'),
@@ -392,7 +394,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
 
   // ----- Redesigned product page slots -----
   const pdImg = shopImg(t);
-  const pdImg2 = pdImg[0] === 'c-energy' ? ['b-whp', 'A woman by the sea in morning sun'] : ['c-energy', 'A woman leaping on the beach in morning sun'];
+  const pdImg2 = ['r-home', 'A nurse collecting a blood sample from a man at his kitchen table'];
   const pdFirst = ['testosterone', 'ferritin', 'vitamin-d', 'tsh', 'hba1c'].map((k) => items.find((x) => x.key === k)).find(Boolean);
   const pdWho = ((copy.whoFor || []).length ? copy.whoFor : ['Anyone who wants a clear baseline of their health', 'People keeping an eye on something they already know about', 'Anyone who wants results explained by a doctor']).map((w) => `<li>${esc(w)}</li>`).join('');
   const pdCmp = [t, ...related.slice(0, 2)];
@@ -403,7 +405,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
     PD_PHOTO: `<img src="/assets/img/home/${pdImg[0]}.jpg" alt="${esc(pdImg[1])}" width="800" height="600" fetchpriority="high">`,
     PD_PHOTO2: `<img class="hp-photo" src="/assets/img/home/${pdImg2[0]}.jpg" alt="${esc(pdImg2[1])}" width="800" height="600" loading="lazy">`,
     PD_COUNT: esc(countLabel),
-    PD_SAMPLE: pdFirst ? `<div class="pd-float" aria-hidden="true"><small>Sample result</small><b>${esc(pdFirst.name.replace(/ \(.*\)$/, ''))}</b><i><u></u></i><em>In range</em></div>` : '',
+    PD_SAMPLE: false ? `<div class="pd-float" aria-hidden="true"><small>Sample result</small><b>${esc(pdFirst.name.replace(/ \(.*\)$/, ''))}</b><i><u></u></i><em>In range</em></div>` : '',
     PD_FACTS: [countLabel, 'No referral needed', 'Results in 48 to 72 hours', prepLabel].filter(Boolean).map((x) => `<span>${esc(x)}</span>`).join(''),
     PD_GLANCE: groups.length > 1 ? `<ul class="pd-glance">${groups.map(([g, ms]) => `<li>${esc(GROUP_LABEL[g] || 'Also included')}<span>${ms.length}</span></li>`).join('')}</ul>` : '',
     PD_GROUPS: groups.map(([g, ms], i) => `<details class="pd-acc"${i === 0 ? ' open' : ''}><summary>${esc(g === 'other' ? (groups.length === 1 ? t.title : 'Also included') : GROUP_LABEL[g])}<small>${ms.length} ${ms.length === 1 ? 'test' : 'tests'}</small></summary><ul>${ms.map((mk) => `<li><b>${esc(mk.name)}</b>${mk.about ? `<span>${esc(mk.about)}</span>` : ''}</li>`).join('')}</ul></details>`).join('\n'),
