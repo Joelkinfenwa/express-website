@@ -1,0 +1,427 @@
+{
+ "_readme": "Search content. topics: extra title, description, sections and sources for /blood-tests pages. panels: search titles for /tests pages. Prices are never typed here: {from} = cheapest panel on the page, {single} = the named single test plus the order fee, {p:handle} = panel price, {ph:handle} = panel with a home visit, {s:slug} = single test price, {st:slug} = single test plus order fee, {fee} = order fee, {hv} = home visit add-on, {metro}/{regional} = home visit with a doctor's form, {n:handle} = number of tests in a panel. checked = the date the sources were last read.",
+ "topics": {
+  "testosterone": {
+   "single": "Free & Total Testosterone",
+   "metaTitle": "Testosterone Blood Test Australia: No Referral, From {single}",
+   "metaDescription": "Order a free and total testosterone blood test online from {single}, or a full male hormone panel for {p:male-hormonal-test}. No GP referral. Partner centre, or a nurse at home for {hv} more.",
+   "guide": [
+    [
+     "What a testosterone test measures",
+     "<p>Most testosterone in your blood is attached to proteins. A total testosterone result counts all of it. Free testosterone is the small part that is not attached and is available for your body to use. SHBG is one of the proteins that carries it, so an SHBG result helps explain why two people with the same total can have different free levels.</p><p>LH and FSH come from the pituitary gland and tell the testes or ovaries what to do. Measuring them at the same time helps your doctor work out where a change is coming from.</p>"
+    ],
+    [
+     "Single test or panel?",
+     "<p>If you only want the number, order free and total testosterone by itself for {single}, including the {fee} order fee. If you are trying to understand a change, the Male Hormonal Test ({p:male-hormonal-test}) adds SHBG, LH, FSH, oestradiol, prolactin, progesterone, IGF-1 and cholesterol to the same collection.</p>"
+    ],
+    [
+     "When to have your blood taken",
+     "<p>Have it taken in the morning. Testosterone is highest early in the day and falls as the day goes on. If you are comparing results over time, use a similar time each visit and follow the same preparation instructions.</p>"
+    ],
+    [
+     "What can shift the result",
+     "<p>Age, body weight, alcohol, illness and some medicines all affect testosterone. A result outside the laboratory's range does not always mean there is a health problem, and doctors often repeat a low result before acting on it. Take your report to your GP before you make any change.</p>"
+    ],
+    [
+     "Testosterone in women",
+     "<p>Women make testosterone too, in much smaller amounts. Doctors may check it for irregular periods, trouble conceiving or extra hair growth. If that is why you are testing, the <a href=\"/blood-tests/female-hormones\">female hormone tests</a> show it beside oestradiol and progesterone.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: testosterone test",
+     "https://www.healthdirect.gov.au/testosterone-test"
+    ],
+    [
+     "Pathology Tests Explained: testosterone",
+     "https://ptex.au/ptests.php?q=Testosterone"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "thyroid": {
+   "single": "TSH, T3 & T4",
+   "metaTitle": "Thyroid Blood Test With Antibodies: From {single}, No Referral",
+   "metaDescription": "Order a thyroid blood test online. TSH, T3 and T4 for {single}, or the full panel with antibodies for {p:extensive-thyroid-panel}. No GP referral. Partner centre, or a nurse at home for {hv} more.",
+   "guide": [
+    [
+     "What each thyroid test tells you",
+     "<table><thead><tr><th>Test</th><th>What it shows</th></tr></thead><tbody><tr><td>TSH</td><td>The signal your pituitary gland sends to your thyroid. It is usually the first test doctors look at.</td></tr><tr><td>T4 and T3</td><td>The hormones your thyroid makes.</td></tr><tr><td>Thyroid antibodies</td><td>Whether your immune system is reacting to your thyroid, which can be the reason a level has changed.</td></tr></tbody></table>"
+    ],
+    [
+     "Which thyroid test should I order?",
+     "<p><strong>TSH, T3 and T4 ({single}, including the {fee} order fee)</strong> suits a first look, or a check between visits to your doctor.</p><p><strong>Extensive Thyroid Panel ({p:extensive-thyroid-panel})</strong> adds thyroid antibodies, thyroglobulin and TSH receptor antibodies. It suits people with a family history of thyroid disease, or whose TSH has already come back outside the range.</p>"
+    ],
+    [
+     "Thyroid antibodies: what a positive result means",
+     "<table><thead><tr><th>Antibody</th><th>What it can point to</th></tr></thead><tbody><tr><td>TPO antibodies</td><td>An autoimmune thyroid condition such as Hashimoto's disease</td></tr><tr><td>TSH receptor antibodies</td><td>Graves' disease, a common cause of an overactive thyroid</td></tr></tbody></table><p>A positive result is not a diagnosis. Some healthy people carry thyroid antibodies, more often women and older people, and most people whose thyroid is working normally never develop a problem. Your GP may check your TSH from time to time. A small number of people with an autoimmune thyroid condition have no antibodies at all.</p>"
+    ],
+    [
+     "Why doctors test the thyroid",
+     "<p>Common reasons are tiredness, weight change, feeling unusually hot or cold, a change in periods, trouble conceiving, and checking the dose of thyroid medicine. All of these have other causes too, so the result is one part of the picture.</p>"
+    ],
+    [
+     "Before your test",
+     "<p>You do not need to prepare for a TSH test. Tell the doctor who reads your results about any thyroid medicine and supplements you take, and do not stop a prescribed medicine for a test unless your doctor says to.</p>"
+    ],
+    [
+     "What a thyroid test cannot do",
+     "<p>Being unwell can change your TSH, and so can early pregnancy, so a result outside the range is often repeated. No single test finds every thyroid condition.</p>"
+    ],
+    [
+     "See a GP first if any of these apply",
+     "<ul><li>You are pregnant or trying to conceive</li><li>Your heart is racing or beating unevenly. Call 000 if you also have chest pain or trouble breathing</li><li>You have a lump in your neck, a hoarse voice that is not settling or trouble swallowing</li><li>You take thyroid medicine and feel your dose is not right</li></ul>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: thyroid function tests",
+     "https://www.healthdirect.gov.au/thyroid-function-tests"
+    ],
+    [
+     "Pathology Tests Explained: TSH",
+     "https://ptex.au/ptests.php?q=Thyroid+stimulating+hormone+%28TSH%29"
+    ],
+    [
+     "Pathology Tests Explained: thyroid antibodies",
+     "https://ptex.au/ptests.php?q=Thyroid+antibodies"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "psa": {
+   "single": "PSA",
+   "metaTitle": "PSA Blood Test Without a Referral: {single}",
+   "metaDescription": "Order a PSA blood test online for {single}, or as part of the Essential Men's Panel for {p:essential-mens-panel}. What PSA can and cannot tell you, and how to prepare.",
+   "guide": [
+    [
+     "What a PSA test measures",
+     "<p>PSA is a protein made by the prostate. Most of it stays in semen and a small amount reaches the blood. A raised level can come from an enlarged prostate, an infection or inflammation as well as from cancer, and PSA tends to rise with age.</p>"
+    ],
+    [
+     "Talk to a doctor before you order",
+     "<p>A PSA test does not diagnose cancer. Cancer can be present with a normal PSA, and a raised PSA often turns out to be something else.</p><p>healthdirect says PSA testing is not recommended as a screening test for men with no symptoms and no family history. A doctor may suggest it between 50 and 69, or for men at higher risk. Speak with your GP first about what you would do with a raised result.</p>"
+    ],
+    [
+     "How to prepare",
+     "<p>For two days before the test, avoid ejaculation and hard cycling, because both can raise PSA for a short time. Tell the doctor reading your result about a recent infection, prostate examination or procedure.</p>"
+    ],
+    [
+     "One result or several?",
+     "<p>A run of results over time tells a doctor more than one number. If you are tracking PSA, keep your past reports and take them with you.</p>"
+    ],
+    [
+     "See your GP now if you have symptoms",
+     "<p>Blood in your urine or semen, pain when you urinate, or a sudden change in how often you go should be checked by a doctor. Do not wait for a private test.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: PSA test",
+     "https://www.healthdirect.gov.au/prostate-specific-antigen-PSA-test"
+    ],
+    [
+     "Pathology Tests Explained: PSA",
+     "https://ptex.au/ptests.php?q=Prostate+specific+antigen"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "female-hormones": {
+   "metaTitle": "Female Hormone Blood Test, No Referral: From {from}",
+   "metaDescription": "Order a female hormone blood test online from {from}. Compare what each panel measures, when in your cycle to test, and what results can and cannot show. No GP referral needed.",
+   "guide": [
+    [
+     "What each panel includes",
+     "<table><thead><tr><th>Hormone</th><th>Women's Hormonal Package {p:womens-hormonal-package}</th><th>Ultimate Performance Screen {p:ultimate-performance-screen}</th></tr></thead><tbody><tr><td>Oestradiol</td><td>Yes</td><td>Yes</td></tr><tr><td>Progesterone</td><td>Yes</td><td>Yes</td></tr><tr><td>Testosterone</td><td>Total</td><td>Yes</td></tr><tr><td>LH and FSH</td><td>No</td><td>Yes</td></tr><tr><td>Prolactin and SHBG</td><td>No</td><td>Yes</td></tr><tr><td>Cortisol and thyroid</td><td>No</td><td>Yes</td></tr></tbody></table>"
+    ],
+    [
+     "When in your cycle to test",
+     "<p>If you still have periods, the day matters.</p><ul><li><strong>FSH</strong> is usually taken on day 2 or 3, counting the first day of your period as day 1.</li><li><strong>Progesterone</strong> is usually taken about seven days before your next period is due, to see whether you ovulated.</li><li><strong>Oestradiol</strong> moves from day to day, so write down the day you were tested.</li></ul><p>No single day suits every hormone. If one question matters most to you, choose the day for that hormone. If your doctor named a day, use that one.</p>"
+    ],
+    [
+     "If you take the pill or hormone therapy",
+     "<p>Hormonal contraception and menopausal hormone therapy change several of these results, so they say little about your natural levels. Do not stop a medicine for a test without speaking to your doctor.</p>"
+    ],
+    [
+     "What hormone tests cannot tell you",
+     "<p>One set of results is a snapshot. It does not diagnose polycystic ovary syndrome, infertility or menopause by itself. If you are over 45 with typical symptoms, doctors do not need a hormone test to recognise perimenopause.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: oestrogen blood test",
+     "https://www.healthdirect.gov.au/oestrogen-blood-test"
+    ],
+    [
+     "Pathology Tests Explained: progesterone",
+     "https://ptex.au/ptests.php?q=Progesterone"
+    ],
+    [
+     "Pathology Tests Explained: FSH",
+     "https://ptex.au/ptests.php?q=Follicle+stimulating+hormone+%28FSH%29"
+    ],
+    [
+     "Australasian Menopause Society: diagnosing menopause",
+     "https://www.menopause.org.au/images/stories/infosheets/docs/AMS_Diagnosing_menopause.pdf"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "cortisol": {
+   "single": "Cortisol",
+   "metaTitle": "Cortisol Blood Test, No Referral: {single} or in a Panel",
+   "metaDescription": "Order a morning cortisol blood test online for {single}, or with thyroid and hormones for {p:ultimate-performance-screen}. When to test, what affects it and what it cannot show.",
+   "guide": [
+    [
+     "What cortisol does",
+     "<p>Cortisol is made by your adrenal glands. It helps manage your response to stress, your blood sugar, your blood pressure and inflammation. It follows a daily rhythm, peaking in the early morning and falling to its lowest at night.</p>"
+    ],
+    [
+     "Why doctors order it",
+     "<p>Doctors mainly use cortisol to look for uncommon conditions where the body makes far too much (Cushing's syndrome) or too little (Addison's disease), or for a pituitary problem. If they suspect one of these, a single morning blood test is only the first step. Late-night, urine or stimulation tests may follow.</p>"
+    ],
+    [
+     "What changes your cortisol",
+     "<p>Illness, hard exercise, stress, pregnancy, shift work, the contraceptive pill and steroid medicines can all move it. If you work nights, tell the doctor reading your result, because your rhythm may be reversed.</p>"
+    ],
+    [
+     "What a cortisol test cannot show",
+     "<p>It cannot measure how stressed you are, and it is not a test for \"adrenal fatigue\", which healthdirect says is not a recognised medical condition. If you are tired all the time, a <a href=\"/blood-tests/thyroid\">thyroid test</a>, <a href=\"/blood-tests/iron\">iron studies</a> and a full blood count are more common places to start.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: the role of cortisol",
+     "https://www.healthdirect.gov.au/the-role-of-cortisol-in-the-body"
+    ],
+    [
+     "healthdirect: adrenal fatigue",
+     "https://www.healthdirect.gov.au/adrenal-fatigue"
+    ],
+    [
+     "Pathology Tests Explained: cortisol",
+     "https://ptex.au/ptests-pro.php?q=Cortisol"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "iron": {
+   "single": "Iron Studies",
+   "metaTitle": "Iron Blood Test and Ferritin Test: {single}, No Referral",
+   "metaDescription": "Order an iron studies blood test online for {single}, including ferritin. What each result means, how to prepare, and why ferritin can mislead. No GP referral needed.",
+   "guide": [
+    [
+     "What iron studies measure",
+     "<table><thead><tr><th>Result</th><th>What it shows</th></tr></thead><tbody><tr><td>Ferritin</td><td>How much iron you have stored</td></tr><tr><td>Iron</td><td>The iron moving through your blood at that moment</td></tr><tr><td>Transferrin</td><td>The protein that carries iron around</td></tr></tbody></table>"
+    ],
+    [
+     "Iron test, ferritin test or full blood count?",
+     "<p><strong>Iron studies ({single}, including the {fee} order fee)</strong> already include ferritin, so you do not need to order a ferritin test separately. It suits most people checking their iron.</p><p><strong>A full blood count adds {s:full-blood-count-and-esr}</strong> to the same order. It shows whether you have anaemia, which iron studies cannot do alone.</p>"
+    ],
+    [
+     "Why people check iron",
+     "<p>Common reasons are heavy periods or other bleeding, pregnancy, a vegetarian or vegan diet, and conditions that affect how you absorb food. Doctors also use iron studies to look for too much iron, most often from an inherited condition called haemochromatosis.</p>"
+    ],
+    [
+     "How to prepare",
+     "<p>Most people have iron studies in the morning. Do not take iron tablets before the test, and follow the fasting instructions sent with your order.</p>"
+    ],
+    [
+     "Reading your ferritin result",
+     "<table><thead><tr><th>Ferritin</th><th>What it may mean</th></tr></thead><tbody><tr><td>Below the range</td><td>Usually means low iron stores. Your GP can look for the reason.</td></tr><tr><td>In range, and you have been unwell</td><td>Your iron could still be low. Read it with the rest of the panel.</td></tr><tr><td>Above the range</td><td>Often infection, inflammation or liver disease. It can also mean too much iron.</td></tr></tbody></table><p>There is no single standard range for ferritin, so compare your result with the range printed on your report.</p>"
+    ],
+    [
+     "Why a normal ferritin is not always the full story",
+     "<p>Ferritin rises with infection, inflammation, recent surgery and liver disease. That can hide low iron, which is why ferritin is read together with the rest of the panel. A full blood count shows whether low iron has led to anaemia, and you can add one for {s:full-blood-count-and-esr}.</p>"
+    ],
+    [
+     "If your iron is low",
+     "<p>Low iron has a cause, and it matters what the cause is. See your GP to look into it, and do not start iron tablets without advice, because too much iron can be harmful.</p><p>Men, and women who no longer have periods, should always see a GP about low iron, because it can be a sign of bleeding in the stomach or bowel.</p>"
+    ],
+    [
+     "See a GP first if any of these apply",
+     "<ul><li>You have blood in your stool, or black, tar-like stools. Call 000 if you also feel faint or are vomiting blood</li><li>You are losing weight without trying</li><li>You are short of breath, dizzy or have chest pain</li><li>Your periods are very heavy</li><li>You are pregnant, because your antenatal care already covers iron</li></ul>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: iron studies",
+     "https://www.healthdirect.gov.au/iron-studies-blood-test"
+    ],
+    [
+     "Pathology Tests Explained: ferritin",
+     "https://ptex.au/ptests.php?q=Ferritin"
+    ],
+    [
+     "healthdirect: iron deficiency",
+     "https://healthdirect.gov.au/iron-deficiency"
+    ],
+    [
+     "Medical Journal of Australia: iron deficiency update, 2024",
+     "https://www.mja.com.au/journal/2024/221/7/updating-diagnosis-and-management-iron-deficiency-era-routine-ferritin-testing"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "vitamin-d": {
+   "single": "Vitamin D",
+   "metaTitle": "Vitamin D Blood Test: {single}, No Referral Needed",
+   "metaDescription": "Order a vitamin D blood test online for {single}. Who it helps, when to test, when Medicare may cover it, and how to add iron and B12 to the same collection.",
+   "guide": [
+    [
+     "What the test measures",
+     "<p>The laboratory measures 25-hydroxyvitamin D, which is the best guide to how much vitamin D your body has. No special preparation is needed.</p>"
+    ],
+    [
+     "Who it is useful for",
+     "<p>Testing makes the most sense if you have a reason to think you may be low: you get little sun, you cover up outdoors, you have naturally dark skin, you have a bone, kidney or bowel condition, or you take a medicine that affects vitamin D. Routine testing of healthy people at low risk is not considered necessary.</p>"
+    ],
+    [
+     "When Medicare may cover it",
+     "<p>Medicare pays for vitamin D tests for certain higher-risk groups when a doctor orders them. If you may be in one of those groups, ask your GP first, because it could cost you less. A private test has no Medicare rebate.</p>"
+    ],
+    [
+     "The season matters",
+     "<p>Vitamin D is usually highest after summer and lowest at the end of winter. If you are tracking it, test at the same time of year, and tell the doctor reading your result about any supplement you take.</p>"
+    ],
+    [
+     "Testing more than one thing",
+     "<p>The {fee} order fee is charged once per order, so adding tests costs less than ordering them separately. Vitamin D with iron studies and vitamin B12 comes to {combo:vitamin-d,iron-studies,vitamin-b12} in one collection.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: vitamin D test",
+     "https://www.healthdirect.gov.au/vitamin-d-test"
+    ],
+    [
+     "Pathology Tests Explained: vitamin D",
+     "https://ptex.au/ptests.php?q=Vitamin+D"
+    ],
+    [
+     "NPS MedicineWise: changes to vitamin D testing",
+     "https://www.nps.org.au/radar/articles/mbs-item-number-changes-for-vitamin-b12-folate-and-vitamin-d-tests"
+    ],
+    [
+     "Medicare Benefits Schedule: vitamin D",
+     "https://www9.health.gov.au/mbs/fullDisplay.cfm?q=66833"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "without-referral": {
+   "metaTitle": "Blood Test Without a Referral in Australia | From {from}",
+   "metaDescription": "How to get a private blood test without a GP referral in Australia: order online from {from}, get your request form, visit one of 2,000+ centres or have a nurse come to you.",
+   "guide": [
+    [
+     "How it works",
+     "<ol><li><strong>Order online.</strong> Choose a panel, or build your own from single tests.</li><li><strong>Get your request form.</strong> It comes with your order confirmation, so there is no GP visit first.</li><li><strong>Have your blood taken.</strong> Walk in to one of 2,000+ partner collection centres, or add a nurse visit for {hv}.</li><li><strong>Get your report.</strong> An Australian doctor reviews your results and the report is emailed to you, usually within 48 to 72 hours of your collection.</li></ol>"
+    ],
+    [
+     "What it costs",
+     "<p>Panels start at {from}. A single test costs its listed price plus one {fee} order fee, so iron studies come to {st:iron-studies} and a testosterone test to {st:free-and-total-testosterone}. See the <a href=\"/blood-test-prices\">full price list</a>, or read <a href=\"/guides/blood-test-cost-without-medicare\">what a blood test costs without Medicare</a>.</p>"
+    ],
+    [
+     "Private test or GP referral: which is right for you?",
+     "<table><thead><tr><th></th><th>Private test</th><th>GP referral</th></tr></thead><tbody><tr><td>Appointment first</td><td>No</td><td>Yes</td></tr><tr><td>Who chooses the tests</td><td>You</td><td>Your doctor</td></tr><tr><td>Medicare</td><td>No rebate</td><td>May cover some or all of the cost</td></tr><tr><td>Who gets the results</td><td>You, by email</td><td>Your doctor</td></tr></tbody></table><p>If you have symptoms, start with your GP. They can examine you, order the right tests and arrange treatment, and it may cost you less. Our guide compares <a href=\"/guides/gp-telehealth-or-private-blood-test\">GP, telehealth and private tests</a>.</p>"
+    ],
+    [
+     "Results and what to do with them",
+     "<p>Your report is yours to keep and share with any doctor. A private test does not replace medical care. If something is outside the range, or you feel unwell whatever the result says, see your GP.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: guide to blood testing",
+     "https://www.healthdirect.gov.au/blood-testing"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "vitamins-and-iron": {
+   "single": "Iron Studies",
+   "metaTitle": "Vitamin and Iron Blood Tests: Singles From {single}",
+   "metaDescription": "Order vitamin D, B12, folate or iron blood tests online from {single}, on their own or together in one collection. No GP referral. Partner centre, or a nurse at home for {hv} more.",
+   "guide": [
+    [
+     "Order one test or several",
+     "<p>You do not need a full panel to check a vitamin. Choose the tests you want and pay one {fee} order fee for the lot.</p><table><thead><tr><th>What you order</th><th>Total, including the order fee</th></tr></thead><tbody><tr><td>Iron studies</td><td>{st:iron-studies}</td></tr><tr><td>Vitamin D</td><td>{st:vitamin-d}</td></tr><tr><td>Vitamin B12</td><td>{st:vitamin-b12}</td></tr><tr><td>Iron, vitamin D and B12 together</td><td>{combo:vitamin-d,iron-studies,vitamin-b12}</td></tr></tbody></table><p>More on <a href=\"/blood-tests/iron\">iron studies</a> and <a href=\"/blood-tests/vitamin-d\">vitamin D</a>.</p>"
+    ],
+    [
+     "Vitamin B12 in brief",
+     "<p>Doctors check B12 for anaemia, numbness or tingling, vegan and vegetarian diets, and conditions that affect absorption. A normal result does not always rule out a shortage, so if you have numbness or tingling, see your GP whatever the number says.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: vitamin B12 test",
+     "https://www.healthdirect.gov.au/vitamin-b12-test"
+    ],
+    [
+     "Pathology Tests Explained: B12 and folate",
+     "https://ptex.au/ptests.php?q=Vitamin+B12+and+folate"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "cholesterol-and-blood-sugar": {
+   "single": "Lipid Profile",
+   "metaTitle": "Cholesterol and HbA1c Blood Tests: From {single}",
+   "metaDescription": "Order cholesterol, HbA1c or fasting insulin blood tests online from {single}, or as part of a panel. What each one shows and how to prepare. No GP referral needed.",
+   "guide": [
+    [
+     "Cholesterol (lipid profile)",
+     "<p>This reports total, HDL and LDL cholesterol and triglycerides. Doctors read it with your age, blood pressure, smoking and diabetes to estimate your risk of heart attack and stroke. For healthy people healthdirect suggests a check about every five years from 45, and from 35 for Aboriginal and Torres Strait Islander people. Cholesterol moves from month to month, so a high result is usually repeated.</p>"
+    ],
+    [
+     "HbA1c",
+     "<p>HbA1c shows your average blood sugar over roughly the past two to three months, and you do not need to fast. Anaemia, low iron, pregnancy, kidney disease and a recent transfusion can make it unreliable.</p>"
+    ],
+    [
+     "If you may have diabetes",
+     "<p>Being very thirsty, passing a lot of urine or losing weight without trying needs a doctor's appointment soon, and not a private test.</p>"
+    ]
+   ],
+   "sources": [
+    [
+     "healthdirect: cholesterol and lipid tests",
+     "https://www.healthdirect.gov.au/cholesterol-and-lipid-tests"
+    ],
+    [
+     "healthdirect: HbA1c test",
+     "https://www.healthdirect.gov.au/hba1c-test"
+    ],
+    [
+     "Pathology Tests Explained: HbA1c",
+     "https://ptex.au/ptests.php?q=HbA1c"
+    ]
+   ],
+   "checked": "27 December 2026"
+  },
+  "health-check": {
+   "metaTitle": "Full Body Blood Test and Health Checks: From {from}",
+   "metaDescription": "Compare private health check blood tests from {from} to {p:complete-wellness-panel}. See what each one covers, from liver and kidneys to thyroid, vitamins and hormones. No referral needed.",
+   "guide": [
+    [
+     "What each health check covers",
+     "<table><thead><tr><th></th><th>Core {p:core-health-check}</th><th>Men's {p:essential-mens-panel}</th><th>Women's {p:essential-womens-health-check}</th><th>Complete {p:complete-wellness-panel}</th></tr></thead><tbody><tr><td>Liver and kidneys</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Cholesterol</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Full blood count</td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Thyroid</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>Iron, vitamin D and B12</td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>PSA</td><td>No</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Hormones</td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr></tbody></table>"
+    ],
+    [
+     "Do you need a full body blood test?",
+     "<p>More tests are not always better. The more you measure, the more likely it is that one result lands just outside the range by chance. If you feel well, start with the smaller check and add tests for a reason, such as family history or something you want to track.</p><p>If you have symptoms, see your GP first. They can choose the right tests, and Medicare may cover them.</p>"
+    ]
+   ]
+  }
+ },
+ "panels": {
+  "male-hormonal-test": "Male Hormone Blood Test Panel: {n} Tests, {price}",
+  "womens-hormonal-package": "Women's Hormone Blood Test Panel: {n} Tests, {price}",
+  "extensive-thyroid-panel": "Full Thyroid Panel Blood Test With Antibodies: {price}",
+  "core-health-check": "Basic Health Check Blood Test: {price}, No Referral",
+  "essential-mens-panel": "Men's Health Blood Test With PSA: {price}, No Referral",
+  "essential-womens-health-check": "Women's Blood Test: Iron, Thyroid, Vitamin D, {price}",
+  "complete-wellness-panel": "Full Body Blood Test Panel: {n} Tests, {price}",
+  "ultimate-performance-screen": "Full Hormone Panel Blood Test: {n} Tests, {price}"
+ }
+}

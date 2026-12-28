@@ -134,6 +134,7 @@ button[disabled]{opacity:.6;cursor:progress}
 .prose hr{border:0;border-top:1px solid #DCE0D8;margin:28px 0}
 .prose table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:15px}
 .prose td,.prose th{border:1px solid #DCE0D8;padding:8px;text-align:left;vertical-align:top}
+.table-wrap{overflow-x:auto;margin:0 0 16px}.prose .table-wrap table{margin:0}.prose .table-wrap th{background:#E8EDE6;color:#1C2420}@media(max-width:560px){.prose .table-wrap table{font-size:14px}}
 
 /* Checkout */
 .co-opt{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;border:1px solid #D3D8D0;cursor:pointer;background:#FFFFFF}

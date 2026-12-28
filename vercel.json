@@ -12,7 +12,7 @@
     },
     {
       "source": "/tests/vitamin-d-test",
-      "destination": "/tests?add=vitamin-d#build",
+      "destination": "/blood-tests/vitamin-d",
       "permanent": true
     },
     {
@@ -62,17 +62,17 @@
     },
     {
       "source": "/tests/iron-studies",
-      "destination": "/tests?add=iron-studies#build",
+      "destination": "/blood-tests/iron",
       "permanent": true
     },
     {
       "source": "/tests/psa-prostate-specific-antigen-test",
-      "destination": "/tests?add=psa#build",
+      "destination": "/blood-tests/psa",
       "permanent": true
     },
     {
       "source": "/tests/cortisol-test",
-      "destination": "/tests?add=cortisol#build",
+      "destination": "/blood-tests/cortisol",
       "permanent": true
     },
     {
@@ -97,7 +97,7 @@
     },
     {
       "source": "/tests/vitamin-d-b12-test",
-      "destination": "/tests?add=vitamin-d,vitamin-b12#build",
+      "destination": "/blood-tests/vitamins-and-iron",
       "permanent": true
     },
     {
@@ -112,7 +112,7 @@
     },
     {
       "source": "/tests/vitamin-wellness-panel",
-      "destination": "/tests?add=vitamin-d,vitamin-b12#build",
+      "destination": "/blood-tests/vitamins-and-iron",
       "permanent": true
     },
     {
@@ -163,6 +163,316 @@
     {
       "source": "/products/complete-wellness-panel",
       "destination": "/tests/complete-wellness-panel",
+      "permanent": true
+    },
+    {
+      "source": "/products/free-total-testosterone",
+      "destination": "/blood-tests/testosterone",
+      "permanent": true
+    },
+    {
+      "source": "/products/testosterone-check",
+      "destination": "/blood-tests/testosterone",
+      "permanent": true
+    },
+    {
+      "source": "/products/shbg",
+      "destination": "/blood-tests/testosterone",
+      "permanent": true
+    },
+    {
+      "source": "/products/core-hormone-check",
+      "destination": "/blood-tests/testosterone",
+      "permanent": true
+    },
+    {
+      "source": "/products/hormone-insight",
+      "destination": "/blood-tests/testosterone",
+      "permanent": true
+    },
+    {
+      "source": "/products/optimisation-panel",
+      "destination": "/blood-tests/testosterone",
+      "permanent": true
+    },
+    {
+      "source": "/products/male-hormonal-upgrade",
+      "destination": "/blood-tests/testosterone",
+      "permanent": true
+    },
+    {
+      "source": "/products/cortisol",
+      "destination": "/blood-tests/cortisol",
+      "permanent": true
+    },
+    {
+      "source": "/products/cortisol-test",
+      "destination": "/blood-tests/cortisol",
+      "permanent": true
+    },
+    {
+      "source": "/products/dheas",
+      "destination": "/blood-tests/cortisol",
+      "permanent": true
+    },
+    {
+      "source": "/products/vitamin-d",
+      "destination": "/blood-tests/vitamin-d",
+      "permanent": true
+    },
+    {
+      "source": "/products/vitamin-d-test",
+      "destination": "/blood-tests/vitamin-d",
+      "permanent": true
+    },
+    {
+      "source": "/products/iron-studies",
+      "destination": "/blood-tests/iron",
+      "permanent": true
+    },
+    {
+      "source": "/products/iron-studies-1",
+      "destination": "/blood-tests/iron",
+      "permanent": true
+    },
+    {
+      "source": "/products/vitamin-d-b12-test",
+      "destination": "/blood-tests/vitamins-and-iron",
+      "permanent": true
+    },
+    {
+      "source": "/products/vitamin-b12",
+      "destination": "/blood-tests/vitamins-and-iron",
+      "permanent": true
+    },
+    {
+      "source": "/products/active-b12",
+      "destination": "/blood-tests/vitamins-and-iron",
+      "permanent": true
+    },
+    {
+      "source": "/products/vitamin-b9-folate",
+      "destination": "/blood-tests/vitamins-and-iron",
+      "permanent": true
+    },
+    {
+      "source": "/products/vitamin-wellness-panel",
+      "destination": "/blood-tests/vitamins-and-iron",
+      "permanent": true
+    },
+    {
+      "source": "/products/psa",
+      "destination": "/blood-tests/psa",
+      "permanent": true
+    },
+    {
+      "source": "/products/psa-prostate-specific-antigen-test",
+      "destination": "/blood-tests/psa",
+      "permanent": true
+    },
+    {
+      "source": "/products/tsh-t3-t4",
+      "destination": "/blood-tests/thyroid",
+      "permanent": true
+    },
+    {
+      "source": "/products/thyroid-function-tests-1",
+      "destination": "/blood-tests/thyroid",
+      "permanent": true
+    },
+    {
+      "source": "/products/thyroid-antigen",
+      "destination": "/blood-tests/thyroid",
+      "permanent": true
+    },
+    {
+      "source": "/products/tpo-antibodies",
+      "destination": "/blood-tests/thyroid",
+      "permanent": true
+    },
+    {
+      "source": "/products/thyroglobulin-antibodies",
+      "destination": "/blood-tests/thyroid",
+      "permanent": true
+    },
+    {
+      "source": "/products/tsh-receptor-antibodies",
+      "destination": "/blood-tests/thyroid",
+      "permanent": true
+    },
+    {
+      "source": "/products/reverse-t3",
+      "destination": "/blood-tests/thyroid",
+      "permanent": true
+    },
+    {
+      "source": "/products/lh-fsh",
+      "destination": "/blood-tests/female-hormones",
+      "permanent": true
+    },
+    {
+      "source": "/products/oestradiol-e2",
+      "destination": "/blood-tests/female-hormones",
+      "permanent": true
+    },
+    {
+      "source": "/products/progesterone",
+      "destination": "/blood-tests/female-hormones",
+      "permanent": true
+    },
+    {
+      "source": "/products/prolactin",
+      "destination": "/blood-tests/female-hormones",
+      "permanent": true
+    },
+    {
+      "source": "/products/comprehensive-womens-health-panel",
+      "destination": "/blood-tests/female-hormones",
+      "permanent": true
+    },
+    {
+      "source": "/products/hba1c",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/hba1c-1",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/lipid-profile",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/lipid-profile-1",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/fasting-insulin",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/blood-insulin-levels",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/cardiovascular-health-panel",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/apo-b",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/lp-a",
+      "destination": "/blood-tests/cholesterol-and-blood-sugar",
+      "permanent": true
+    },
+    {
+      "source": "/products/hiv",
+      "destination": "/blood-tests/sti",
+      "permanent": true
+    },
+    {
+      "source": "/products/hep-b-antigen",
+      "destination": "/blood-tests/sti",
+      "permanent": true
+    },
+    {
+      "source": "/products/hep-c-antibody",
+      "destination": "/blood-tests/sti",
+      "permanent": true
+    },
+    {
+      "source": "/products/general-health",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/extended-general-health-check",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/complete-health-screen",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/elite-health-assessment",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/full-blood-count",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/full-blood-count-esr",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/kidney-function",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/kidney-function-test",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/liver-function",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/lft-s-liver-function-test",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/general-biochemistry",
+      "destination": "/blood-tests/health-check",
+      "permanent": true
+    },
+    {
+      "source": "/products/home-collection",
+      "destination": "/home-blood-test",
+      "permanent": true
+    },
+    {
+      "source": "/products/home-visit-essential",
+      "destination": "/home-blood-test",
+      "permanent": true
+    },
+    {
+      "source": "/products/own-referral-home-visit",
+      "destination": "/home-blood-test",
+      "permanent": true
+    },
+    {
+      "source": "/products/mobile-blood-collection-use-your-doctor-s-request",
+      "destination": "/home-blood-test",
+      "permanent": true
+    },
+    {
+      "source": "/products/performance-profile",
+      "destination": "/tests/ultimate-performance-screen",
+      "permanent": true
+    },
+    {
+      "source": "/collections/womens-health",
+      "destination": "/blood-tests/female-hormones",
       "permanent": true
     },
     {
@@ -344,6 +654,11 @@
       "source": "/search",
       "destination": "/tests",
       "permanent": false
+    },
+    {
+      "source": "/blood-tests",
+      "destination": "/tests",
+      "permanent": true
     }
   ],
   "headers": [
