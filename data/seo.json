@@ -41,7 +41,7 @@
   },
   "thyroid": {
    "single": "TSH, T3 & T4",
-   "metaTitle": "Thyroid Blood Test With Antibodies: From {single}, No Referral",
+   "metaTitle": "Thyroid Blood Test From {single}, With or Without Antibodies",
    "metaDescription": "Order a thyroid blood test online. TSH, T3 and T4 for {single}, or the full panel with antibodies for {p:extensive-thyroid-panel}. No GP referral. Partner centre, or a nurse at home for {hv} more.",
    "guide": [
     [
