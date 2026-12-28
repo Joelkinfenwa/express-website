@@ -223,6 +223,11 @@ const fragments = {
   CATEGORY_BUTTONS: catButtons,
   REVIEWS: HP_REVIEWS,
   REPORT: HP_REPORT,
+  HP_BENTO: (() => {
+    const byH = (h) => catalog.tests.find((x) => x.handle === h);
+    const cardE = (h, cls, tag) => { const t = byH(h); if (!t) return ''; const im = h === 'sti-screen' ? ['hero-pool', 'An ocean rock pool at first light'] : shopImg(t); const n = displayNames(t).length; return `<a class="e-card${cls ? ' ' + cls : ''}" href="/tests/${t.handle}"><img src="/assets/img/home/${im[0]}.jpg" alt="${esc(im[1])}" loading="lazy" width="1400" height="1000">${tag ? `<span class="e-tag">${tag}</span>` : ''}<span class="e-txt"><b>${esc(t.title)}</b><span>${n} tests · ${esc(CATEGORY_LABELS[primaryCat(t)])}</span><em>${money(t.price)}</em></span><span class="e-go" aria-hidden="true">→</span></a>`; };
+    return `<div class="e-bento">${cardE('ultimate-performance-screen', 'e-big', 'Most popular')}${cardE('core-health-check', '', 'Start here')}${cardE('male-hormonal-test', '', '')}</div><div class="e-row3">${['womens-hormonal-package', 'complete-wellness-panel', 'extensive-thyroid-panel', 'essential-womens-health-check', 'essential-mens-panel', 'sti-screen'].map((h) => cardE(h, '', '')).join('')}</div>`;
+  })(),
   HP_ROWS: catalog.tests.map((t) => { const names = displayNames(t); const blurb = (PCOPY[t.handle] || {}).lead || t.blurb || ''; return `<a class="x-row" href="/tests/${t.handle}"><span class="x-row-name"><b>${esc(t.title)}</b><span>${esc(blurb)}</span></span><span class="x-row-incl">${esc(names.slice(0, 4).join(', '))}${names.length > 4 ? ` and ${names.length - 4} more` : ''}</span><span class="x-row-n">${names.length} tests</span><span class="x-row-p">${money(t.price)}</span><span class="x-row-go" aria-hidden="true">→</span></a>`; }).join('\n'),
   HP_CARDS: ['ultimate-performance-screen', 'core-health-check', 'male-hormonal-test', 'womens-hormonal-package', 'complete-wellness-panel', 'extensive-thyroid-panel'].map((h) => catalog.tests.find((x) => x.handle === h)).filter(Boolean).map(photoCard).join('\n'),
   GOALS: `<div class="hp">${grabSection('<section class="hp-sec"><div class="hp-wrap"><h2>What do you want to find out?</h2>')}</div>`,
