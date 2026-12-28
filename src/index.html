@@ -37,27 +37,39 @@
 </header>
 <link rel="stylesheet" href="/assets/redesign.css">
 <link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/assets/strategy.css">
 <div class="hp">
 <main id="main" class="e">
-<section class="e-hero"><div class="e-hero-in">
-<img src="/assets/img/home/hero-beach.jpg" alt="A swimmer walking out of the surf on an empty beach at first light" width="1920" height="1080" fetchpriority="high">
-<div class="e-hero-txt">
-<p class="e-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>
-<h1>Australia's fastest and most convenient blood test</h1>
-<p class="l">Order online with no referral. Give a sample at a collection centre or at home. Get doctor-reviewed results in 48 to 72 hours.</p>
-<div class="e-btns"><a class="e-pill w" href="#tests">Choose your test · from $99</a><a class="e-pill g" href="/test-finder">Find my test in 60 seconds</a></div>
-<p class="e-fine">Full refund if we cannot arrange your collection.</p>
-<div class="e-hstats"><span>No referral needed</span><span>2,000+ collection centres</span><span>Doctor reviewed</span><span>NATA-accredited labs</span></div>
+<section class="s-hero"><div class="e-wrap s-hero-in">
+<div class="s-hero-txt">
+<p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>
+<h1>The easiest way to get a blood test.</h1>
+<p class="l">Order the test you want online, with no referral. Walk in to one of 2,000+ collection centres or have a nurse come to you. Doctor-reviewed results in 48 to 72 hours.</p>
+<!--@HP_SEARCH-->
+<div class="s-chips"><span>Popular</span><a href="#tests" onclick="sDoor('men');return false">Testosterone</a><a href="#singles">Thyroid</a><a href="#singles">PSA</a><a href="#tests" onclick="sDoor('women');return false">Women's hormones</a><a href="#tests" onclick="sDoor('sexual');return false">STI test</a><a href="#tests" onclick="sDoor('general');return false">Health check</a></div>
+<p class="s-fine">Single tests from <!--@HP_FROM-->. Full refund if we cannot arrange your collection.</p>
 </div>
+<div class="s-hero-ph"><img src="/assets/img/home/r-home.jpg" alt="A nurse collecting a blood sample from a woman at home" width="1600" height="1067" fetchpriority="high"><span class="a"><b>Walk in</b>2,000+ collection centres, no booking</span><span class="b"><b>Or stay home</b>A nurse comes to you, +{{homeVisitAddOnFee}}</span></div>
 </div>
-<div class="e-trust"><span><b>4.6 out of 5</b> on Google</span><span><b>5,000+</b> Australians tested</span><span><b>60+</b> mobile collectors</span><span><b>Afterpay</b> available</span></div>
+<div class="e-wrap"><div class="s-trust"><span><b>No referral</b>Order online in about two minutes</span><span><b>Doctor reviewed</b>Every result checked before it reaches you</span><span><b>48 to 72 hours</b>From collection to your report</span><span><b>NATA-accredited labs</b>The same labs your GP uses</span></div></div>
 </section>
 
 <section class="e-sec" id="tests"><div class="e-wrap">
-<div class="e-head"><h2>What do you want to check?<span>Pick a goal to see the test, what it includes and the price.</span></h2><a class="e-pill o" href="/tests">All blood tests</a></div>
-<!--@HP_PICK-->
-<a class="e-quiz" href="/test-finder"><span><b>Not sure which test?</b> Answer five questions and we will suggest one.</span><span class="e-pill">Find my test</span></a>
-<div class="e-incl"><b>Every price includes</b><span>Your pathology request form</span><span>Collection at 2,000+ centres</span><span>NATA-accredited laboratory testing</span><span>A doctor's review of your results</span><span>A report with every result explained</span></div>
+<div class="e-head"><h2>What do you want to test?<span>Pick an area. Each one runs from a simple test to the complete picture.</span></h2><a class="e-pill o" href="/test-finder">Not sure? Find my test</a></div>
+<!--@HP_DOORS-->
+</div></section>
+
+<section class="e-sec" id="singles"><div class="e-wrap"><div class="e-panel s-single-panel">
+<div><h2>Just need one test?<span>Order it on its own.</span></h2><p class="e-sub">The price shown is the full price for that test at a collection centre. Add more tests to the same order and you only give one sample.</p></div>
+<!--@HP_SINGLES-->
+</div></div></section>
+
+<section class="e-sec"><div class="e-wrap">
+<div class="e-head"><h2>Two ways to give your sample.<span>Both take a few minutes.</span></h2></div>
+<div class="s-ways">
+<div class="s-way"><img src="/assets/img/home/r-hero.jpg" alt="A woman having a blood sample collected at a collection centre" loading="lazy" width="1600" height="1062"><div><small>Included in every price</small><h3>Walk in to a collection centre</h3><p>2,000+ centres across Australia. Take your request form on your phone and walk in, with no booking.</p></div></div>
+<div class="s-way"><img src="/assets/img/home/r-home.jpg" alt="A nurse collecting a blood sample at home" loading="lazy" width="1600" height="1067"><div><small>Add for {{homeVisitAddOnFee}}</small><h3>A nurse comes to you</h3><p>Home or work, at a time you choose. Our network has 60+ mobile collectors.</p></div></div>
+</div>
 </div></section>
 
 <section class="e-sec" id="how"><div class="e-wrap">
@@ -90,14 +102,6 @@
 <figure class="e-rev"><div class="e-stars" aria-hidden="true">★★★★★</div><blockquote>“She was quick, caring and highly professional.”</blockquote><figcaption><b>Rosie</b> · Google review</figcaption></figure>
 </div>
 </div></section>
-
-<section class="e-sec"><div class="e-wrap"><div class="e-panel e-two">
-<div><h2>Start with a Core Health Check.<span>Liver, kidneys, blood sugar and inflammation.</span></h2>
-<div class="e-price">$99</div>
-<ul class="e-list"><li>Five tests from one collection</li><li>Doctor review included</li><li>Full refund if we cannot arrange your collection</li></ul>
-<div class="e-btns" style="margin-top: 26px"><a class="e-pill" href="/tests/core-health-check">Order Core Health Check · $99</a><a class="e-pill o" href="/test-finder">Find my test</a></div></div>
-<div class="e-prod-card"><div><b>express. pathology</b></div><div><b>Core Health Check</b><br><span>Request form · issued with your order</span></div></div>
-</div></div></section>
 
 <section class="e-sec" id="faq"><div class="e-wrap" style="max-width: 920px">
 <div class="e-head"><h2>Common questions</h2></div>
