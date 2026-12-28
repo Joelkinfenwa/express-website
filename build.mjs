@@ -64,12 +64,15 @@ const QUIZ_DISCOUNT = (() => { const n = posNum(config.quizDiscountPercent); ret
 const ASSET_VER = Date.now().toString(36);
 function finalize(html, rel) { return finalizeBase(html, rel).replace(/(["'])(\/assets\/[\w./-]+\.(?:js|css))\1/g, `$1$2?v=${ASSET_VER}$1`); }
 // ---------- Redesign: one header, announcement bar and white page on every standard page ----------
-const NAV_NEW = '<a href="/tests">Blood tests</a><a href="/tests/essential-mens-panel">Men</a><a href="/tests/essential-womens-health-check">Women</a><a href="/test-finder">Find my test</a><a href="/#how">How it works</a><a href="{{bookingUrl}}">Nurse visits</a><a href="/partners">For clinics</a>';
+const NAV_GOALS = [['General health check', 'core-health-check'], ['Energy and thyroid', 'extensive-thyroid-panel'], ['Training and performance', 'ultimate-performance-screen'], ['Men\'s hormones', 'male-hormonal-test'], ['Women\'s hormones', 'womens-hormonal-package'], ['Men\'s health', 'essential-mens-panel'], ['Women\'s health', 'essential-womens-health-check'], ['Sexual health', 'sti-screen'], ['The full picture', 'complete-wellness-panel']];
+const navNew = () => `<details class="nav-dd"><summary>Blood tests</summary><div class="nav-mega"><span class="nav-mega-h">Choose by goal</span><div class="nav-mega-grid">${NAV_GOALS.map(([label, h]) => { const t = catalog.tests.find((x) => x.handle === h); return t ? `<a href="/tests/${h}"><b>${label}</b><span>${t.title} · ${money(t.price)}</span></a>` : ''; }).join('')}</div><div class="nav-mega-foot"><a href="/tests">All blood tests</a><a href="/tests#build">Build your own test</a><a href="/test-finder">Find my test</a></div></div></details><a href="/#how">How it works</a><a href="{{bookingUrl}}">Nurse visits</a><a href="/partners">For clinics</a><a class="nav-m" href="/test-finder">Find my test</a><a class="nav-m" href="tel:{{phoneTel}}">Call {{phone}}</a>`;
+const NAV_JS = `<script>(function(){var d=document.querySelector('.nav-dd');if(!d)return;document.addEventListener('click',function(e){if(d.open&&!d.contains(e.target))d.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape')d.open=false})})()</script>`;
 const TOP_BAR = '<div style="text-align: center; font-size: 13px; font-weight: 700; padding: 9px 16px; background: #17302A; color: #FFFFFF">No referral needed · Results in 48 to 72 hours · Afterpay available</div>';
 function redesignChrome(html) {
   if (!html.includes('<header class="site-header">')) return html;
-  html = html.replace(/<div class="nav-links" id="nav-links">[\s\S]*?<\/div>/, '<div class="nav-links" id="nav-links">' + NAV_NEW + '</div>');
-  html = html.replace('<div class="nav-actions"><a href="{{bookingUrl}}" class="btn btn-dark">Book a nurse</a>', '<div class="nav-actions"><a href="tel:{{phoneTel}}" class="quiet">{{phone}}</a><a href="/tests" class="btn btn-dark">Shop tests</a>');
+  html = html.replace(/<div class="nav-links" id="nav-links">[\s\S]*?<\/div>/, () => '<div class="nav-links" id="nav-links">' + navNew() + '</div>');
+  html = html.replace(/<div class="nav-actions">[\s\S]*?(<button type="button" class="nav-toggle")/, '<div class="nav-actions"><a href="tel:{{phoneTel}}" class="quiet nav-tel">{{phone}}</a><a href="/test-finder" class="quiet nav-find">Find my test</a><a href="/tests" class="btn btn-dark">Shop tests</a>$1');
+  if (!html.includes("querySelector('.nav-dd')")) html = html.replace('</header>', '</header>' + NAV_JS);
   if (!/Afterpay available<\/div>\s*<header class="site-header">/.test(html)) html = html.replace('<header class="site-header">', TOP_BAR + '\n<header class="site-header">');
   html = html.replace(/(<body[^>]*>\s*<div style="[^"]*?)background: #F7F4EF/, '$1background: #FFFFFF');
   return html;

@@ -116,3 +116,7 @@
 @media (min-width:760px){.e-incl{grid-template-columns:1.1fr repeat(5,minmax(0,1fr));gap:0 24px;border-top:1px solid var(--ink)}.e-incl b,.e-incl span{border-top:0;padding-top:18px}.e-incl span{font-size:15px}.e-incl span:before{top:24px}}
 @media (max-width:759px){.e-row3{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.e-row3 a.e-card{min-height:230px;border-radius:18px}.e-row3 .e-txt{left:14px;right:14px;bottom:14px}.e-row3 .e-txt b{font-size:18px}.e-row3 .e-txt span{font-size:13px}.e-row3 .e-go{display:none}.e-bento a.e-card{min-height:250px}.e-bento .e-big{min-height:340px}.e-hero-in{min-height:600px}.e-hstats{font-size:11.5px;gap:6px 18px}.e a.e-pill{height:52px}.e-hero .e-btns{width:100%}.e-hero .e-btns .e-pill{flex:1 1 100%}}
 .e-quiz .e-pill{display:inline-flex;align-items:center;justify-content:center;height:46px;padding:0 22px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:15px}
+
+/* the floating header sits over the hero photo */
+.e-hero{margin-top:-74px}.e-hero-in{padding-top:74px}
+@media (max-width:1000px){.e-hero{margin-top:-70px}}
