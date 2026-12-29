@@ -103,6 +103,11 @@ const catalog = await loadCatalog(ROOT);
 // Strategy preview: build-your-own fee is $25 (Joel, 29 Dec 2026). The live Shopify catalogue still says $45;
 // change the Shopify base product to $25 at go-live and remove this override.
 if (catalog.base) catalog.base = { ...catalog.base, price: 25 };
+// Apo B and Lp(a) single tests priced for a 20% margin on a one-test order (lab $68.70 + $35 review, $25 fee), Joel 29 Dec 2026.
+// Live Shopify still has $79 and $65; change them there at go-live and remove this override.
+{ const P20 = { 'Apo B': 119, 'Lp (a)': 119 }; let n = 0;
+  catalog.addons = catalog.addons.map((x) => (P20[x.title] ? (n++, { ...x, price: P20[x.title] }) : x));
+  if (n !== 2) throw new Error('Apo B / Lp (a) add-ons not found in the catalogue'); }
 console.log(`Catalogue: ${catalog.tests.length} tests, ${catalog.addons.length} builder add-ons (source: ${catalog.source})`);
 const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 const primaryCat = (t) => t.cats[0] || 'general';
