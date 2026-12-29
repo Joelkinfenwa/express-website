@@ -222,6 +222,7 @@ function singleTests(t) {
   const sum = [...used].reduce((a, x) => a + bySlug[x], 0) + catalog.base.price;
   return { slugs: [...used], sum: sum > t.price ? sum : null };
 }
+const RANGE_PANES = {};
 const fragments = {
   FEATURED: featured.map((t, i) => card(t, i === 0)).join('\n'),
   CATEGORY_BUTTONS: catButtons,
@@ -233,11 +234,40 @@ const fragments = {
     const panel = (x) => `<img class="pk-img" src="/assets/img/home/${x.img}.jpg" alt="${esc(x.alt)}" width="1400" height="1000"><div class="pk-info">${x.tag ? `<span class="pk-tag">${esc(x.tag)}</span>` : ''}<h3>${esc(x.title)}</h3><p class="pk-lead">${esc(x.lead)}</p><ul class="pk-incl">${x.top.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>${x.n > x.top.length ? `<p class="pk-more">and ${x.n - x.top.length} more, ${x.n} tests in total</p>` : `<p class="pk-more">${x.n} tests in total</p>`}<div class="pk-buy"><b>${x.price}</b><a class="e-pill" href="/tests/${x.h}">View test</a></div><p class="pk-fine">Doctor review included · Results in 48 to 72 hours</p></div>`;
     return `<div class="pk" id="pk"><div class="pk-list" role="tablist" aria-label="Choose by goal">${items.map((x, i) => `<a class="pk-row" role="tab" aria-selected="${i === 0}" data-i="${i}" href="/tests/${x.h}"><span><b>${esc(x.goal)}</b><small>${esc(x.title)}</small></span><em>${x.price}</em></a>`).join('')}</div><div class="pk-panel" role="tabpanel">${panel(items[0])}</div></div><script>(function(){var D=${JSON.stringify(items).replace(/</g, '\\u003c')},pk=document.getElementById('pk'),pn=pk.querySelector('.pk-panel'),rows=pk.querySelectorAll('.pk-row'),e=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};function show(i){var x=D[i];pn.innerHTML='<img class="pk-img" src="/assets/img/home/'+x.img+'.jpg" alt="'+e(x.alt)+'" width="1400" height="1000"><div class="pk-info">'+(x.tag?'<span class="pk-tag">'+e(x.tag)+'</span>':'')+'<h3>'+e(x.title)+'</h3><p class="pk-lead">'+e(x.lead)+'</p><ul class="pk-incl">'+x.top.map(function(n){return '<li>'+e(n)+'</li>'}).join('')+'</ul><p class="pk-more">'+(x.n>x.top.length?'and '+(x.n-x.top.length)+' more, ':'')+x.n+' tests in total</p><div class="pk-buy"><b>'+x.price+'</b><a class="e-pill" href="/tests/'+x.h+'">View test</a></div><p class="pk-fine">Doctor review included · Results in 48 to 72 hours</p></div>';Array.prototype.forEach.call(rows,function(r,j){r.setAttribute('aria-selected',j===i?'true':'false')})}Array.prototype.forEach.call(rows,function(r){r.addEventListener('click',function(ev){ev.preventDefault();show(+r.getAttribute('data-i'));if(window.innerWidth<900){r.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})}})})})()</script>`;
   })(),
+  // Order process and pre-purchase answers, shared by product pages and checkout
+  ...(() => {
+    const steps = [
+      ['Now', 'Order and pay online', 'About two minutes. We ask for the details the laboratory needs on your request form.'],
+      ['Straight away', 'Your request form arrives by email', 'This replaces a GP referral. Keep it on your phone or print it.'],
+      ['When it suits you', 'Give your sample', 'Walk in to any of 2,000+ collection centres with no booking, or have a nurse come to you for an extra ' + config.homeVisitAddOnFee + '.'],
+      ['After collection', 'A NATA-accredited laboratory tests it', 'The same laboratories your GP uses.'],
+      ['48 to 72 hours later', 'Your doctor-reviewed report is emailed', 'Every result is shown against its reference range.']
+    ];
+    const qa = [
+      ['Do I need a referral or a GP appointment?', 'No. Your pathology request form is issued with your order and emailed to you straight away.'],
+      ['Where do I go, and do I need to book?', 'Walk in to any of 2,000+ partner collection centres without a booking. If you prefer, a registered nurse can come to your home or workplace for an extra ' + config.homeVisitAddOnFee + '.'],
+      ['Do I need to fast?', 'Only some tests require fasting. Your request form tells you if yours does.'],
+      ['When and how do I get my results?', '48 to 72 hours after your collection, by email, once an Australian doctor has reviewed them.'],
+      ['Why do you ask for my date of birth and address?', 'They appear on your pathology request form, and the laboratory needs them to accept your sample. Nothing is posted to you.'],
+      ['Is this covered by Medicare?', 'No. These are private tests, paid in full when you order. Afterpay is available.'],
+      ['How do I pay, and is it secure?', 'Payment is taken securely by Stripe. Afterpay is available.'],
+      ['What if my collection cannot be arranged?', 'You receive a full refund if we cannot arrange your collection. Our <a href="/refund-policy">refund policy</a> has the details.'],
+      ['Can I change or cancel a home visit?', config.cancellationPolicy]
+    ];
+    const list = `<ol class="of-steps">${steps.map(([w, t, d]) => `<li><small>${w}</small><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
+    const acc = `<div class="of-qa">${qa.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
+    return {
+      ORDER_NEXT: `<ol class="of-mini" aria-label="What happens after you order"><li><b>Straight away</b>Your request form is emailed. No GP visit.</li><li><b>When it suits you</b>Walk in to a collection centre, no booking.</li><li><b>48 to 72 hours later</b>Your doctor-reviewed report arrives by email.</li></ol>`,
+      ORDER_FLOW: `<section class="of-sec"><div class="of-wrap"><div class="of-col"><h2>What happens after you order</h2><p class="of-sub">Five steps, and you only do two of them.</p>${list}</div><div class="of-col"><h2>Before you order</h2><p class="of-sub">The questions people ask before they pay.</p>${acc}<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a>.</p></div></div></section>`,
+      ORDER_QA: `<div class="of-card"><h2>Questions before you pay</h2>${acc}<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a>.</p></div>`
+    };
+  })(),
   // Strategy preview: the reworked range, grouped into areas (data/range.mjs)
   ...(() => {
     const doors = RANGE.map((d) => ({ ...d, cards: d.items.map((c) => ({ ...c, url: c.url || `/range/${c.slug}`, n: c.count || c.incl.length })).sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || y.price - x.price) }));
     const cardHtml = (c) => `<a class="s-card${c.hot ? ' hot' : ''}" href="${c.url}"><span class="s-ph"><img src="/assets/img/home/${c.img[0]}.jpg" alt="${esc(c.img[1])}" loading="lazy" width="1400" height="1000"><i>${esc(c.tier)}</i></span><span class="s-body"><b class="s-name">${esc(c.name)}</b><span class="s-lead">${esc(c.lead)}</span><span class="s-incl">${c.incl.slice(0, 5).map((n) => `<span>${esc(n)}</span>`).join('')}${c.incl.length > 5 ? `<span class="more">and ${c.incl.length - 5} more</span>` : ''}</span><span class="s-buy"><span><strong>${money(c.price)}</strong><small>Doctor reviewed</small></span><em>View test</em></span></span></a>`;
     const HP_DOORS = `<div class="s-doors" id="s-doors"><div class="s-tabs t${doors.length}" role="tablist" aria-label="Choose what to test">${doors.map((d, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-d="${d.id}"><b>${esc(d.label)}</b><small>${esc(d.line)}</small><em>${d.cards.length} tests · recommended ${money((d.cards.find((c) => c.hot) || d.cards[0]).price)}</em></button>`).join('')}</div>${doors.map((d, i) => `<div class="s-pane n${d.cards.length}" role="tabpanel" data-d="${d.id}"${i ? ' hidden' : ''}>${d.cards.map(cardHtml).join('')}${d.note ? `<p class="s-note">${esc(d.note)}</p>` : ''}</div>`).join('')}</div><script>(function(){var r=document.getElementById('s-doors');if(!r)return;var t=r.querySelectorAll('.s-tabs button'),p=r.querySelectorAll('.s-pane');function go(id){t.forEach(function(b){b.setAttribute('aria-selected',b.dataset.d===id)});p.forEach(function(x){x.hidden=x.dataset.d!==id})}t.forEach(function(b){b.addEventListener('click',function(){go(b.dataset.d)})});window.sDoor=function(id){go(id);r.scrollIntoView({behavior:'smooth',block:'start'})};var h=(location.hash.match(/^#door-(\w+)/)||[])[1];if(h)go(h)})();</script>`;
+    for (const d of doors) RANGE_PANES[d.id] = d.cards.map(cardHtml).join('');
     const idx = doors.flatMap((d) => d.cards.map((c) => ({ n: c.name, p: money(c.price), u: c.url, k: (c.name + ' ' + c.incl.join(' ') + ' ' + c.lead + ' ' + d.label).toLowerCase() })));
     const HP_SEARCH = `<form class="s-search" id="s-search" role="search" action="/tests" autocomplete="off"><label class="sr-only" for="s-q">Search for a blood test</label><input id="s-q" name="q" type="search" placeholder="Search a test, for example testosterone" aria-controls="s-res"><button type="submit">Search</button><div class="s-res" id="s-res" hidden></div></form><script>(function(){var D=${JSON.stringify(idx).replace(/</g, '\\u003c')};var f=document.getElementById('s-search'),q=document.getElementById('s-q'),r=document.getElementById('s-res');if(!f)return;function hits(){var v=q.value.trim().toLowerCase();if(!v)return[];var w=v.split(/\\s+/);var a=D.filter(function(x){return w.every(function(t){return x.k.indexOf(t)>-1})});a.sort(function(x,y){return (y.n.toLowerCase().indexOf(w[0])>-1)-(x.n.toLowerCase().indexOf(w[0])>-1)});return a.slice(0,6)}function draw(){var h=hits();if(!q.value.trim()){r.hidden=true;return}r.hidden=false;r.innerHTML=h.length?h.map(function(x){return '<a href="'+x.u+'"><b>'+x.n+'</b><span>'+x.p+'</span></a>'}).join(''):'<a href="/tests#build"><b>Build your own test</b><span>&rarr;</span></a>'}q.addEventListener('input',draw);q.addEventListener('focus',draw);document.addEventListener('click',function(e){if(!f.contains(e.target))r.hidden=true});f.addEventListener('submit',function(e){var h=hits();if(h.length){e.preventDefault();location.href=h[0].u}})})();</script>`;
     const all = doors.flatMap((d) => d.cards);
@@ -442,7 +472,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
     PD_COMPARE: pdCmp.length > 1 ? `<section class="hp-sec"><div class="hp-wrap"><h2>How ${esc(t.title)} compares</h2><div class="pd-scroll"><table class="pd-cmp"><thead><tr><th scope="col"></th>${pdCmp.map((x, i) => `<th scope="col"${i === 0 ? ' class="me"' : ''}>${i === 0 ? '<small>THIS TEST</small>' : ''}${esc(x.title)}</th>`).join('')}</tr></thead><tbody><tr><td>Price</td>${pdCmp.map((x, i) => `<td${i === 0 ? ' class="me"' : ''}><b>${money(x.price)}</b></td>`).join('')}</tr><tr><td>Tests included</td>${pdCmp.map((x, i) => `<td${i === 0 ? ' class="me"' : ''}>${resolved.get(x.handle).length}</td>`).join('')}</tr>${pdRows.map((g) => `<tr><td>${esc(GROUP_LABEL[g] || 'Other')}</td>${pdG.map((o, i) => `<td${i === 0 ? ' class="me"' : ''}>${o[g] ? o[g] + (o[g] === 1 ? ' test' : ' tests') : '<span style="color: #9AA39E">Not included</span>'}</td>`).join('')}</tr>`).join('')}</tbody><tfoot><tr><td></td>${pdCmp.map((x, i) => `<td${i === 0 ? ' class="me"' : ''}>${i === 0 ? '<a href="#pp-box">Order this test</a>' : `<a href="/tests/${x.handle}">View test</a>`}</td>`).join('')}</tr></tfoot></table></div></div></section>` : '',
     PD_FAQ: faq.map(([q, an]) => `<details class="hp-faq"><summary>${q}</summary><p>${an}</p></details>`).join('')
   };
-  const slots = { ...PD, PHOTO: false ? `<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px"><div style="width: 100%; height: clamp(240px, 40vw, 560px); border-radius: 28px; overflow: hidden; background: #E8EDE6">${photo}</div></section>` : '', FACTS: facts, SUITED: suited, GLANCE: glance, CENTRE_OPTION: centreOption, HOME_OPTION: homeOption, UPGRADE: upgrade, MARKERS: markersHtml, PREP: prepHtml, FAQ: faqHtml, RELATED: related.map((x) => photoCard(x)).join('\n'), PIMG: `<div class="hp-pimg"><img src="/assets/img/home/${shopImg(t)[0]}.jpg" alt="${esc(shopImg(t)[1])}" width="800" height="600" fetchpriority="high"></div>`, REPORT: HP_REPORT.replace('href="/tests" style="margin-top: 22px">Choose your test', 'href="#pp-box" style="margin-top: 22px">Order this test'), REVIEWS: HP_REVIEWS };
+  const slots = { ...PD, ORDER_NEXT: fragments.ORDER_NEXT, ORDER_FLOW: fragments.ORDER_FLOW, PHOTO: false ? `<section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px"><div style="width: 100%; height: clamp(240px, 40vw, 560px); border-radius: 28px; overflow: hidden; background: #E8EDE6">${photo}</div></section>` : '', FACTS: facts, SUITED: suited, GLANCE: glance, CENTRE_OPTION: centreOption, HOME_OPTION: homeOption, UPGRADE: upgrade, MARKERS: markersHtml, PREP: prepHtml, FAQ: faqHtml, RELATED: related.map((x) => photoCard(x)).join('\n'), PIMG: `<div class="hp-pimg"><img src="/assets/img/home/${shopImg(t)[0]}.jpg" alt="${esc(shopImg(t)[1])}" width="800" height="600" fetchpriority="high"></div>`, REPORT: HP_REPORT.replace('href="/tests" style="margin-top: 22px">Choose your test', 'href="#pp-box" style="margin-top: 22px">Order this test'), REVIEWS: HP_REVIEWS };
   const html = tpl.replace(/\{\{@(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m)).replace(/<!--@([A-Z_]+)-->/g, (m, k) => (k in slots ? slots[k] : m));
   const rel = `tests/${t.handle}.html`;
   let outHtml = html;
@@ -790,39 +820,71 @@ if (problems.length) {
 }
 
 const site = config.siteUrl.replace(/\/$/, '');
-// Strategy preview: a page for each product in the reworked range (preview only, not for sale)
+// Strategy preview: a page for each area and each product in the reworked range (preview only, not for sale)
 {
   const shell = readFileSync(join(OUT, 'index.html'), 'utf8');
-  const how = (shell.match(/<section class="e-sec" id="how">[\s\S]*?<\/section>/) || [''])[0].replace('href="#tests"', 'href="#buy"');
+  const secs = shell.match(/<section[\s\S]*?<\/section>/g) || [];
+  const report = (secs.find((x) => x.includes('x-rep')) || '') + ((shell.match(/<script>\(function\(\)\{var D=\{"Hormones"[\s\S]*?<\/script>/) || [''])[0]);
+  const reviews = secs.find((x) => /Google/.test(x) && x.includes('e-rev')) || secs.find((x) => /on Google/.test(x) && !x.includes('s-hero')) || '';
+  const fee = config.homeVisitAddOnFee;
+  const trust = '<ul class="s-pd-ticks"><li>No referral needed</li><li>Results in 48 to 72 hours</li><li>Reviewed by an Australian doctor</li><li>Full refund if we cannot arrange your collection</li></ul>';
+  const end = (label, href) => `<section class="e-end" style="margin-top: clamp(64px,8vw,128px)"><div class="e-end-in"><img src="/assets/img/home/hero-cliff.jpg" alt="" loading="lazy" width="1920" height="1080"><div><h2>Know your numbers this week.<span>Order in two minutes, with no referral.</span></h2><div class="e-btns"><a class="e-pill w" href="${href}">${label}</a><a class="e-pill g" href="/#tests">See all tests</a></div></div></div></section>`;
+  const write = (path, title, main) => writeFileSync(join(OUT, path), shell.replace(/<main id="main" class="e">[\s\S]*<\/main>/, () => main).replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)} | Express Pathology</title><meta name="robots" content="noindex">`));
   mkdirSync(join(OUT, 'range'), { recursive: true });
-  for (const d of RANGE) for (const c of d.items) {
-    if (c.url) continue;
-    const sib = d.items.filter((x) => x !== c);
-    const n = c.count || c.incl.length;
-    const up = d.items.filter((x) => !x.url && x.price > c.price).sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || x.price - y.price)[0];
-    const upHtml = up ? `<a class="s-pd-up" href="/range/${up.slug}"><span><b>${up.hot ? 'Recommended: the ' : 'Step up to the '}${esc(up.name)}</b>${esc(up.lead)}</span><em>+${money(up.price - c.price)}</em></a>` : '';
-    const hasNutrients = /iron|vitamin|everything in/i.test(c.incl.join(' '));
-    const addOn = hasNutrients ? '' : `<label class="s-pd-add"><input type="checkbox" id="s-add" value="129"><span><b>Add iron, vitamin B12 and vitamin D</b>Three common causes of low energy, from the same sample</span><em>+$129</em></label><script>(function(){var a=document.getElementById('s-add');if(!a)return;a.addEventListener('change',function(){document.querySelectorAll('.s-pd-btn').forEach(function(b){var t=+b.dataset.base+(a.checked?129:0);b.textContent='Order '+b.dataset.name+(a.checked?' with add-on':'')+' · $'+t})})})();</script>`;
-    const main = `<main id="main" class="e"><section class="s-pd"><div class="e-wrap">
-<p class="s-crumb"><a href="/">Home</a> / <a href="/#door-${d.id}">${esc(d.label)}</a> / ${esc(c.name)}</p>
+  const urlOf = (x) => x.url || '/range/' + x.slug;
+  for (const d of RANGE) {
+    // Area (category) page
+    const items = [...d.items].sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || y.price - x.price);
+    const rec = items[0];
+    const cat = `<main id="main" class="e"><section class="s-pd s-cat"><div class="e-wrap">
+<p class="s-crumb"><a href="/">Home</a> / ${esc(d.label)}</p>
+<div class="s-cat-top"><div><h1>${esc(d.h1)}</h1><p class="l">${esc(d.intro)}</p><p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>${trust}</div>
+<a class="s-cat-rec" href="${urlOf(rec)}"><small>Recommended</small><b>${esc(rec.name)}</b><span>${esc(rec.lead)}</span><strong>${money(rec.price)}</strong><em class="e-pill">View test</em></a></div>
+</div></section>
+<section class="e-sec" id="choose"><div class="e-wrap"><div class="e-head"><h2>Choose your test<span>${items.length} tests, each with a doctor's review.</span></h2></div>
+<div class="s-pane n${items.length} s-cat-pane">${RANGE_PANES[d.id]}</div>${d.note ? `<p class="s-note">${esc(d.note)}</p>` : ''}</div></section>
+<section class="e-sec"><div class="e-wrap"><div class="e-head"><h2>Compare side by side<span>What each test includes, and the price.</span></h2></div>
+<div class="s-tblw"><table class="s-tbl"><thead><tr><th>Test</th><th>What it includes</th><th>Price</th><th><span class="sr-only">Link</span></th></tr></thead><tbody>${items.map((x) => `<tr${x.hot ? ' class="hot"' : ''}><th scope="row">${esc(x.name)}${x.hot ? '<i>Recommended</i>' : ''}</th><td>${x.incl.map(esc).join(', ')}</td><td class="p">${money(x.price)}</td><td><a href="${urlOf(x)}">View</a></td></tr>`).join('')}</tbody></table></div>
+<p class="s-fine" style="margin-top:14px">Every price includes GST, your request form and a doctor's review. A nurse home visit is an extra ${fee}.</p></div></section>
+${fragments.ORDER_FLOW}
+${report}
+${reviews}
+${end('Choose your test', '#choose')}
+</main>`;
+    write(`range/${d.slug}.html`, d.h1, cat);
+    // Product pages
+    for (const c of d.items) {
+      if (c.url) continue;
+      const sib = d.items.filter((x) => x !== c);
+      const n = c.count || c.incl.length;
+      const up = d.items.filter((x) => !x.url && x.price > c.price).sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || x.price - y.price)[0];
+      const upHtml = up ? `<a class="s-pd-up" href="/range/${up.slug}"><span><b>${up.hot ? 'Recommended: the ' : 'Step up to the '}${esc(up.name)}</b>${esc(up.lead)}</span><em>+${money(up.price - c.price)}</em></a>` : '';
+      const hasNutrients = /iron|vitamin|everything in/i.test(c.incl.join(' '));
+      const addOn = hasNutrients ? '' : `<label class="s-pd-add"><input type="checkbox" id="s-add" value="129"><span><b>Add iron, vitamin B12 and vitamin D</b>From the same sample</span><em>+$129</em></label><script>(function(){var a=document.getElementById('s-add');if(!a)return;a.addEventListener('change',function(){document.querySelectorAll('.s-pd-btn,.s-bar a').forEach(function(b){var t=+b.dataset.base+(a.checked?129:0);b.textContent=(b.dataset.short?'Order':'Order '+b.dataset.name+(a.checked?' with add-on':''))+' · $'+t});var p=document.getElementById('s-bar-p');if(p)p.textContent='$'+(${c.price}+(a.checked?129:0))})})();</script>`;
+      const main = `<main id="main" class="e"><section class="s-pd"><div class="e-wrap">
+<p class="s-crumb"><a href="/">Home</a> / <a href="/range/${d.slug}">${esc(d.label)}</a> / ${esc(c.name)}</p>
 <div class="s-pd-top"><div class="s-pd-ph"><img src="/assets/img/home/${c.img[0]}.jpg" alt="${esc(c.img[1])}" width="1400" height="1000"></div>
 <div class="s-pd-buy" id="buy"><span class="s-pd-tag">${esc(c.tier)}</span><h1>${esc(c.name)}</h1><p class="l">${esc(c.lead)}</p>
 <p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>
-<div class="s-pd-price"><strong>${money(c.price)}</strong><span>${n} ${n === 1 ? 'test' : 'tests'} · includes GST and a doctor's review</span></div>
-<div class="s-pd-opt"><div class="on"><b>Collection centre</b><span>Walk in to any of 2,000+ centres</span><em>Included</em></div><div><b>Nurse home visit</b><span>Home or work, at a time you choose</span><em>+{{homeVisitAddOnFee}}</em></div></div>
-${addOn}<a class="e-pill s-pd-btn" href="#s-pd-note" data-base="${c.price}" data-name="${esc(c.name)}">Order ${esc(c.name)} · ${money(c.price)}</a>${upHtml}
+<div class="s-pd-price"><strong>${money(c.price)}</strong><span>${n} ${n === 1 ? 'test' : 'tests'} · includes GST, your request form and a doctor's review</span></div>
+<div class="s-pd-opt"><div class="on"><b>Collection centre</b><span>Walk in to any of 2,000+ centres, no booking</span><em>Included</em></div><div><b>Nurse home visit</b><span>Home or work, at a time you choose</span><em>+${fee}</em></div></div>
+${addOn}<a class="e-pill s-pd-btn" href="#s-pd-note" data-base="${c.price}" data-name="${esc(c.name)}">Order ${esc(c.name)} · ${money(c.price)}</a>
+<p class="s-pd-pay">Secure payment by Stripe · Afterpay available · No Medicare rebate</p>
 <p class="s-pd-note" id="s-pd-note">Preview only. This product is not on sale yet, so this button does not check out.</p>
-<ul class="s-pd-ticks"><li>No referral needed</li><li>Results in 48 to 72 hours</li><li>Full refund if we cannot arrange your collection</li></ul></div></div>
+${fragments.ORDER_NEXT}${upHtml}</div></div>
 </div></section>
 <section class="e-sec"><div class="e-wrap"><div class="e-panel s-pd-what"><div><h2>What is tested<span>${n} ${n === 1 ? 'test' : 'tests'} from one collection.</span></h2><p class="e-sub">Every result is shown against its reference range, and a doctor reviews your results before they reach you.</p></div><ul>${c.incl.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div></section>
-${how}
-<section class="e-sec"><div class="e-wrap"><div class="e-head"><h2>Compare in ${esc(d.label.toLowerCase())}<span>Choose the level that fits.</span></h2></div>
-<div class="s-cmp"><div class="cur"><b>${esc(c.name)}</b><span>${esc(c.lead)}</span><strong>${money(c.price)}</strong><em>This test</em></div>${sib.map((x) => `<a href="${x.url || '/range/' + x.slug}"><b>${esc(x.name)}</b><span>${esc(x.lead)}</span><strong>${money(x.price)}</strong><em>View</em></a>`).join('')}</div>
+${fragments.ORDER_FLOW}
+${report}
+<section class="e-sec"><div class="e-wrap"><div class="e-head"><h2>Not sure this is the one?<span>Compare the tests in ${esc(d.label.toLowerCase())}.</span></h2><a class="e-pill o" href="/range/${d.slug}">See all ${d.items.length}</a></div>
+<div class="s-cmp"><div class="cur"><b>${esc(c.name)}</b><span>${esc(c.lead)}</span><strong>${money(c.price)}</strong><em>This test</em></div>${sib.map((x) => `<a href="${urlOf(x)}"><b>${esc(x.name)}</b><span>${esc(x.lead)}</span><strong>${money(x.price)}</strong><em>View</em></a>`).join('')}</div>
 </div></section>
-<section class="e-end" style="margin-top: clamp(64px,8vw,128px)"><div class="e-end-in"><img src="/assets/img/home/hero-cliff.jpg" alt="" loading="lazy" width="1920" height="1080"><div><h2>Know your numbers this week.<span>Order in two minutes, with no referral.</span></h2><div class="e-btns"><a class="e-pill w" href="#buy">Order ${esc(c.name)} · ${money(c.price)}</a><a class="e-pill g" href="/#tests">See all tests</a></div></div></div></section>
-</main>`.replace(/\{\{homeVisitAddOnFee\}\}/g, '$75');
-    const page = shell.replace(/<main id="main" class="e">[\s\S]*<\/main>/, () => main).replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(c.name)} | Express Pathology</title><meta name="robots" content="noindex">`);
-    writeFileSync(join(OUT, `range/${c.slug}.html`), page);
+${reviews}
+${end(`Order ${esc(c.name)} · ${money(c.price)}`, '#buy')}
+<div class="s-bar"><span><b id="s-bar-p">${money(c.price)}</b><small>${esc(c.name)}</small></span><a class="e-pill" href="#buy" data-base="${c.price}" data-short="1">Order · ${money(c.price)}</a></div>
+</main>`;
+      write(`range/${c.slug}.html`, c.name, main);
+    }
   }
 }
 writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.sort().map((p) => `  <url><loc>${site}${p === '/' ? '/' : p}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join('\n')}\n</urlset>\n`);

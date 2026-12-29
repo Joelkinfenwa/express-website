@@ -144,3 +144,37 @@
 .e a.s-pd-up{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--cream);font-size:14.5px;color:var(--mut)}
 .s-pd-up b{display:block;font-weight:600;font-size:16px;color:var(--ink)}
 .s-pd-up em{font-style:normal;font-weight:600;color:var(--ink);padding:8px 14px;border-radius:999px;background:#fff;white-space:nowrap}
+/* pages that sell: category page, product extras, phone order bar */
+.s-pd-pay{font-size:13.5px;color:var(--mut);text-align:center}
+.s-cat-top{display:grid;gap:24px;align-items:end}
+.s-cat-top>div{display:flex;flex-direction:column;gap:16px}
+.s-cat h1{font-size:clamp(38px,5vw,72px);line-height:1;font-weight:500;letter-spacing:-0.04em;text-wrap:balance}
+.s-cat p.l{font-size:clamp(17px,1.4vw,20px);line-height:1.5;color:#3F3C38;max-width:560px}
+.e a.s-cat-rec{display:grid;grid-template-columns:1fr auto;gap:6px 16px;align-items:center;padding:22px;border-radius:24px;background:var(--ink);color:#fff}
+.s-cat-rec small{grid-column:1/-1;font-size:12.5px;font-weight:600;color:#CFCAC2}
+.s-cat-rec b{font-family:'Instrument Sans',sans-serif;font-weight:500;font-size:26px;letter-spacing:-0.03em;line-height:1.1}
+.s-cat-rec strong{font-family:'Instrument Sans',sans-serif;font-weight:500;font-size:34px;letter-spacing:-0.03em;grid-row:2/4;grid-column:2;text-align:right}
+.s-cat-rec span{font-size:14.5px;line-height:1.45;color:#D9D5CE}
+.e .s-cat-rec em.e-pill{grid-column:1/-1;justify-self:start;margin-top:10px;background:#fff;color:var(--ink);font-style:normal}
+.s-tblw{position:relative;overflow-x:auto;border:1px solid #DDD6CC;border-radius:20px}
+.s-tbl{width:100%;border-collapse:collapse;font-size:15.5px;min-width:640px}
+.s-tbl th,.s-tbl td{text-align:left;padding:18px 20px;border-bottom:1px solid var(--hair);vertical-align:top}
+.s-tbl thead th{font-size:13px;font-weight:600;color:var(--mut);background:#FBF8F4}
+.s-tbl tbody tr:last-child th,.s-tbl tbody tr:last-child td{border-bottom:0}
+.s-tbl tbody th{font-family:'Instrument Sans',sans-serif;font-weight:500;font-size:18px;letter-spacing:-0.02em;white-space:nowrap}
+.s-tbl tbody th i{display:block;width:max-content;margin-top:6px;font:600 12px/1 inherit;font-style:normal;padding:5px 9px;border-radius:999px;background:var(--ink);color:#fff}
+.s-tbl td{color:#4A4742;line-height:1.5}.s-tbl td.p{font-family:'Instrument Sans',sans-serif;font-size:20px;color:var(--ink);white-space:nowrap}
+.e .s-tbl td a{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.s-tbl tr.hot{background:#FBF8F4}
+.s-bar{display:none}
+@media (max-width:899px){
+.s-bar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--hair)}
+.s-bar b{display:block;font-family:'Instrument Sans',sans-serif;font-weight:500;font-size:22px;line-height:1}.s-bar small{font-size:12.5px;color:var(--mut)}
+.e .s-bar a{height:48px;flex:none}
+.s-bar~*,.e:has(.s-bar){padding-bottom:0}.e:has(.s-bar) .e-end{margin-bottom:72px}
+.s-tbl tbody th{white-space:normal}
+}
+@media (max-width:759px){.s-cat-pane{margin:0 -20px}}
+@media (min-width:900px){.s-cat-top{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:56px}}
+.e .s-cat-rec em.e-pill{display:inline-flex;align-items:center;height:44px;padding:0 20px;border-radius:999px;font-weight:600;font-size:15px}
+.of-sec .of-sub{margin:10px 0 28px!important}
