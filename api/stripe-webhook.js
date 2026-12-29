@@ -10,6 +10,7 @@ import { patientEmail, homeUpgradePaidEmail, clinicOrderEmail } from '../lib/pat
 import { ETN } from '../lib/etn.mjs';
 import { COMO } from '../lib/como.mjs';
 import { RESULTSGUY, linesFor as resultsGuyLines } from '../lib/resultsguy.mjs';
+import { PROTCL } from '../lib/protcl.mjs';
 import { HYDRALYFE, TESTS as HYDRALYFE_TESTS } from '../lib/hydralyfe.mjs';
 import { SAINTHAVEN } from '../lib/sainthaven.mjs';
 import { orderNumber } from '../lib/order-number.js';
@@ -305,6 +306,65 @@ export default async function handler(req, res) {
         });
       } catch (e) { console.error('resultsguy order record failed:', e.message); }
       return res.status(200).json({ received: true, resultsguy: true });
+    }
+    // PROTCL Health order (/protcl): patient paid by card at checkout. Issue the request form with
+    // the panel tests, email the team and the patient, and record the order so it appears in /admin
+    // with a trackable stage. Results go straight to PROTCL's doctors (no Express review).
+    if (m.order_type === 'protcl_order') {
+      const panel = PROTCL.panels[m.panel];
+      if (!panel) { console.error('protcl_order with unknown panel:', m.panel); return res.status(200).json({ received: true }); }
+      const home = m.collection === 'home';
+      const pt = { firstName: m.first_name, lastName: m.last_name, email: s.customer_email || (s.customer_details || {}).email || '', phone: m.phone, dob: m.dob, sex: m.sex, address: m.address, suburb: m.suburb, state: m.state, postcode: m.postcode };
+      const total = (s.amount_total || 0) / 100;
+      const when = [m.preferred_date, m.preferred_time].filter(Boolean).join(', ');
+      const lines = panel.lines;
+
+      let form = null, formError = '';
+      try {
+        const bytes = await requestFormPdf({
+          reference: m.reference, patient: pt,
+          items: [{ title: `${panel.n} — PROTCL Health`, lines }],
+          fasting: !!panel.fasting,
+          notes: 'PROTCL Health order — paid in full at checkout. Results go to PROTCL Health.'
+        });
+        form = { filename: `Pathology request form ${m.reference}.pdf`, content: Buffer.from(bytes).toString('base64') };
+      } catch (e) { formError = e.message; console.error('protcl request form failed:', e.message); }
+
+      const rows = [['Order', m.reference], ['Clinic', PROTCL.clinic], ['Panel', `${panel.n} — $${panel.p}`],
+        ['Collection', home ? `Home visit (+$${PROTCL.homeFee}) — fasted morning collection; contact the patient within 4 hours to confirm the time` : 'Collection centre'],
+        ['Preferred', home ? (when || 'No preference') : ''], ['Paid', `$${total.toFixed(2)} (Stripe)`],
+        ['Patient', `${pt.firstName} ${pt.lastName}`], ['DOB', pt.dob], ['Sex', pt.sex], ['Email', pt.email], ['Phone', pt.phone],
+        ['Address', [pt.address, pt.suburb, pt.state, pt.postcode].filter(Boolean).join(', ')]];
+      await send({
+        from: process.env.ENQUIRY_FROM, to: process.env.ENQUIRY_TO.split(',').map((x) => x.trim()),
+        subject: `PROTCL ORDER ${m.reference} (PAID): ${pt.firstName} ${pt.lastName} — ${panel.n} — ${home ? 'Home visit ' + pt.postcode : 'Collection centre'}`,
+        html: `<table>${rows.filter(([, v]) => v).map(([k, v]) => `<tr><td style="padding:4px 12px 4px 0;color:#5A645E">${esc(k)}</td><td style="padding:4px 0">${esc(String(v))}</td></tr>`).join('')}</table>` + (form
+          ? '<p>The pathology request form is attached and has been emailed to the patient.</p>'
+          : `<p style="color:#B3261E"><strong>Request form generation failed (${esc(formError)}) — generate and send it manually.</strong></p>`),
+        ...(form ? { attachments: [form] } : {})
+      });
+
+      if (pt.email) {
+        try {
+          const pe = clinicOrderEmail({ reference: m.reference, clinic: PROTCL.clinic, firstName: pt.firstName, state: pt.state, preferredDate: m.preferred_date, preferredTime: m.preferred_time, address: pt.address, suburb: pt.suburb, postcode: pt.postcode, tests: lines, home, fasting: !!panel.fasting, reviewed: false, attached: !!form, paid: true });
+          await send({ from: process.env.ENQUIRY_FROM, to: [pt.email], reply_to: process.env.ENQUIRY_TO.split(',')[0], subject: pe.subject, html: pe.html, text: pe.text, ...(form ? { attachments: [form] } : {}) });
+        } catch (e) { console.error('protcl patient email failed:', e.message); }
+      }
+
+      try {
+        await stripe('POST', '/customers', {
+          description: `PROTCL Health order ${m.reference} (${pt.firstName} ${pt.lastName})`, email: pt.email,
+          metadata: {
+            type: 'clinic_order', partner: PROTCL.partner, reference: m.reference,
+            patient: `${pt.firstName} ${pt.lastName}`.slice(0, 120), email: pt.email, phone: pt.phone, dob: pt.dob, sex: pt.sex,
+            items: `${panel.n} (paid)`, tests: lines.join('; ').slice(0, 480),
+            collection: home ? 'Home visit' : 'Collection centre', preferred: when,
+            total: String(total), address: [pt.address, pt.suburb, pt.state, pt.postcode].filter(Boolean).join(', ').slice(0, 480),
+            ops_stage: 'form_sent'
+          }
+        });
+      } catch (e) { console.error('protcl order record failed:', e.message); }
+      return res.status(200).json({ received: true, protcl: true });
     }
     // Hydralyfe order (/hydralyfe): client paid by card at checkout. Issue the request form with
     // the panel tests, email the team and the patient, and record the order so it appears in
