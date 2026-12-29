@@ -256,7 +256,7 @@ const fragments = {
       ['Can I change or cancel a home visit?', config.cancellationPolicy]
     ];
     const who = ['You', 'We', 'You', 'We', 'We'];
-    const pics = [['w-05', 'A woman at a kitchen table with her phone'], ['w-25', 'A phone on a bedside table'], ['med-23', 'A nurse placing a plaster on a patient after a blood test'], ['med-22', 'A pathology laboratory with sample racks on the benches'], ['med-05', 'A doctor reviewing results on a tablet']];
+    const pics = [['w-05', 'A woman at a kitchen table with her phone'], ['w-25', 'A phone on a bedside table'], ['g-col-w', 'A nurse placing a plaster on a patient after a blood test'], ['g-lab', 'A laboratory scientist placing a blood sample into a rack'], ['g-doc', 'A doctor writing notes on a report']];
     const list = `<ol class="of-steps">${steps.map(([w, t, d], i) => `<li class="${who[i] === 'You' ? 'you' : 'we'}"><img src="/assets/img/home/${pics[i][0]}.jpg" alt="${pics[i][1]}" loading="lazy" width="1600" height="1200"><i>${who[i] === 'You' ? 'You do this' : 'We do this'}</i><small>${w}</small><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
     const acc = `<div class="of-qa">${qa.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
     const call = `<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a> and speak to our team.</p>`;
@@ -836,6 +836,8 @@ const site = config.siteUrl.replace(/\/$/, '');
   const write = (path, title, main) => writeFileSync(join(OUT, path), shell.replace(/<main id="main" class="e">[\s\S]*<\/main>/, () => main).replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)} | Express Pathology</title><meta name="robots" content="noindex">`));
   mkdirSync(join(OUT, 'range'), { recursive: true });
   const urlOf = (x) => x.url || '/range/' + x.slug;
+  const allItems = RANGE.flatMap((g) => g.items);
+  const countOf = (item) => item.incl.reduce((t, x) => { const m = x.match(/^Everything in (.+)$/); const r = m && allItems.find((y) => y.name === m[1]); return t + (r ? countOf(r) : 1); }, 0);
   for (const d of RANGE) {
     // Area (category) page
     const items = [...d.items].sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || y.price - x.price);
@@ -863,25 +865,25 @@ ${end('Choose your test', '#choose')}
     for (const c of d.items) {
       if (c.url) continue;
       const sib = d.items.filter((x) => x !== c);
-      const n = c.count || c.incl.length;
+      const n = c.count || countOf(c);
       const up = d.items.filter((x) => !x.url && x.price > c.price).sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || x.price - y.price)[0];
       const upHtml = up ? `<a class="s-pd-up" href="/range/${up.slug}"><span><b>${up.hot ? 'Recommended: the ' : 'Step up to the '}${esc(up.name)}</b>${esc(up.lead)}</span><em>+${money(up.price - c.price)}</em></a>` : '';
       const hasNutrients = /iron|vitamin|everything in/i.test(c.incl.join(' '));
       const addOn = hasNutrients ? '' : `<label class="s-pd-add"><input type="checkbox" id="s-add"><span><b>Add iron, vitamin B12 and vitamin D</b>From the same sample</span><em>+$129</em></label>`;
       const feeN = parseInt(String(fee).replace(/\D/g, ''), 10) || 0;
       const what = c.incl.map((x) => { const m = x.match(/^Everything in (.+)$/); const ref = m && RANGE.flatMap((g) => g.items).find((y) => y.name === m[1]); return `<li><b>${esc(x)}</b><span>${esc(ref ? ref.lead : MARK[x] || '')}</span></li>`; }).join('');
-      const pos = [46, 58, 38, 64, 50, 42];
-      const repList = c.incl.filter((x) => !/^Everything in/.test(x)).slice(0, 5);
-      const repRows = (repList.length ? repList : c.incl.slice(0, 5)).map((x, i) => `<div class="s-rep-r"><b>${esc(x)}</b><span>${esc(MARK[x] || '')}</span><div class="s-rep-bar"><i style="left:${pos[i % pos.length]}%"></i></div><em>In range</em></div>`).join('');
+      const gal = [
+        { label: 'The test', img: c.img[0], alt: c.img[1], chips: [`${n} ${n === 1 ? 'test' : 'tests'}`, 'Results in 48 to 72 hours', 'Doctor reviewed'] },
+        { label: 'Your report', img: `rep-${c.slug}`, alt: `A sample ${c.name} report showing each result against its reference range`, chips: ['Emailed to you', 'Every result against its range'] },
+        { label: 'Collection', img: d.id === 'men' ? 'g-col-m' : 'g-col-w', alt: 'A nurse placing a plaster on a patient after a blood test', chips: ['A few minutes', '2,000+ centres, no booking'] },
+        { label: 'The lab', img: 'g-lab', alt: 'A laboratory scientist placing a blood sample into a rack', chips: ['NATA-accredited laboratory'] },
+        { label: 'Doctor review', img: 'g-doc', alt: 'A doctor writing notes on a report', chips: ['Reviewed by an Australian doctor'] }
+      ];
       const whoL = (WHO[c.slug] || []).map((x) => `<li>${esc(x)}</li>`).join('');
       const main = `<main id="main" class="e"><section class="s-pd"><div class="e-wrap">
 <p class="s-crumb"><a href="/">Home</a> / <a href="/range/${d.slug}">${esc(d.label)}</a> / ${esc(c.name)}</p>
-<div class="s-pd-top"><div class="s-gal"><div class="s-pd-ph"><img class="s-gal-v on" src="/assets/img/home/${c.img[0]}.jpg" alt="${esc(c.img[1])}" width="1400" height="1000" fetchpriority="high">
-<div class="s-gal-v s-gal-rep"><div class="s-rep"><div class="s-rep-top"><b>Your report</b><span>Sample · illustrative</span><em>Reviewed by a doctor</em></div>${repRows}<div class="s-rep-doc"><small>Doctor's comment</small>Your results are within their reference ranges. Nothing here needs follow-up.</div></div></div>
-<img class="s-gal-v" src="/assets/img/home/med-23.jpg" alt="A nurse placing a plaster on a patient after a blood test" loading="lazy" width="1600" height="1200">
-<img class="s-gal-v" src="/assets/img/home/med-22.jpg" alt="A pathology laboratory with sample racks on the benches" loading="lazy" width="1600" height="1200">
-<span class="s-pd-chips"><i>${n} ${n === 1 ? 'test' : 'tests'}</i><i>Results in 48 to 72 hours</i><i>Doctor reviewed</i></span></div>
-<div class="s-gal-th" role="tablist" aria-label="Product images"><button type="button" aria-selected="true"><img src="/assets/img/home/${c.img[0]}.jpg" alt=""><span>The test</span></button><button type="button" aria-selected="false"><i class="s-gal-ico" aria-hidden="true"></i><span>Your report</span></button><button type="button" aria-selected="false"><img src="/assets/img/home/med-23.jpg" alt=""><span>Collection</span></button><button type="button" aria-selected="false"><img src="/assets/img/home/med-22.jpg" alt=""><span>The lab</span></button></div></div>
+<div class="s-pd-top"><div class="s-gal"><div class="s-pd-ph">${gal.map((g, i) => `<figure class="s-gal-v${i ? '' : ' on'}"><img src="/assets/img/home/${g.img}.jpg" alt="${esc(g.alt)}" width="1600" height="1200"${i ? ' loading="lazy"' : ' fetchpriority="high"'}><figcaption class="s-pd-chips">${g.chips.map((x) => `<i>${esc(x)}</i>`).join('')}</figcaption></figure>`).join('')}</div>
+<div class="s-gal-th" role="tablist" aria-label="Product images">${gal.map((g, i) => `<button type="button" aria-selected="${i === 0}"><img src="/assets/img/home/${g.img}.jpg" alt="" loading="lazy"><span>${g.label}</span></button>`).join('')}</div></div>
 <div class="s-pd-buy" id="buy"><span class="s-pd-tag">${esc(c.tier)}</span><h1>${esc(c.name)}</h1><p class="l">${esc(c.lead)}</p>
 <p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>
 <div class="s-pd-price"><strong id="s-total">${money(c.price)}</strong><span>Includes GST, your request form and a doctor's review</span></div>
