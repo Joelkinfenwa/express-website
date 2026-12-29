@@ -297,3 +297,29 @@ figure.s-gal-v.on{display:block!important;position:relative;height:100%}
 .s-pd-fast{font-size:14.5px;line-height:1.45;color:#3F3C38;padding:12px 16px;border-radius:14px;background:#F4F4F2}
 .s-pd-fast b{font-weight:600;color:var(--ink)}
 .s-pd-fast.yes{background:#FBEFE6;color:#6B3A1E}.s-pd-fast.yes b{color:#6B3A1E}
+
+/* Product page, 29 Dec: title first on phones, level picker, saving line, test-specific report, order bar on every width */
+.s-pd-hd{display:flex;flex-direction:column;gap:12px}
+@media (max-width:899px){.s-pd-top{display:flex;flex-direction:column;gap:16px}.s-pd-buy{display:contents}.s-pd-hd{order:-1}.s-pd-hd h1{font-size:36px}.s-pd-hd p.l{font-size:16.5px}.s-gal{order:0}.s-pd-buy>*:not(.s-pd-hd){order:1}.s-gal .s-pd-ph{aspect-ratio:4/3}.s-pd-price{padding-top:4px;border-top:0}}
+.s-pd-save{margin:0;padding:10px 14px;border-radius:12px;background:#EEF6F0;color:#1F4D36;font-size:14.5px}.s-pd-save b{font-weight:700}
+.s-pd-lvl{display:grid;gap:8px}.s-pd-lvl .lg{font-weight:600;font-size:14.5px}
+.s-pd-lvl>div,.e .s-pd-lvl>a{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 16px;border:1px solid #E3E3E0;border-radius:16px;font-size:14.5px;color:var(--mut);background:#fff}
+.s-pd-lvl>div.on{border:1.5px solid var(--ink)}.e .s-pd-lvl>a:hover{border-color:var(--ink)}
+.s-pd-lvl b{font-weight:600;font-size:16px;color:var(--ink)}.s-pd-lvl b i{font-style:normal;font-size:12px;font-weight:700;margin-left:8px;padding:3px 9px;border-radius:999px;background:#12110F;color:#fff;vertical-align:2px}
+.s-pd-lvl span:not(.lg){grid-column:1}.s-pd-lvl em{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:600;color:var(--ink)}
+.s-pd-rep{display:grid;gap:28px;align-items:center}.s-pd-rep>div{display:flex;flex-direction:column;gap:16px;align-items:flex-start}
+.s-pd-rep figure{margin:0}.s-pd-rep img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid #E3E3E0}.s-pd-rep figcaption{margin-top:8px;font-size:12.5px;color:var(--mut)}
+@media (min-width:900px){.s-pd-rep{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:56px}
+.s-bar{position:fixed;left:50%;bottom:18px;z-index:40;display:flex;align-items:center;gap:28px;padding:10px 12px 10px 24px;border-radius:999px;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);border:1px solid #E3E3E0;box-shadow:0 12px 40px rgba(0,0,0,.14);transform:translate(-50%,140%);transition:transform .25s ease}
+.s-bar.show{transform:translate(-50%,0)}.s-bar span{display:flex;align-items:baseline;gap:10px}.s-bar b{font-family:'Instrument Sans',sans-serif;font-weight:500;font-size:22px}.s-bar small{font-size:14px;color:var(--mut)}.e .s-bar a{height:46px}}
+@media (max-width:899px){.s-bar{transform:translateY(110%);transition:transform .25s ease}.s-bar.show{transform:none}}
+/* Individual tests section */
+.s-ind{display:flex;flex-direction:column;gap:18px}.s-ind-how{margin:0;font-size:15.5px;color:var(--mut);max-width:760px}.s-ind-how b{color:var(--ink)}
+.s-ind-q{height:52px;padding:0 20px;border-radius:999px;border:1px solid #D9D9D5;font:inherit;font-size:16px;max-width:460px;background:#fff}
+.s-ind-g{display:grid;grid-template-columns:1fr;gap:8px}
+.e .s-ind-g a{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:14px 16px;border:1px solid #E3E3E0;border-radius:14px;background:#fff}
+.e .s-ind-g a:hover{border-color:var(--ink)}.s-ind-g b{font-weight:600;font-size:16px}.s-ind-g em{font-style:normal;font-weight:600}
+.s-ind-g i{font-style:normal;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;background:#F2F2F0}
+.s-ind:not(.all) .s-ind-g a.x{display:none}.s-ind-g a[hidden]{display:none}.s-ind-more{align-self:flex-start}.s-ind-none{margin:0;color:var(--mut)}
+@media (min-width:640px){.s-ind-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1040px){.s-ind-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button.s-ind-more{height:46px;padding:0 20px;border-radius:999px;border:1px solid #D9D9D5;background:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}button.s-ind-more:hover{border-color:var(--ink)}

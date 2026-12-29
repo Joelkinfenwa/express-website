@@ -287,7 +287,19 @@ const fragments = {
     const idx = doors.flatMap((d) => d.cards.map((c) => ({ n: c.name, p: money(c.price), u: c.url, k: (c.name + ' ' + c.incl.join(' ') + ' ' + c.lead + ' ' + d.label).toLowerCase() })));
     const HP_SEARCH = `<form class="s-search" id="s-search" role="search" action="/tests" autocomplete="off"><label class="sr-only" for="s-q">Search for a blood test</label><input id="s-q" name="q" type="search" placeholder="Search a test, for example testosterone" aria-controls="s-res"><button type="submit">Search</button><div class="s-res" id="s-res" hidden></div></form><script>(function(){var D=${JSON.stringify(idx).replace(/</g, '\\u003c')};var f=document.getElementById('s-search'),q=document.getElementById('s-q'),r=document.getElementById('s-res');if(!f)return;function hits(){var v=q.value.trim().toLowerCase();if(!v)return[];var w=v.split(/\\s+/);var a=D.filter(function(x){return w.every(function(t){return x.k.indexOf(t)>-1})});a.sort(function(x,y){return (y.n.toLowerCase().indexOf(w[0])>-1)-(x.n.toLowerCase().indexOf(w[0])>-1)});return a.slice(0,6)}function draw(){var h=hits();if(!q.value.trim()){r.hidden=true;return}r.hidden=false;r.innerHTML=h.length?h.map(function(x){return '<a href="'+x.u+'"><b>'+x.n+'</b><span>'+x.p+'</span></a>'}).join(''):'<a href="/tests#build"><b>Build your own test</b><span>&rarr;</span></a>'}q.addEventListener('input',draw);q.addEventListener('focus',draw);document.addEventListener('click',function(e){if(!f.contains(e.target))r.hidden=true});f.addEventListener('submit',function(e){var h=hits();if(h.length){e.preventDefault();location.href=h[0].u}})})();</script>`;
     const all = doors.flatMap((d) => d.cards);
-    return { HP_DOORS, HP_SEARCH, HP_FROM: money(Math.min(...all.map((x) => x.price))), HP_COUNT: String(all.length), HP_ADDONS: String(catalog.addons.length) };
+    // Individual tests: every single test in the catalogue, linking into build-your-own with that test selected.
+    const sl = (x) => String(x).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const feeB = catalog.base ? catalog.base.price : 0;
+    const POP = ['psa', 'tsh-t3-and-t4', 'free-and-total-testosterone', 'hba1c', 'liver-function', 'vitamin-d', 'iron-studies', 'lipid-profile', 'vitamin-b12', 'full-blood-count-and-esr', 'kidney-function', 'crp'];
+    const singles = catalog.addons.map((x) => ({ t: x.title === 'HBA1C' ? 'HbA1c' : x.title, s: sl(x.title), p: x.price })).sort((x, y) => { const i = POP.indexOf(x.s), j = POP.indexOf(y.s); return (i < 0 ? 99 : i) - (j < 0 ? 99 : j) || x.t.localeCompare(y.t); });
+    const HP_SINGLES = `<div class="s-ind" id="s-ind"><div class="e-head"><h2>Individual tests<span>Need one marker, or a few? Pick them one by one.</span></h2><a class="e-pill o" href="/tests#build">Build your own test</a></div>
+<p class="s-ind-how"><b>How it is priced.</b> Each test has its own price, plus one ${money(feeB)} order fee that covers your request form and the doctor's review. Add as many tests as you like to the same order.</p>
+<label class="sr-only" for="s-ind-q">Filter individual tests</label><input id="s-ind-q" class="s-ind-q" type="search" placeholder="Filter ${singles.length} tests, for example vitamin D" autocomplete="off">
+<div class="s-ind-g">${singles.map((x, i) => `<a href="/tests?add=${x.s}#build" data-k="${esc(x.t.toLowerCase())}"${i >= 12 ? ' class="x"' : ''}><b>${esc(x.t)}</b><em>${money(x.p)}</em><i>Add</i></a>`).join('')}</div>
+<p class="s-ind-none" hidden>No single test matches that. Call 02 9545 2940 and we will check with the laboratory.</p>
+<button type="button" class="e-pill o s-ind-more">Show all ${singles.length} tests</button></div>
+<script>(function(){var r=document.getElementById('s-ind');if(!r)return;var q=r.querySelector('.s-ind-q'),a=r.querySelectorAll('.s-ind-g a'),m=r.querySelector('.s-ind-more'),n=r.querySelector('.s-ind-none');m.addEventListener('click',function(){r.classList.add('all');m.hidden=true});q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),c=0;r.classList.toggle('all',!!v||m.hidden);a.forEach(function(x){var h=v&&x.dataset.k.indexOf(v)<0;x.hidden=h;if(!h)c++});n.hidden=c>0})})();</script>`;
+    return { HP_DOORS, HP_SEARCH, HP_FROM: money(Math.min(...all.map((x) => x.price))), HP_COUNT: String(all.length), HP_ADDONS: String(catalog.addons.length), HP_SINGLES };
   })(),
   HP_BENTO: (() => {
     const byH = (h) => catalog.tests.find((x) => x.handle === h);
@@ -858,6 +870,10 @@ const site = config.siteUrl.replace(/\/$/, '');
   mkdirSync(join(OUT, 'range'), { recursive: true });
   const urlOf = (x) => x.url || '/range/' + x.slug;
   const allItems = RANGE.flatMap((g) => g.items);
+  // Lookups for "the same tests one by one": generated price index (written above) and the single-test prices.
+  const PI = JSON.parse(readFileSync(join(ROOT, 'lib/price-index.mjs'), 'utf8').replace(/^[\s\S]*?export default /, '').replace(/;\s*$/, ''));
+  const PRICE_INDEX_PANELS = PI.panels, SEP_BY_LINE = {}, SEP_ALIAS = { 'full blood count': 'full blood count & esr', 'thyroid - tsh, t3 & t4': 'tsh, t3 & t4' };
+  for (const a of Object.values(PI.addons)) for (const l of a.lines) SEP_BY_LINE[l.toLowerCase()] = a.price;
   const countOf = (item) => item.incl.reduce((t, x) => { const m = x.match(/^Everything in (.+)$/); const r = m && allItems.find((y) => y.name === m[1]); return t + (r ? countOf(r) : 1); }, 0);
   for (const d of RANGE) {
     // Area (category) page
@@ -889,6 +905,13 @@ ${end('Choose your test', '#choose')}
       const n = c.count || countOf(c);
       const up = d.items.filter((x) => !x.url && x.price > c.price).sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || x.price - y.price)[0];
       const upHtml = up ? `<a class="s-pd-up" href="/range/${up.slug}"><span><b>${up.hot ? 'Recommended: the ' : 'Step up to the '}${esc(up.name)}</b>${esc(up.lead)}</span><em>+${money(up.price - c.price)}</em></a>` : '';
+      // What the same tests cost one by one in build-your-own. Shown only when every line maps to a single test and the product is cheaper.
+      const sepLines = (PRICE_INDEX_PANELS[c.slug] || {}).lines || [];
+      let sep = catalog.base ? catalog.base.price : 0, sepOk = sepLines.length > 0;
+      for (const l of sepLines) { const k = l.toLowerCase(); const hit = SEP_BY_LINE[k] ?? SEP_BY_LINE[SEP_ALIAS[k]]; if (hit == null) { sepOk = false; break; } sep += hit; }
+      const save = sepOk && sep - c.price >= 20 ? sep - c.price : 0;
+      const saveHtml = save ? `<p class="s-pd-save"><b>Save ${money(save)}</b> against ordering the same ${n} tests one by one (${money(sep)}).</p>` : '';
+      const lvlHtml = up ? `<div class="s-pd-lvl"><span class="lg">Choose your level</span><div class="on"><b>${esc(c.name)}</b><span>${n} ${n === 1 ? 'test' : 'tests'} · this page</span><em>${money(c.price)}</em></div><a href="/range/${up.slug}"><b>${esc(up.name)}${up.hot ? ' <i>Recommended</i>' : ''}</b><span>${up.count || countOf(up)} tests · ${esc(up.lead)}</span><em>${money(up.price)}</em></a></div>` : '';
       const hasNutrients = /iron|vitamin|everything in/i.test(c.incl.join(' '));
       const addOn = hasNutrients ? '' : `<label class="s-pd-add"><input type="checkbox" id="s-add"><span><b>Add iron, vitamin B12 and vitamin D</b>From the same sample</span><em>+$129</em></label>`;
       const feeN = parseInt(String(fee).replace(/\D/g, ''), 10) || 0;
@@ -906,31 +929,31 @@ ${end('Choose your test', '#choose')}
 <p class="s-crumb"><a href="/">Home</a> / <a href="/range/${d.slug}">${esc(d.label)}</a> / ${esc(c.name)}</p>
 <div class="s-pd-top"><div class="s-gal"><div class="s-pd-ph">${gal.map((g, i) => `<figure class="s-gal-v${i ? '' : ' on'}"><img src="/assets/img/home/${g.img}.jpg" alt="${esc(g.alt)}" width="1600" height="1200"${i ? ' loading="lazy"' : ' fetchpriority="high"'}><figcaption class="s-pd-chips">${g.chips.map((x) => `<i>${esc(x)}</i>`).join('')}</figcaption></figure>`).join('')}</div>
 <div class="s-gal-th" role="tablist" aria-label="Product images">${gal.map((g, i) => `<button type="button" aria-selected="${i === 0}"><img src="/assets/img/home/${g.img}.jpg" alt="" loading="lazy"><span>${g.label}</span></button>`).join('')}</div></div>
-<div class="s-pd-buy" id="buy"><span class="s-pd-tag">${esc(c.tier)}</span><h1>${esc(c.name)}</h1><p class="l">${esc(c.lead)}</p>
-<p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>
+<div class="s-pd-buy" id="buy"><div class="s-pd-hd"><span class="s-pd-tag">${esc(c.tier)}</span><h1>${esc(c.name)}</h1><p class="l">${esc(c.lead)}</p>
+<p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p></div>
 <div class="s-pd-price"><strong id="s-total">${money(c.price)}</strong><span>Includes GST, your request form and a doctor's review</span></div>
-<fieldset class="s-pd-opt"><legend>How would you like your sample collected?</legend>
+${saveHtml}${lvlHtml}<fieldset class="s-pd-opt"><legend>How would you like your sample collected?</legend>
 <label><input type="radio" name="s-col" value="0" checked><b>Collection centre</b><span>Walk in to any of 2,000+ centres, no booking</span><em>Included</em></label>
 <label><input type="radio" name="s-col" value="${feeN}"><b>Nurse home visit</b><span>Home or work, at a time you choose</span><em>+${fee}</em></label></fieldset>
 ${addOn}<a class="e-pill s-pd-btn" href="/checkout?panel=${c.slug}" rel="nofollow" data-slug="${c.slug}" data-name="${esc(c.name)}">Order ${esc(c.name)} · ${money(c.price)}</a>
 <p class="s-pd-pay">One payment · Nothing to pay at the lab · Afterpay available</p>
 <p class="s-pd-fast${fasting ? ' yes' : ''}">${fasting ? '<b>Fasting needed.</b> This test includes fasting insulin. Your request form explains how to prepare.' : '<b>No fasting needed.</b> Eat and drink as normal before your collection.'}</p>
-${trust}${upHtml}</div></div>
+${trust}</div></div>
 <div class="s-strip"><strong>After you order</strong>${fragments.ORDER_NEXT}</div>
 </div></section>
 <section class="e-sec"><div class="e-wrap s-pd-two">
 <div class="e-panel s-pd-what"><h2>What is tested<span>${n} ${n === 1 ? 'test' : 'tests'} from one collection.</span></h2><ul>${what}</ul><p class="e-sub">Every result is shown against its reference range, and a doctor reviews your results before they reach you.</p></div>
 <div class="s-pd-who"><h2>This test suits you if</h2><ul>${whoL}</ul><p>This test gives you information. It does not diagnose a condition. Your report tells you if a result is worth discussing with your GP.</p>${up ? `<a class="e-pill o" href="/range/${d.slug}#pick">Help me choose</a>` : ''}</div>
 </div></section>
+${reviews}
 ${fragments.ORDER_FLOW}
-${report}
+<section class="e-sec"><div class="e-wrap"><div class="e-panel s-pd-rep"><div><h2>Your ${esc(c.name)} report<span>tells you what it means.</span></h2><p class="e-sub">Every result is shown against its reference range, with a doctor's written comment on anything that needs attention.</p><ul class="s-pd-ticks"><li>Plain-English explanation of each result</li><li>Reviewed by an Australian doctor</li><li>Emailed in 48 to 72 hours, yours to share with your GP</li></ul><a class="e-pill" href="#buy">Order ${esc(c.name)} · ${money(c.price)}</a></div><figure><img src="/assets/img/home/rep-${c.slug}.jpg" alt="A sample ${esc(c.name)} report showing each result against its reference range" loading="lazy" width="1400" height="1400"><figcaption>Sample report with illustrative values</figcaption></figure></div></div></section>
 <section class="e-sec"><div class="e-wrap"><div class="e-head"><h2>Not sure this is the one?<span>Compare the tests in ${esc(d.label.toLowerCase())}.</span></h2><a class="e-pill o" href="/range/${d.slug}">See all ${d.items.length}</a></div>
 <div class="s-cmp"><div class="cur"><b>${esc(c.name)}</b><span>${esc(c.lead)}</span><strong>${money(c.price)}</strong><em>This test</em></div>${sib.map((x) => `<a href="${urlOf(x)}"><b>${esc(x.name)}</b><span>${esc(x.lead)}</span><strong>${money(x.price)}</strong><em>View</em></a>`).join('')}</div>
 </div></section>
-${reviews}
 ${end(`Order ${esc(c.name)} · ${money(c.price)}`, '#buy')}
-<div class="s-bar"><span><b id="s-bar-p">${money(c.price)}</b><small>${esc(c.name)}</small></span><a class="e-pill" href="#buy">Order now</a></div>
-<script>(function(){var th=document.querySelectorAll('.s-gal-th button'),vs=document.querySelectorAll('.s-gal-v');th.forEach(function(b,i){b.addEventListener('click',function(){th.forEach(function(x,j){x.setAttribute('aria-selected',j===i)});vs.forEach(function(v,j){v.classList.toggle('on',j===i)})})})})();(function(){var base=${c.price},a=document.getElementById('s-add'),r=document.querySelectorAll('input[name=s-col]'),b=document.querySelector('.s-pd-btn');function go(){var t=base;r.forEach(function(x){if(x.checked)t+=+x.value;x.parentNode.classList.toggle('on',x.checked)});if(a&&a.checked)t+=129;document.getElementById('s-total').textContent='$'+t;document.getElementById('s-bar-p').textContent='$'+t;b.textContent='Order '+b.dataset.name+' · $'+t;var h=false;r.forEach(function(x){if(x.checked&&+x.value>0)h=true});b.href='/checkout?panel='+b.dataset.slug+(h?'&home=1':'')+(a&&a.checked?'&extra=nutrients':'')}r.forEach(function(x){x.addEventListener('change',go)});if(a)a.addEventListener('change',go);go()})();</script>
+<div class="s-bar" id="s-bar"><span><b id="s-bar-p">${money(c.price)}</b><small>${esc(c.name)}</small></span><a class="e-pill" href="#buy">Order now</a></div>
+<script>(function(){var b=document.getElementById('s-bar'),t=document.querySelector('.s-pd-btn');if(!b||!t||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){b.classList.toggle('show',!e[0].isIntersecting)}).observe(t)})();(function(){var th=document.querySelectorAll('.s-gal-th button'),vs=document.querySelectorAll('.s-gal-v');th.forEach(function(b,i){b.addEventListener('click',function(){th.forEach(function(x,j){x.setAttribute('aria-selected',j===i)});vs.forEach(function(v,j){v.classList.toggle('on',j===i)})})})})();(function(){var base=${c.price},a=document.getElementById('s-add'),r=document.querySelectorAll('input[name=s-col]'),b=document.querySelector('.s-pd-btn');function go(){var t=base;r.forEach(function(x){if(x.checked)t+=+x.value;x.parentNode.classList.toggle('on',x.checked)});if(a&&a.checked)t+=129;document.getElementById('s-total').textContent='$'+t;document.getElementById('s-bar-p').textContent='$'+t;b.textContent='Order '+b.dataset.name+' · $'+t;var h=false;r.forEach(function(x){if(x.checked&&+x.value>0)h=true});b.href='/checkout?panel='+b.dataset.slug+(h?'&home=1':'')+(a&&a.checked?'&extra=nutrients':'')}r.forEach(function(x){x.addEventListener('change',go)});if(a)a.addEventListener('change',go);go()})();</script>
 </main>`;
       write(`range/${c.slug}.html`, c.name, main);
     }
