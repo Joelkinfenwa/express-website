@@ -292,9 +292,9 @@ const MON=['Total testosterone','Free testosterone','SHBG','Oestradiol','hs-CRP 
 const M=HORMONES.concat('IGF-1','PSA',GENERAL),W=HORMONES.concat(GENERAL,'Ferritin','Lipase');
 const P={
  men:{n:"Men's Panel",p:259,sex:'Male',d:'Hormones, thyroid, metabolic and general health.',list:M},
- menx:{n:"Men's Extended Panel",p:399,sex:'Male',d:"The full men's panel with a deeper look at thyroid, plus B12.",base:"Everything in the Men's Panel, plus",list:EXTRA},
+ menx:{n:"Men's Extended Panel",p:399,sex:'Male',d:"The full men's panel with a deeper look at thyroid, plus B12.",add:EXTRA,list:M},
  women:{n:"Women's Panel",p:269,sex:'Female',d:'Hormones, thyroid, iron stores, metabolic and general health.',list:W},
- womenx:{n:"Women's Extended Panel",p:409,sex:'Female',d:"The full women's panel with a deeper look at thyroid, plus B12.",base:"Everything in the Women's Panel, plus",list:EXTRA},
+ womenx:{n:"Women's Extended Panel",p:409,sex:'Female',d:"The full women's panel with a deeper look at thyroid, plus B12.",add:EXTRA,list:W},
  monitor:{n:'Monitoring Panel',p:169,d:'Follow-up bloods between your full panels.',list:MON}
 };
 const FEE=75,PAIR={men:'women',women:'men',menx:'womenx',womenx:'menx',monitor:'monitor'};
@@ -309,7 +309,7 @@ $('board').innerHTML=[['men',"Men's","Extended $399"],['women',"Women's","Extend
  .map(([k,n,s])=>`<a href="#panels" data-k="${k}"><span><b>${n}</b><small>${s}</small></span><span class="price">$${P[k].p}</span></a>`).join('')+'<p>Nurse visit at home or work, $75 extra. Collection centres included.</p>';
 
 function draw(){
- $('cards').innerHTML=shown().map(k=>{const x=P[k];return `<article class="pc${k===S.panel?' on':''}"><h3>${x.n}</h3><p class="for">${x.d}</p><div class="price">$${x.p}<small>incl. GST</small></div><h4>${x.base||"What's tested"}</h4><ul>${x.list.map(t=>`<li>${t}</li>`).join('')}</ul><span class="gap"></span><button class="btn ${k===S.panel?'btn-acc':'btn-ink'}" type="button" data-k="${k}">Choose ${x.n.replace(' Panel','').toLowerCase()}</button></article>`}).join('');
+ $('cards').innerHTML=shown().map(k=>{const x=P[k];return `<article class="pc${k===S.panel?' on':''}"><h3>${x.n}</h3><p class="for">${x.d}</p><div class="price">$${x.p}<small>incl. GST</small></div><h4>What's tested</h4><ul>${(x.add||[]).map(t=>`<li><b>${t}</b></li>`).join('')}${x.list.map(t=>`<li>${t}</li>`).join('')}</ul><span class="gap"></span><button class="btn ${k===S.panel?'btn-acc':'btn-ink'}" type="button" data-k="${k}">Choose ${x.n.replace(' Panel','').toLowerCase()}</button></article>`}).join('');
  $('panelChoices').innerHTML=shown().map(k=>`<label class="choice"><input type="radio" name="panel" value="${k}"${k===S.panel?' checked':''}><span><b>${P[k].n}</b><small>${P[k].d}</small></span><strong>$${P[k].p}</strong></label>`).join('');
  document.querySelectorAll('input[name=sexA],input[name=sexB]').forEach(r=>r.checked=r.value===S.sex);
  total();
