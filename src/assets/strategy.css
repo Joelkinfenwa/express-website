@@ -289,3 +289,8 @@ figure.s-gal-v.on{display:block!important;position:relative;height:100%}
 @media (min-width:900px){.s-gal .s-pd-ph{min-height:600px}figure.s-gal-v.on{position:absolute;inset:0}.s-pd-ph figure img{position:absolute;inset:0}}
 @media (max-width:899px){.s-gal .s-pd-ph{aspect-ratio:1/1;min-height:0}.s-gal-th span{font-size:11.5px}}
 @media (max-width:899px){.s-gal-v:nth-child(2) figcaption{display:none}.s-gal-th span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* search bar under the photo hero */
+.s-under{padding:clamp(20px,2.4vw,32px) 0 0}
+.s-under .e-wrap{display:flex;flex-direction:column;gap:14px;align-items:center}
+.s-under .s-search{width:100%;max-width:720px}
+.s-under .s-chips{justify-content:center}
