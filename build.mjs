@@ -100,6 +100,9 @@ function finalizeBase(html, rel) {
 
 // ---------- Catalogue (Shopify) ----------
 const catalog = await loadCatalog(ROOT);
+// Strategy preview: build-your-own fee is $25 (Joel, 29 Dec 2026). The live Shopify catalogue still says $45;
+// change the Shopify base product to $25 at go-live and remove this override.
+if (catalog.base) catalog.base = { ...catalog.base, price: 25 };
 console.log(`Catalogue: ${catalog.tests.length} tests, ${catalog.addons.length} builder add-ons (source: ${catalog.source})`);
 const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 const primaryCat = (t) => t.cats[0] || 'general';
