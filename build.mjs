@@ -246,17 +246,17 @@ const fragments = {
       ['48 to 72 hours later', 'Your doctor-reviewed report is emailed', 'Every result is shown against its reference range.']
     ];
     const qa = [
-      ['Do I need a referral or a GP appointment?', 'No. Your pathology request form is issued with your order and emailed to you straight away. It is valid for 6 months.'],
-      ['Where do I go, and do I need to book?', 'Walk in to any of 2,000+ partner collection centres without a booking. After you order, we send you your closest centres. If you prefer, a registered nurse can come to your home or workplace for an extra ' + config.homeVisitAddOnFee + '.'],
-      ['What do I need to bring?', 'Your request form, on your phone or printed, and photo ID.'],
+      ['Do I need to pay the lab as well?', 'No. You pay us once, when you order. There is nothing to pay at the collection centre or to the laboratory.'],
+      ['How do I receive my request form?', 'By email, straight away after you pay, attached to your order confirmation. It replaces a GP referral and is valid for 6 months.'],
+      ['Where is my nearest collection centre?', 'After you order, we send you your closest centres. There are 2,000+ across Australia and you can walk in without a booking. If you prefer, a registered nurse can come to your home or workplace for an extra ' + config.homeVisitAddOnFee + '.'],
+      ['What do I bring to the collection centre?', 'Your request form, on your phone or printed, and photo ID.'],
+      ['How do I receive my results?', 'By email, 48 to 72 hours after your collection, once an Australian doctor has reviewed them.'],
       ['Do I need to fast?', 'Only tests that include fasting insulin need fasting. Each test page says whether it does, and so does your request form.'],
-      ['When and how do I get my results?', '48 to 72 hours after your collection, by email, once an Australian doctor has reviewed them.'],
       ['What if a result is outside its range?', 'The doctor\'s review in your report explains any result outside its reference range and what to discuss with your GP. If a result is urgent, our team will call you.'],
       ['How is a nurse home visit arranged?', 'Choose the home visit when you order. We contact you within 4 hours to confirm a time at your home or workplace.'],
       ['Can I get a refund?', 'Yes. You receive a full refund if you change your mind before your sample is collected, or if we cannot arrange your collection. Our <a href="/refund-policy">refund policy</a> has the details.'],
+      ['Do I need a referral, and is this covered by Medicare?', 'You do not need a referral or a GP appointment. These are private tests, so there is no Medicare rebate. Afterpay is available.'],
       ['Why do you ask for my date of birth and address?', 'They appear on your pathology request form, and the laboratory needs them to accept your sample. Nothing is posted to you.'],
-      ['Is this covered by Medicare?', 'No. These are private tests, paid in full when you order. Afterpay is available.'],
-      ['How do I pay, and is it secure?', 'Payment is taken securely by Stripe. Afterpay is available.'],
       ['Can I change or cancel a home visit?', config.cancellationPolicy]
     ];
     const who = ['You', 'We', 'You', 'We', 'We'];
@@ -905,7 +905,7 @@ ${end('Choose your test', '#choose')}
 <label><input type="radio" name="s-col" value="0" checked><b>Collection centre</b><span>Walk in to any of 2,000+ centres, no booking</span><em>Included</em></label>
 <label><input type="radio" name="s-col" value="${feeN}"><b>Nurse home visit</b><span>Home or work, at a time you choose</span><em>+${fee}</em></label></fieldset>
 ${addOn}<a class="e-pill s-pd-btn" href="/checkout?panel=${c.slug}" rel="nofollow" data-slug="${c.slug}" data-name="${esc(c.name)}">Order ${esc(c.name)} · ${money(c.price)}</a>
-<p class="s-pd-pay">Secure payment by Stripe · Afterpay available</p>
+<p class="s-pd-pay">One payment · Nothing to pay at the lab · Afterpay available</p>
 <p class="s-pd-fast${fasting ? ' yes' : ''}">${fasting ? '<b>Fasting needed.</b> This test includes fasting insulin. Your request form explains how to prepare.' : '<b>No fasting needed.</b> Eat and drink as normal before your collection.'}</p>
 ${trust}${upHtml}</div></div>
 <div class="s-strip"><strong>After you order</strong>${fragments.ORDER_NEXT}</div>
