@@ -59,6 +59,7 @@ export default async function handler(req, res) {
   // 'now' is the timed result-page offer: NOW_OFF dollars off tests of NOW_MIN or more, inside a signed 15-minute window
   const ENDED = { error: 'That 15-minute offer has ended. The price shown is now the standard price. Continue when you are ready.', code: 'offer_ended' };
   let addTo = '';
+  let addExtra = '';
 
   // Build line items from server-side prices only
   const items = [];
@@ -75,6 +76,12 @@ export default async function handler(req, res) {
     if (nowOff) offerNote = `Result page offer: $${NOW_OFF} off (15 minutes)`;
     add(panel.title, nowOff ? panel.price - nowOff : pct ? Math.round(panel.price * (100 - pct)) / 100 : panel.price,
       'Private blood test panel. Pathology request form included.' + (pct ? ` ${pct}% quiz offer applied.` : '') + (nowOff ? ` $${nowOff} offer applied.` : '') + (homeIncluded ? ' Nurse home visit included with your quiz offer.' : ''));
+    // Optional add-on to a panel (?extra=nutrients): priced from the server-side index only
+    const extraKey = str(body.extra, 20);
+    const extra = extraKey && PRICES.extras ? PRICES.extras[extraKey] : null;
+    if (extraKey && !extra) return res.status(400).json({ error: 'That add-on is no longer available.' });
+    if (extra && !extra.lines.some((l) => !panel.lines.includes(l))) return res.status(400).json({ error: 'That add-on is already included in this test.' });
+    if (extra) { add(extra.title, extra.price, 'Added to the same collection and report.'); addExtra = extraKey; }
   } else if (type === 'builder') {
     const slugs = [...new Set((Array.isArray(body.tests) ? body.tests : []).map((s) => str(s, 60)))].slice(0, 60);
     const chosen = slugs.map((s) => PRICES.addons[s]).filter(Boolean);
@@ -115,6 +122,7 @@ export default async function handler(req, res) {
   if (str(body.src, 180)) metadata.source = str(body.src, 180);
   // What to print on the pathology request form (Stripe metadata values are limited to 500 characters)
   if (type === 'panel') metadata.panel = str(body.panel, 80);
+  if (addExtra) metadata.extra = addExtra;
   if (offerNote) metadata.offer = offerNote;
   if (addTo) metadata.addto = addTo;
   if (type === 'builder') {

@@ -15,7 +15,7 @@
 <label class="sti-opt"><input type="radio" name="sti-tier" value="complete" data-price="$389" data-name="Complete"><span><b>Complete</b><small>Adds herpes and trichomonas</small></span><em>$389</em></label>
 </fieldset>
 <div class="pd-price"><b id="sti-price">$274</b><span>includes doctor review</span></div>
-<a class="pd-cta" id="sti-buy" href="#sti-order-note"><span>Order <span id="sti-name">Standard</span> STI test</span></a>
+<a class="pd-cta" id="sti-buy" href="/checkout?panel=sti-test-standard" rel="nofollow"><span>Order <span id="sti-name">Standard</span> STI test</span></a>
 <p class="pd-after" id="sti-order-note">Secure checkout · Afterpay available · Nurse home visit +{{homeVisitAddOnFee}}</p>
 <ul class="pd-ticks"><li>No referral or GP visit needed</li><li>Urine and blood sample, a few minutes</li><li>Results sent only to you, reviewed by an Australian doctor</li></ul>
 </div>
@@ -76,7 +76,7 @@
 <section class="hp-sec"><div class="hp-wrap hp-two">
 <div><h2>If a result is positive</h2>
 <ul class="hp-list">
-<li><b>You hear from a doctor.</b> For HIV, syphilis and hepatitis, a doctor phones you to explain the result before anything is sent in writing.</li>
+<li><b>A doctor reviews every result.</b> The doctor's written review explains what a positive result means. If a result is urgent, our team calls you.</li>
 <li><b>You get a clear next step.</b> Most STIs are treated simply. Your report says what the result means and who to see for treatment.</li>
 <li><b>Some results are reported by law.</b> Laboratories must notify the health department of certain infections. This is routine and confidential.</li>
 <li><b>A positive screening test may need confirming.</b> A result on this test is not a diagnosis. Your doctor or a sexual health clinic confirms it and arranges treatment.</li>
@@ -101,5 +101,5 @@
 <a class="hp-btn hp-btn-d" href="#pp-box">Choose your STI test</a>
 </div></div></section>
 </div>
-<script>(function(){var p=document.getElementById('sti-price'),n=document.getElementById('sti-name');Array.prototype.forEach.call(document.querySelectorAll('input[name=sti-tier]'),function(r){r.addEventListener('change',function(){if(r.checked){p.textContent=r.getAttribute('data-price');n.textContent=r.getAttribute('data-name')}})})})()</script>
+<script>(function(){var p=document.getElementById('sti-price'),n=document.getElementById('sti-name');Array.prototype.forEach.call(document.querySelectorAll('input[name=sti-tier]'),function(r){r.addEventListener('change',function(){if(r.checked){p.textContent=r.getAttribute('data-price');n.textContent=r.getAttribute('data-name');document.getElementById('sti-buy').href='/checkout?panel=sti-test-'+r.value}})})})()</script>
 </main>

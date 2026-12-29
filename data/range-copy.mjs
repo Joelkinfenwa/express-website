@@ -24,7 +24,7 @@ export const MARK = {
   'Total testosterone': 'All of the testosterone in your blood.',
   'SHBG': 'The protein that binds testosterone and affects how much is available.',
   'Free testosterone': 'The testosterone that is not bound to protein.',
-  'Biochemistry': 'Liver, kidney and electrolyte markers.',
+  'General biochemistry': 'Calcium, protein and other routine chemistry markers.',
   'PSA': 'Prostate-specific antigen, a protein made by the prostate.',
   'Testosterone': 'The main male sex hormone.',
   'TSH': 'The signal from the pituitary gland that tells your thyroid to work.',

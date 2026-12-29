@@ -10,6 +10,7 @@
   var fmt = { format: function (n) { return (Math.round(n * 100) % 100 === 0 ? fmt0 : fmt2).format(n); } };
   var order = { type: params.get('panel') ? 'panel' : 'builder', panel: params.get('panel') || '', tests: (params.get('add') || '').split(',').filter(Boolean) };
   var offer = params.get('offer') || '';
+  var extra = params.get('extra') || '';
   var addTo = /^\d{4,8}$/.test(params.get('addto') || '') ? params.get('addto') : '';
   var cat = null, cov = null;
   function pct() { return offer === 'quiz10' && cat && cat.quizDiscount ? cat.quizDiscount : 0; }
@@ -35,6 +36,7 @@
       if (chosen.length && cat.base && !addOn) out.push(['Build your own test fee', cat.base.price - off, off ? nowNote() : '']);
       chosen.forEach(function (a) { out.push([a.title, a.price, addOn ? 'Added to order #' + addTo + '. Use the email from that order.' : '']); });
     }
+    if (order.type === 'panel' && out.length && extra && cat.extras && cat.extras[extra]) out.push([cat.extras[extra].title, cat.extras[extra].price, 'Same collection, same report']);
     if (out.length && home() && cat.homeVisit) out.push(homeIncluded() ? ['Home visit', 0, 'Included with your quiz offer'] : ['Home visit', cat.homeVisit.price]);
     return out;
   }
@@ -48,7 +50,7 @@
       ul.appendChild(li);
     });
     $('co-total').textContent = fmt.format(ls.reduce(function (a, l) { return a + l[1]; }, 0));
-    $('co-edit').href = order.type === 'panel' ? '/tests/' + encodeURIComponent(order.panel) : '/tests?add=' + order.tests.join(',') + '#build';
+    $('co-edit').href = order.type === 'panel' ? (cat && cat.panels[order.panel] && cat.panels[order.panel].url) || '/tests/' + encodeURIComponent(order.panel) : '/tests?add=' + order.tests.join(',') + '#build';
     $('co-visit').hidden = !home();
     if (cat && cat.homeVisit) $('co-home-fee').textContent = homeIncluded() ? 'A registered nurse comes to you, included with your quiz offer' : 'A registered nurse comes to you, +' + fmt.format(cat.homeVisit.price);
     if (cat && !ls.length) { $('co-status').setAttribute('data-state', 'error'); $('co-status').textContent = 'Your order is empty. Choose a panel or build your own test first.'; $('co-submit').disabled = true; }
@@ -89,7 +91,7 @@
     if (!coverage()) { $('co-postcode').focus(); return; }
     var f = new FormData(form), patient = {};
     ['firstName', 'lastName', 'dob', 'sex', 'email', 'phone', 'address', 'suburb', 'state', 'postcode'].forEach(function (k) { patient[k] = String(f.get(k) || ''); });
-    var body = { type: order.type, panel: order.panel, tests: order.tests, home: home(), offer: offer, addto: addTo, patient: patient, preferredDate: home() ? f.get('preferredDate') : '', preferredTime: home() ? f.get('preferredTime') : '', notes: f.get('notes'), src: (window.epSrc ? window.epSrc() : '') + (function () { try { var g = localStorage.getItem('ep-pd'); return g ? ' | per-day line ' + (g === 'a' ? 'shown' : 'not shown') : ''; } catch (e) { return ''; } })(), x: offer === 'now' ? nowX : undefined, s: offer === 'now' ? nowS : undefined };
+    var body = { type: order.type, panel: order.panel, extra: order.type === 'panel' ? extra : '', tests: order.tests, home: home(), offer: offer, addto: addTo, patient: patient, preferredDate: home() ? f.get('preferredDate') : '', preferredTime: home() ? f.get('preferredTime') : '', notes: f.get('notes'), src: (window.epSrc ? window.epSrc() : '') + (function () { try { var g = localStorage.getItem('ep-pd'); return g ? ' | per-day line ' + (g === 'a' ? 'shown' : 'not shown') : ''; } catch (e) { return ''; } })(), x: offer === 'now' ? nowX : undefined, s: offer === 'now' ? nowS : undefined };
     btn.disabled = true; btn.textContent = 'Opening secure payment…'; status.removeAttribute('data-state'); status.textContent = '';
     if (window.epStep) window.epStep('7 Details entered, sent to payment', {}, 'AddPaymentInfo', { value: lines().reduce(function (a, l) { return a + l[1]; }, 0), currency: 'AUD' });
     if (window.epTrack) window.epTrack('begin_checkout', { currency: 'AUD', value: lines().reduce(function (a, l) { return a + l[1]; }, 0) });
