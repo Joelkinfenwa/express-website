@@ -877,7 +877,7 @@ ${end('Choose your test', '#choose')}
         { label: 'Your report', img: `rep-${c.slug}`, alt: `A sample ${c.name} report showing each result against its reference range`, chips: ['Emailed to you', 'Every result against its range'] },
         { label: 'Collection', img: d.id === 'men' ? 'g-col-m' : 'g-col-w', alt: 'A nurse placing a plaster on a patient after a blood test', chips: ['A few minutes', '2,000+ centres, no booking'] },
         { label: 'The lab', img: 'g-lab', alt: 'A laboratory scientist placing a blood sample into a rack', chips: ['NATA-accredited laboratory'] },
-        { label: 'Doctor review', img: 'g-doc', alt: 'A doctor writing notes on a report', chips: ['Reviewed by an Australian doctor'] }
+        { label: 'Doctor', img: 'g-doc', alt: 'A doctor writing notes on a report', chips: ['Reviewed by an Australian doctor'] }
       ];
       const whoL = (WHO[c.slug] || []).map((x) => `<li>${esc(x)}</li>`).join('');
       const main = `<main id="main" class="e"><section class="s-pd"><div class="e-wrap">
