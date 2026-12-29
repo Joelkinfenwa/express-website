@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PROTCL Health Blood Tests — Powered by Express Pathology</title>
+<!--analytics-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Colours follow the Apex Metabolic Health site until PROTCL branding arrives. Re-skin here. */
+:root{color-scheme:light;
+--bg:#ffffff;--soft:#eef1f6;--card:#ffffff;--ink:#0b1220;--muted:#4b5566;--line:#dbe0e9;
+--dark:#080c15;--dark2:#121a2a;--acc:#2563eb;--acc2:#1d4fc4;--sky:#8db6ff;--tint:#e8effe;--err:#b3261e}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3,.brand,.price,.btn,.seg label{font-family:"Instrument Sans",system-ui,sans-serif}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:999px;border:0;cursor:pointer;font-weight:600;font-size:15px;text-decoration:none;transition:background .15s}
+.btn:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.dk .btn:focus-visible{outline-color:#fff}
+.btn-acc{background:var(--acc);color:#fff}.btn-acc:hover{background:var(--acc2)}
+.btn-white{background:#fff;color:var(--ink)}.btn-white:hover{background:#e4e9f2}
+.btn-line{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.4)}.btn-line:hover{border-color:#fff}
+.btn-ink{background:var(--ink);color:#fff}.btn-ink:hover{background:#1c2740}
+.btn:disabled{opacity:.5;cursor:default}
+
+.pv{display:none;background:#fff3cd;color:#4a3800;font-size:14px;text-align:center;padding:9px 16px}
+body.preview .pv{display:block}
+header{position:sticky;top:0;z-index:40;background:var(--dark);color:#fff}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-block:12px}
+.nav a:first-child{text-decoration:none}
+.brand{font-size:23px;font-weight:700;letter-spacing:.14em;line-height:1.1}
+.pby{display:block;font-size:12px;font-weight:500;color:rgba(255,255,255,.68);margin-top:2px}
+
+.hero{background:var(--dark);color:#fff}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:52px;align-items:center;padding-block:60px 72px}
+.hero h1{font-size:clamp(36px,5.4vw,58px);line-height:1.04;letter-spacing:-.025em;font-weight:700}
+.hero h1 span{color:#8b96ab;display:block}
+.lede{margin-top:20px;font-size:18px;color:rgba(255,255,255,.8);max-width:500px}
+.ctas{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+.board{background:var(--dark2);border:1px solid rgba(255,255,255,.12);border-radius:22px;padding:10px 26px 12px}
+.board a{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid rgba(255,255,255,.11);text-decoration:none}
+.board a:last-of-type{border-bottom:0}
+.board a:hover b{color:var(--sky)}
+.board b{display:block;font-family:"Instrument Sans",sans-serif;font-size:17px;font-weight:600}
+.board small{font-size:13.5px;color:rgba(255,255,255,.66)}
+.board .price{font-size:24px;font-weight:700}
+.board p{font-size:13.5px;color:rgba(255,255,255,.66);padding:12px 0 8px;border-top:1px solid rgba(255,255,255,.11)}
+
+.stats{background:var(--soft);border-bottom:1px solid var(--line)}
+.stats .wrap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding-block:24px}
+.stats b{display:block;font-family:"Instrument Sans",sans-serif;font-size:19px;font-weight:700}
+.stats span{font-size:14.5px;color:var(--muted)}
+
+section{padding:76px 0}
+h2{font-size:clamp(29px,3.7vw,42px);line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.sub{margin-top:10px;color:var(--muted);font-size:17px;max-width:620px}
+
+.bar{margin-top:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px}
+.seg label{position:relative;display:flex;align-items:center;min-height:44px;padding:0 22px;border-radius:999px;font-weight:600;font-size:15px;cursor:pointer;color:var(--muted)}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--ink);color:#fff}
+.toggle{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;min-height:46px;padding:0 20px;font:600 14.5px Figtree,sans-serif;cursor:pointer}
+.toggle:hover{border-color:var(--ink)}
+.cards{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.pc{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px}
+.pc.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.pc h3{font-size:21px;letter-spacing:-.01em}
+.pc .for{margin-top:6px;color:var(--muted);font-size:15px;min-height:3.1em}
+.pc .price{margin-top:14px;font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.pc .price small{font:500 14px Figtree,sans-serif;color:var(--muted);letter-spacing:0;margin-left:6px}
+.pc h4{margin-top:20px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.pc ul{margin-top:10px;padding-left:18px;display:grid;gap:5px;font-size:14.5px;color:var(--muted)}
+.pc ul b{color:var(--ink);font-weight:600}
+.pc .btn{margin-top:auto;width:100%}
+.pc .gap{height:24px;flex:none}
+body.hide .pc h4,body.hide .pc ul{display:none}
+
+.alt{background:var(--soft);border-block:1px solid var(--line)}
+.steps{margin-top:36px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;border-top:2px solid var(--ink);padding-top:18px}
+.steps li::before{content:counter(s);font:700 15px "Instrument Sans",sans-serif;color:var(--acc)}
+.steps h3{font-size:18px;margin:6px 0 6px}
+.steps p{font-size:15px;color:var(--muted)}
+.notes{margin-top:52px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.notes div{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.notes b{display:block;font-family:"Instrument Sans",sans-serif;font-size:17px;margin-bottom:4px}
+.notes span{font-size:15px;color:var(--muted)}
+
+.book{margin-top:34px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:30px}
+fieldset{border:0;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid var(--line)}
+fieldset:last-child{border:0;margin:0;padding:0}
+legend{font:600 18px "Instrument Sans",sans-serif;margin-bottom:14px}
+.choices{display:grid;gap:10px}
+.choices.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.choice{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;background:#fff}
+.choice:hover{border-color:#aab4c6}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice b{display:block;font-size:15.5px;font-weight:600}
+.choice small{display:block;font-size:13.5px;color:var(--muted);margin-top:2px}
+.choice strong{font:600 15px "Instrument Sans",sans-serif;white-space:nowrap}
+.choice:has(input:checked){border-color:var(--acc);background:var(--tint)}
+.seg.full{display:flex;margin-bottom:12px}.seg.full label{flex:1;justify-content:center}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:5px}
+.field input,.field select{width:100%;font:16px Figtree,sans-serif;color:var(--ink);background:#fff;padding:11px 13px;border:1.5px solid #c3cad7;border-radius:10px;min-height:48px}
+.field .err{border-color:var(--err)}
+.hint{font-size:14px;color:var(--muted);background:var(--soft);border-radius:12px;padding:11px 14px;margin-top:12px}
+.summary{position:sticky;top:88px}
+.summary h3{font-size:18px;margin-bottom:10px}
+.srow{display:flex;justify-content:space-between;gap:12px;font-size:15px;padding:8px 0;color:var(--muted)}
+.srow b{color:var(--ink);font-weight:600;text-align:right}
+.srow.total{border-top:1px solid var(--line);margin-top:6px;padding-top:14px;font-size:16px}
+.srow.total b{font:700 22px "Instrument Sans",sans-serif}
+.summary .btn{width:100%;margin-top:14px}
+.small{font-size:13.5px;color:var(--muted);margin-top:12px}
+#orderErr{color:var(--err);display:none}
+.done{display:none}
+.done.show{display:block;grid-column:1/-1}
+.done h3{font-size:26px;letter-spacing:-.01em}
+.done ol{margin-top:18px;padding-left:20px;display:grid;gap:9px;color:var(--muted)}
+
+.express{background:var(--dark);color:#fff;text-align:center}
+.express h2{max-width:760px;margin:0 auto}
+.express p{margin:14px auto 0;max-width:620px;color:rgba(255,255,255,.76);font-size:17px}
+footer{padding:28px 0;font-size:14px;color:var(--muted)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+
+@media(max-width:960px){.hero-grid,.book,.cards{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{position:static}.pc .for{min-height:0}}
+@media(max-width:620px){.stats .wrap,.notes,.steps,.choices.two,.g2{grid-template-columns:minmax(0,1fr)}.nav .btn{min-height:44px;padding:0 18px}.hero-grid{padding-block:42px 48px;gap:36px}section{padding:56px 0}.card,.pc{padding:22px}.stats .wrap{gap:14px}.bar .seg{display:flex;width:100%}.bar .seg label{flex:1;justify-content:center}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="pv" id="pv">Preview only. Orders placed here are not sent and no payment is taken.</div>
+
+<header class="dk">
+  <div class="wrap nav">
+    <a href="#top"><span class="brand">PROTCL</span><span class="pby">Powered by Express Pathology</span></a>
+    <a class="btn btn-white" href="#order">Book bloods</a>
+  </div>
+</header>
+
+<div class="hero dk" id="top">
+  <div class="wrap hero-grid">
+    <div>
+      <h1>Your bloods, sorted. <span>At home or near you.</span></h1>
+      <p class="lede">Order your PROTCL panel online. A nurse comes to you, or you walk into a collection centre. Your results go straight to your PROTCL doctor.</p>
+      <div class="ctas">
+        <a class="btn btn-acc" href="#order">Book your bloods</a>
+        <a class="btn btn-line" href="#panels">Compare panels</a>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="wrap">
+    <div><b>60+ mobile collectors</b><span>Nationwide network</span></div>
+    <div><b>At home or at work</b><span>A nurse comes to you</span></div>
+    <div><b>Read by your doctor</b><span>Results go straight to PROTCL</span></div>
+  </div>
+</div>
+
+<section id="panels">
+  <div class="wrap">
+    <h2>Choose your panel</h2>
+    <p class="sub">Every marker is listed, and every price includes GST.</p>
+    <div class="bar">
+      <div class="seg" role="radiogroup" aria-label="Show panels for">
+        <label><input type="radio" name="sexA" value="Male" checked>For men</label>
+        <label><input type="radio" name="sexA" value="Female">For women</label>
+      </div>
+      <button class="toggle" id="tog" type="button" aria-expanded="true">Hide markers</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section class="alt" id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><h3>Order online</h3><p>Choose your panel and how you'd like to be collected, then pay securely by card.</p></li>
+      <li><h3>Get collected</h3><p>We contact you within 4 hours to confirm your nurse visit, or you walk into a centre with your request form.</p></li>
+      <li><h3>We run the tests</h3><p>Your samples go to an accredited Australian laboratory.</p></li>
+      <li><h3>Your doctor reads them</h3><p>Results go to PROTCL Health, and your doctor takes you through your numbers.</p></li>
+    </ol>
+    <div class="notes">
+      <div><b>At-home nurse visit, $75</b><span>At your home or workplace. Visiting a collection centre costs nothing extra.</span></div>
+      <div><b>Fast for 8 to 12 hours</b><span>Water only beforehand. Keep taking prescribed medication unless your doctor says otherwise.</span></div>
+      <div><b>Book a morning</b><span>Testosterone and cortisol are highest in the morning, so results compare best from an early collection.</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="order">
+  <div class="wrap">
+    <h2>Book your bloods</h2>
+    <div class="book">
+      <form class="card" id="formCard" novalidate>
+        <fieldset>
+          <legend>Your panel</legend>
+          <div class="seg full" role="radiogroup" aria-label="Sex">
+            <label><input type="radio" name="sexB" value="Male" checked>Male</label>
+            <label><input type="radio" name="sexB" value="Female">Female</label>
+          </div>
+          <div class="choices" id="panelChoices"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Your collection</legend>
+          <div class="choices two">
+            <label class="choice"><input type="radio" name="mode" value="home" checked><span><b>At-home nurse visit</b><small>Home or workplace</small></span><strong>+ $75</strong></label>
+            <label class="choice"><input type="radio" name="mode" value="centre"><span><b>Collection centre</b><small>Walk in when it suits</small></span><strong>Included</strong></label>
+          </div>
+          <div class="g2" id="homeFields" style="margin-top:14px">
+            <div class="field"><label for="pdate">Preferred date</label><input id="pdate" type="date"></div>
+            <div class="field"><label for="pwin">Preferred time</label>
+              <select id="pwin"><option value="">Select a window</option><option>6:30 am to 7:30 am</option><option>7:30 am to 8:30 am</option><option>8:30 am to 9:30 am</option><option>9:30 am to 10:30 am</option></select></div>
+          </div>
+          <p class="hint" id="modeHint"></p>
+        </fieldset>
+        <fieldset>
+          <legend>Your details</legend>
+          <div class="g2">
+            <div class="field"><label for="fname">First name</label><input id="fname" autocomplete="given-name"></div>
+            <div class="field"><label for="lname">Last name</label><input id="lname" autocomplete="family-name"></div>
+            <div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"></div>
+            <div class="field"><label for="mobile">Mobile</label><input id="mobile" type="tel" autocomplete="tel"></div>
+          </div>
+          <div class="field"><label for="dob">Date of birth</label><input id="dob" type="date" autocomplete="bday"></div>
+          <div class="field"><label for="addr">Street address</label><input id="addr" autocomplete="street-address"></div>
+          <div class="g2">
+            <div class="field"><label for="suburb">Suburb</label><input id="suburb" autocomplete="address-level2"></div>
+            <div class="g2" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <div class="field"><label for="state">State</label><select id="state" autocomplete="address-level1"><option value="">Select</option><option>NSW</option><option>VIC</option><option>QLD</option><option>SA</option><option>WA</option><option>TAS</option><option>ACT</option><option>NT</option></select></div>
+              <div class="field"><label for="pc">Postcode</label><input id="pc" inputmode="numeric" maxlength="4" autocomplete="postal-code"></div>
+            </div>
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="card done" id="doneCard" role="status">
+        <h3>Your order is confirmed</h3>
+        <p class="sub" id="doneRef"></p>
+        <ol id="doneList"></ol>
+      </div>
+
+      <div class="card summary" id="sumCard">
+        <h3>Your order</h3>
+        <div class="srow"><span id="sPanel"></span><b id="sPrice"></b></div>
+        <div class="srow"><span id="sMode"></span><b id="sFee"></b></div>
+        <div class="srow total"><span>Total incl. GST</span><b id="sTotal"></b></div>
+        <button class="btn btn-acc" id="goBtn" type="button"></button>
+        <p class="small" id="orderErr" role="alert"></p>
+        <p class="small">Secure card payment through Stripe. We email your pathology request form as soon as you've paid.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="express">
+  <div class="wrap">
+    <h2>Australia's largest mobile blood collection network</h2>
+    <p>Express Pathology looks after your collection and laboratory testing on behalf of PROTCL Health.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© Express Pathology Pty Ltd · ABN 87 681 058 319 · expresspathology.com.au</span>
+    <span>02 9545 2940 · express@expresspathology.com.au</span>
+  </div>
+</footer>
+
+<script>
+{
+// Prices and panel keys must match lib/protcl.mjs, which is what the patient is actually charged.
+const HORMONES=['Total testosterone','Free testosterone','SHBG','Oestradiol','FSH and LH','Progesterone','Prolactin','Cortisol','DHEA-S'];
+const GENERAL=['TSH (thyroid)','hs-CRP (inflammation)','Full blood count','Fasting insulin','Fasting glucose','Liver function','Kidney function','Cholesterol'];
+const EXTRA=['Free T3 and free T4','Thyroid antibodies (TPO and thyroglobulin)','Vitamin B12'];
+const MON=['Total testosterone','Free testosterone','SHBG','Oestradiol','hs-CRP (inflammation)','Full blood count','Fasting glucose','Liver function','Kidney function','Cholesterol'];
+const M=HORMONES.concat('IGF-1','PSA',GENERAL),W=HORMONES.concat(GENERAL,'Ferritin','Lipase');
+const P={
+ men:{n:"Men's Panel",p:259,sex:'Male',d:'Hormones, thyroid, metabolic and general health.',list:M},
+ menx:{n:"Men's Extended Panel",p:399,sex:'Male',d:"The full men's panel with a deeper look at thyroid, plus B12.",base:"Everything in the Men's Panel, plus",list:EXTRA},
+ women:{n:"Women's Panel",p:269,sex:'Female',d:'Hormones, thyroid, iron stores, metabolic and general health.',list:W},
+ womenx:{n:"Women's Extended Panel",p:409,sex:'Female',d:"The full women's panel with a deeper look at thyroid, plus B12.",base:"Everything in the Women's Panel, plus",list:EXTRA},
+ monitor:{n:'Monitoring Panel',p:169,d:'Follow-up bloods between your full panels.',list:MON}
+};
+const FEE=75,PAIR={men:'women',women:'men',menx:'womenx',womenx:'menx',monitor:'monitor'};
+const LIVE=/^(www\.)?expresspathology\.com\.au$/.test(location.hostname);
+const $=id=>document.getElementById(id),money=v=>'$'+v.toFixed(2);
+const S={sex:'Male',panel:'men'};
+const shown=()=>Object.keys(P).filter(k=>!P[k].sex||P[k].sex===S.sex);
+const isHome=()=>document.querySelector('input[name=mode]:checked').value==='home';
+if(!LIVE)document.body.classList.add('preview');
+
+$('board').innerHTML=[['men',"Men's","Extended $399"],['women',"Women's","Extended $409"],['monitor','Monitoring','Follow-up bloods']]
+ .map(([k,n,s])=>`<a href="#panels" data-k="${k}"><span><b>${n}</b><small>${s}</small></span><span class="price">$${P[k].p}</span></a>`).join('')+'<p>Nurse visit at home or work, $75 extra. Collection centres included.</p>';
+
+function draw(){
+ $('cards').innerHTML=shown().map(k=>{const x=P[k];return `<article class="pc${k===S.panel?' on':''}"><h3>${x.n}</h3><p class="for">${x.d}</p><div class="price">$${x.p}<small>incl. GST</small></div><h4>${x.base||"What's tested"}</h4><ul>${x.list.map(t=>`<li>${t}</li>`).join('')}</ul><span class="gap"></span><button class="btn ${k===S.panel?'btn-acc':'btn-ink'}" type="button" data-k="${k}">Choose ${x.n.replace(' Panel','').toLowerCase()}</button></article>`}).join('');
+ $('panelChoices').innerHTML=shown().map(k=>`<label class="choice"><input type="radio" name="panel" value="${k}"${k===S.panel?' checked':''}><span><b>${P[k].n}</b><small>${P[k].d}</small></span><strong>$${P[k].p}</strong></label>`).join('');
+ document.querySelectorAll('input[name=sexA],input[name=sexB]').forEach(r=>r.checked=r.value===S.sex);
+ total();
+}
+function total(){
+ const h=isHome(),t=P[S.panel].p+(h?FEE:0);
+ $('homeFields').style.display=h?'':'none';
+ $('modeHint').textContent=h?'Mornings only, because you need to fast for 8 to 12 hours beforehand. We contact you within 4 hours to confirm the time.':'Your confirmation email has your request form and a link to your nearest centres. Go in the morning, after fasting for 8 to 12 hours.';
+ $('sPanel').textContent=P[S.panel].n;$('sPrice').textContent=money(P[S.panel].p);
+ $('sMode').textContent=h?'At-home nurse visit':'Collection centre';$('sFee').textContent=h?money(FEE):'Included';
+ $('sTotal').textContent=money(t);$('goBtn').textContent='Pay '+money(t);
+}
+function setSex(v){if(v!==S.sex){S.sex=v;S.panel=PAIR[S.panel]}draw()}
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.name==='sexA'||t.name==='sexB')setSex(t.value);
+ else if(t.name==='panel'){S.panel=t.value;const v=t.value;draw();const r=document.querySelector(`input[name=panel][value=${v}]`);if(r)r.focus({preventScroll:true})}
+ else if(t.name==='mode')total();
+});
+$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.panel=b.dataset.k;draw();$('order').scrollIntoView()});
+$('board').addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!a)return;S.panel=a.dataset.k;if(P[S.panel].sex)S.sex=P[S.panel].sex;draw()});
+$('tog').addEventListener('click',()=>{const h=document.body.classList.toggle('hide');$('tog').textContent=h?'Show markers':'Hide markers';$('tog').setAttribute('aria-expanded',!h)});
+$('pc').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+$('formCard').addEventListener('submit',e=>e.preventDefault());
+const d=new Date(),iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+$('dob').max=iso(d);d.setDate(d.getDate()+1);$('pdate').min=iso(d);
+
+const q=new URLSearchParams(location.search);
+if(q.get('paid')==='1'){
+ const pv=q.get('preview')==='1',ref=(q.get('ref')||'').replace(/[^\w-]/g,'');
+ $('doneRef').textContent=pv?`Preview order ${ref}. No payment was taken and nothing was sent. A patient would see this:`:`Order ${ref}. Payment received.`;
+ $('doneList').innerHTML=(q.get('home')==='1'
+  ?['Your confirmation email and pathology request form are on their way.','We contact you within 4 hours to confirm your morning visit. Your nurse brings everything.','Your results go straight to PROTCL Health, and your doctor follows up with you.']
+  :['Your confirmation email and pathology request form are on their way.','Take the form and photo ID to a collection centre linked in the email. Go in the morning, after fasting.','Your results go straight to PROTCL Health, and your doctor follows up with you.']).map(t=>`<li>${t}</li>`).join('');
+ $('formCard').style.display=$('sumCard').style.display='none';$('doneCard').classList.add('show');
+ setTimeout(()=>$('order').scrollIntoView({block:'start'}),50);
+}
+$('goBtn').addEventListener('click',()=>{
+ const h=isHome(),need=(h?['pdate','pwin']:[]).concat(['fname','lname','email','mobile','dob','addr','suburb','state','pc']);
+ let first=null;const err=$('orderErr');
+ need.forEach(id=>{const el=$(id),v=el.value.trim();const bad=!v||(id==='pc'&&v.length!==4)||(id==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))||(id==='mobile'&&v.replace(/\D/g,'').length<8);el.classList.toggle('err',bad);el.setAttribute('aria-invalid',bad);if(bad&&!first)first=el});
+ if(first){err.textContent='Please complete the highlighted fields.';err.style.display='block';first.scrollIntoView({block:'center'});first.focus({preventScroll:true});return}
+ const btn=$('goBtn'),v=id=>$(id).value.trim();
+ btn.disabled=true;btn.textContent='Taking you to payment…';err.style.display='none';
+ fetch('/api/protcl-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+  panel:S.panel,sex:S.sex,collection:h?'home':'clinic',preferredDate:h?v('pdate'):'',preferredTime:h?v('pwin'):'',
+  firstName:v('fname'),lastName:v('lname'),email:v('email'),phone:v('mobile'),dob:v('dob'),
+  address:v('addr'),suburb:v('suburb'),state:v('state'),postcode:v('pc')})})
+  .then(r=>r.json().then(j=>({ok:r.ok,j})))
+  .then(res=>{if(!res.ok||!res.j.url)throw new Error((res.j&&res.j.error)||'We could not start checkout.');location.href=res.j.url})
+  .catch(e=>{err.textContent=e.message||'We could not start checkout. Please call us on 02 9545 2940.';err.style.display='block';btn.disabled=false;total()});
+});
+draw();
+}
+</script>
+</body>
+</html>
