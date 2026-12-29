@@ -256,7 +256,8 @@ const fragments = {
       ['Can I change or cancel a home visit?', config.cancellationPolicy]
     ];
     const who = ['You', 'We', 'You', 'We', 'We'];
-    const list = `<ol class="of-steps">${steps.map(([w, t, d], i) => `<li class="${who[i] === 'You' ? 'you' : 'we'}"><i>${who[i] === 'You' ? 'You do this' : 'We do this'}</i><small>${w}</small><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
+    const pics = [['w-05', 'A woman at a kitchen table with her phone'], ['w-25', 'A phone on a bedside table'], ['med-23', 'A nurse placing a plaster on a patient after a blood test'], ['med-22', 'A pathology laboratory with sample racks on the benches'], ['med-05', 'A doctor reviewing results on a tablet']];
+    const list = `<ol class="of-steps">${steps.map(([w, t, d], i) => `<li class="${who[i] === 'You' ? 'you' : 'we'}"><img src="/assets/img/home/${pics[i][0]}.jpg" alt="${pics[i][1]}" loading="lazy" width="1600" height="1200"><i>${who[i] === 'You' ? 'You do this' : 'We do this'}</i><small>${w}</small><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
     const acc = `<div class="of-qa">${qa.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
     const call = `<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a> and speak to our team.</p>`;
     return {
@@ -869,10 +870,18 @@ ${end('Choose your test', '#choose')}
       const addOn = hasNutrients ? '' : `<label class="s-pd-add"><input type="checkbox" id="s-add"><span><b>Add iron, vitamin B12 and vitamin D</b>From the same sample</span><em>+$129</em></label>`;
       const feeN = parseInt(String(fee).replace(/\D/g, ''), 10) || 0;
       const what = c.incl.map((x) => { const m = x.match(/^Everything in (.+)$/); const ref = m && RANGE.flatMap((g) => g.items).find((y) => y.name === m[1]); return `<li><b>${esc(x)}</b><span>${esc(ref ? ref.lead : MARK[x] || '')}</span></li>`; }).join('');
+      const pos = [46, 58, 38, 64, 50, 42];
+      const repList = c.incl.filter((x) => !/^Everything in/.test(x)).slice(0, 5);
+      const repRows = (repList.length ? repList : c.incl.slice(0, 5)).map((x, i) => `<div class="s-rep-r"><b>${esc(x)}</b><span>${esc(MARK[x] || '')}</span><div class="s-rep-bar"><i style="left:${pos[i % pos.length]}%"></i></div><em>In range</em></div>`).join('');
       const whoL = (WHO[c.slug] || []).map((x) => `<li>${esc(x)}</li>`).join('');
       const main = `<main id="main" class="e"><section class="s-pd"><div class="e-wrap">
 <p class="s-crumb"><a href="/">Home</a> / <a href="/range/${d.slug}">${esc(d.label)}</a> / ${esc(c.name)}</p>
-<div class="s-pd-top"><div class="s-pd-ph"><img src="/assets/img/home/${c.img[0]}.jpg" alt="${esc(c.img[1])}" width="1400" height="1000" fetchpriority="high"><span class="s-pd-chips"><i>${n} ${n === 1 ? 'test' : 'tests'}</i><i>Results in 48 to 72 hours</i><i>Doctor reviewed</i></span></div>
+<div class="s-pd-top"><div class="s-gal"><div class="s-pd-ph"><img class="s-gal-v on" src="/assets/img/home/${c.img[0]}.jpg" alt="${esc(c.img[1])}" width="1400" height="1000" fetchpriority="high">
+<div class="s-gal-v s-gal-rep"><div class="s-rep"><div class="s-rep-top"><b>Your report</b><span>Sample · illustrative</span><em>Reviewed by a doctor</em></div>${repRows}<div class="s-rep-doc"><small>Doctor's comment</small>Your results are within their reference ranges. Nothing here needs follow-up.</div></div></div>
+<img class="s-gal-v" src="/assets/img/home/med-23.jpg" alt="A nurse placing a plaster on a patient after a blood test" loading="lazy" width="1600" height="1200">
+<img class="s-gal-v" src="/assets/img/home/med-22.jpg" alt="A pathology laboratory with sample racks on the benches" loading="lazy" width="1600" height="1200">
+<span class="s-pd-chips"><i>${n} ${n === 1 ? 'test' : 'tests'}</i><i>Results in 48 to 72 hours</i><i>Doctor reviewed</i></span></div>
+<div class="s-gal-th" role="tablist" aria-label="Product images"><button type="button" aria-selected="true"><img src="/assets/img/home/${c.img[0]}.jpg" alt=""><span>The test</span></button><button type="button" aria-selected="false"><i class="s-gal-ico" aria-hidden="true"></i><span>Your report</span></button><button type="button" aria-selected="false"><img src="/assets/img/home/med-23.jpg" alt=""><span>Collection</span></button><button type="button" aria-selected="false"><img src="/assets/img/home/med-22.jpg" alt=""><span>The lab</span></button></div></div>
 <div class="s-pd-buy" id="buy"><span class="s-pd-tag">${esc(c.tier)}</span><h1>${esc(c.name)}</h1><p class="l">${esc(c.lead)}</p>
 <p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>
 <div class="s-pd-price"><strong id="s-total">${money(c.price)}</strong><span>Includes GST, your request form and a doctor's review</span></div>
@@ -897,7 +906,7 @@ ${report}
 ${reviews}
 ${end(`Order ${esc(c.name)} · ${money(c.price)}`, '#buy')}
 <div class="s-bar"><span><b id="s-bar-p">${money(c.price)}</b><small>${esc(c.name)}</small></span><a class="e-pill" href="#buy">Order now</a></div>
-<script>(function(){var base=${c.price},a=document.getElementById('s-add'),r=document.querySelectorAll('input[name=s-col]'),b=document.querySelector('.s-pd-btn');function go(){var t=base;r.forEach(function(x){if(x.checked)t+=+x.value;x.parentNode.classList.toggle('on',x.checked)});if(a&&a.checked)t+=129;document.getElementById('s-total').textContent='$'+t;document.getElementById('s-bar-p').textContent='$'+t;b.textContent='Order '+b.dataset.name+' · $'+t}r.forEach(function(x){x.addEventListener('change',go)});if(a)a.addEventListener('change',go);go()})();</script>
+<script>(function(){var th=document.querySelectorAll('.s-gal-th button'),vs=document.querySelectorAll('.s-gal-v');th.forEach(function(b,i){b.addEventListener('click',function(){th.forEach(function(x,j){x.setAttribute('aria-selected',j===i)});vs.forEach(function(v,j){v.classList.toggle('on',j===i)})})})})();(function(){var base=${c.price},a=document.getElementById('s-add'),r=document.querySelectorAll('input[name=s-col]'),b=document.querySelector('.s-pd-btn');function go(){var t=base;r.forEach(function(x){if(x.checked)t+=+x.value;x.parentNode.classList.toggle('on',x.checked)});if(a&&a.checked)t+=129;document.getElementById('s-total').textContent='$'+t;document.getElementById('s-bar-p').textContent='$'+t;b.textContent='Order '+b.dataset.name+' · $'+t}r.forEach(function(x){x.addEventListener('change',go)});if(a)a.addEventListener('change',go);go()})();</script>
 </main>`;
       write(`range/${c.slug}.html`, c.name, main);
     }

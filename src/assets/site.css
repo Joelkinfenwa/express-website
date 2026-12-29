@@ -296,3 +296,12 @@ button[disabled]{opacity:.6;cursor:progress}
 .of-steps li.you::before{background:#fff}
 .of-steps i{background:#F4F4F2}
 .of-steps small{color:#77736D}
+/* Process steps with photos */
+.of-steps li img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:14px;margin-bottom:8px}
+.of-steps li{padding:14px 18px 22px 18px}
+.of-steps li::before{left:28px;top:28px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.of-steps li i{align-self:flex-start;margin-top:4px}
+@media (min-width:1040px){.of-steps li{padding:12px 12px 24px;min-height:0}.of-steps li>*:not(img){margin-left:8px;margin-right:8px}.of-steps li::before{left:22px;top:22px}.of-steps i{position:static}}
+@media (max-width:1039px){.of-steps li{display:grid;grid-template-columns:120px 1fr;column-gap:16px;padding:14px}.of-steps li img{grid-row:1/6;margin:0;height:100%;aspect-ratio:auto;min-height:120px}.of-steps li>*:not(img){grid-column:2}.of-steps li::before{left:22px;top:22px;width:30px;height:30px;font-size:14px}}
+.of-steps li img{height:auto}
+@media (max-width:1039px){.of-steps li img{height:100%}}
