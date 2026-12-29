@@ -2,6 +2,7 @@
 // analytics, sitemap and robots, and refuses to build if any required value is
 // missing or any placeholder text would reach the live site.
 import RANGE from './data/range.mjs';
+import { MARK, WHO } from './data/range-copy.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync } from 'node:fs';
 import { join, extname, relative, dirname } from 'node:path';
 import { loadCatalog, CATEGORY_LABELS, CATEGORY_ORDER } from './scripts/catalog.mjs';
@@ -254,12 +255,14 @@ const fragments = {
       ['What if my collection cannot be arranged?', 'You receive a full refund if we cannot arrange your collection. Our <a href="/refund-policy">refund policy</a> has the details.'],
       ['Can I change or cancel a home visit?', config.cancellationPolicy]
     ];
-    const list = `<ol class="of-steps">${steps.map(([w, t, d]) => `<li><small>${w}</small><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
+    const who = ['You', 'We', 'You', 'We', 'We'];
+    const list = `<ol class="of-steps">${steps.map(([w, t, d], i) => `<li class="${who[i] === 'You' ? 'you' : 'we'}"><i>${who[i] === 'You' ? 'You do this' : 'We do this'}</i><small>${w}</small><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
     const acc = `<div class="of-qa">${qa.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
+    const call = `<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a> and speak to our team.</p>`;
     return {
       ORDER_NEXT: `<ol class="of-mini" aria-label="What happens after you order"><li><b>Straight away</b>Your request form is emailed. No GP visit.</li><li><b>When it suits you</b>Walk in to a collection centre, no booking.</li><li><b>48 to 72 hours later</b>Your doctor-reviewed report arrives by email.</li></ol>`,
-      ORDER_FLOW: `<section class="of-sec"><div class="of-wrap"><div class="of-col"><h2>What happens after you order</h2><p class="of-sub">Five steps, and you only do two of them.</p>${list}</div><div class="of-col"><h2>Before you order</h2><p class="of-sub">The questions people ask before they pay.</p>${acc}<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a>.</p></div></div></section>`,
-      ORDER_QA: `<div class="of-card"><h2>Questions before you pay</h2>${acc}<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a>.</p></div>`
+      ORDER_FLOW: `<section class="of-sec" id="process"><div class="of-wrap"><div class="of-head"><h2>What happens after you order</h2><p class="of-sub">Five steps. You do two of them, and we do the rest.</p></div>${list}</div></section><section class="of-sec" id="questions"><div class="of-wrap"><div class="of-head"><h2>Before you order</h2><p class="of-sub">The questions people ask before they pay.</p></div>${acc}${call}</div></section>`,
+      ORDER_QA: `<div class="of-card"><h2>Questions before you pay</h2>${acc}${call}</div>`
     };
   })(),
   // Strategy preview: the reworked range, grouped into areas (data/range.mjs)
@@ -836,11 +839,14 @@ const site = config.siteUrl.replace(/\/$/, '');
     // Area (category) page
     const items = [...d.items].sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || y.price - x.price);
     const rec = items[0];
+    const pickRows = [...d.items].sort((x, y) => x.price - y.price).map((x) => `<a href="${urlOf(x)}"><span>${esc((WHO[x.slug] || [x.lead])[0])}</span><b>${esc(x.name)}</b><strong>${money(x.price)}</strong><em aria-hidden="true">&rarr;</em></a>`).join('');
     const cat = `<main id="main" class="e"><section class="s-pd s-cat"><div class="e-wrap">
 <p class="s-crumb"><a href="/">Home</a> / ${esc(d.label)}</p>
-<div class="s-cat-top"><div><h1>${esc(d.h1)}</h1><p class="l">${esc(d.intro)}</p><p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>${trust}</div>
-<a class="s-cat-rec" href="${urlOf(rec)}"><small>Recommended</small><b>${esc(rec.name)}</b><span>${esc(rec.lead)}</span><strong>${money(rec.price)}</strong><em class="e-pill">View test</em></a></div>
+<div class="s-cat-top"><div class="s-cat-txt"><h1>${esc(d.h1)}</h1><p class="l">${esc(d.intro)}</p><p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>${trust}<div class="e-btns"><a class="e-pill" href="#choose">Choose your test</a><a class="e-pill o" href="#pick">Help me choose</a></div></div>
+<div class="s-cat-ph"><img src="/assets/img/home/${rec.img[0]}.jpg" alt="${esc(rec.img[1])}" width="1400" height="1000" fetchpriority="high"><a class="s-cat-rec" href="${urlOf(rec)}"><small>Recommended</small><b>${esc(rec.name)}</b><span>${esc(rec.lead)}</span><strong>${money(rec.price)}</strong></a></div></div>
+<div class="s-strip">${fragments.ORDER_NEXT}</div>
 </div></section>
+<section class="e-sec" id="pick"><div class="e-wrap"><div class="e-panel s-pick"><div><h2>Which test is right for you?<span>Start from what you want to know.</span></h2><p class="e-sub">Not sure? Call ${config.phone} and we will point you to the right one.</p></div><div class="s-pick-list">${pickRows}</div></div></div></section>
 <section class="e-sec" id="choose"><div class="e-wrap"><div class="e-head"><h2>Choose your test<span>${items.length} tests, each with a doctor's review.</span></h2></div>
 <div class="s-pane n${items.length} s-cat-pane">${RANGE_PANES[d.id]}</div>${d.note ? `<p class="s-note">${esc(d.note)}</p>` : ''}</div></section>
 <section class="e-sec"><div class="e-wrap"><div class="e-head"><h2>Compare side by side<span>What each test includes, and the price.</span></h2></div>
@@ -860,20 +866,29 @@ ${end('Choose your test', '#choose')}
       const up = d.items.filter((x) => !x.url && x.price > c.price).sort((x, y) => (y.hot ? 1 : 0) - (x.hot ? 1 : 0) || x.price - y.price)[0];
       const upHtml = up ? `<a class="s-pd-up" href="/range/${up.slug}"><span><b>${up.hot ? 'Recommended: the ' : 'Step up to the '}${esc(up.name)}</b>${esc(up.lead)}</span><em>+${money(up.price - c.price)}</em></a>` : '';
       const hasNutrients = /iron|vitamin|everything in/i.test(c.incl.join(' '));
-      const addOn = hasNutrients ? '' : `<label class="s-pd-add"><input type="checkbox" id="s-add" value="129"><span><b>Add iron, vitamin B12 and vitamin D</b>From the same sample</span><em>+$129</em></label><script>(function(){var a=document.getElementById('s-add');if(!a)return;a.addEventListener('change',function(){document.querySelectorAll('.s-pd-btn,.s-bar a').forEach(function(b){var t=+b.dataset.base+(a.checked?129:0);b.textContent=(b.dataset.short?'Order':'Order '+b.dataset.name+(a.checked?' with add-on':''))+' · $'+t});var p=document.getElementById('s-bar-p');if(p)p.textContent='$'+(${c.price}+(a.checked?129:0))})})();</script>`;
+      const addOn = hasNutrients ? '' : `<label class="s-pd-add"><input type="checkbox" id="s-add"><span><b>Add iron, vitamin B12 and vitamin D</b>From the same sample</span><em>+$129</em></label>`;
+      const feeN = parseInt(String(fee).replace(/\D/g, ''), 10) || 0;
+      const what = c.incl.map((x) => { const m = x.match(/^Everything in (.+)$/); const ref = m && RANGE.flatMap((g) => g.items).find((y) => y.name === m[1]); return `<li><b>${esc(x)}</b><span>${esc(ref ? ref.lead : MARK[x] || '')}</span></li>`; }).join('');
+      const whoL = (WHO[c.slug] || []).map((x) => `<li>${esc(x)}</li>`).join('');
       const main = `<main id="main" class="e"><section class="s-pd"><div class="e-wrap">
 <p class="s-crumb"><a href="/">Home</a> / <a href="/range/${d.slug}">${esc(d.label)}</a> / ${esc(c.name)}</p>
-<div class="s-pd-top"><div class="s-pd-ph"><img src="/assets/img/home/${c.img[0]}.jpg" alt="${esc(c.img[1])}" width="1400" height="1000"></div>
+<div class="s-pd-top"><div class="s-pd-ph"><img src="/assets/img/home/${c.img[0]}.jpg" alt="${esc(c.img[1])}" width="1400" height="1000" fetchpriority="high"><span class="s-pd-chips"><i>${n} ${n === 1 ? 'test' : 'tests'}</i><i>Results in 48 to 72 hours</i><i>Doctor reviewed</i></span></div>
 <div class="s-pd-buy" id="buy"><span class="s-pd-tag">${esc(c.tier)}</span><h1>${esc(c.name)}</h1><p class="l">${esc(c.lead)}</p>
 <p class="s-rate"><span aria-hidden="true">★★★★★</span> 4.6 on Google · 5,000+ Australians tested</p>
-<div class="s-pd-price"><strong>${money(c.price)}</strong><span>${n} ${n === 1 ? 'test' : 'tests'} · includes GST, your request form and a doctor's review</span></div>
-<div class="s-pd-opt"><div class="on"><b>Collection centre</b><span>Walk in to any of 2,000+ centres, no booking</span><em>Included</em></div><div><b>Nurse home visit</b><span>Home or work, at a time you choose</span><em>+${fee}</em></div></div>
-${addOn}<a class="e-pill s-pd-btn" href="#s-pd-note" data-base="${c.price}" data-name="${esc(c.name)}">Order ${esc(c.name)} · ${money(c.price)}</a>
-<p class="s-pd-pay">Secure payment by Stripe · Afterpay available · No Medicare rebate</p>
+<div class="s-pd-price"><strong id="s-total">${money(c.price)}</strong><span>Includes GST, your request form and a doctor's review</span></div>
+<fieldset class="s-pd-opt"><legend>How would you like your sample collected?</legend>
+<label><input type="radio" name="s-col" value="0" checked><b>Collection centre</b><span>Walk in to any of 2,000+ centres, no booking</span><em>Included</em></label>
+<label><input type="radio" name="s-col" value="${feeN}"><b>Nurse home visit</b><span>Home or work, at a time you choose</span><em>+${fee}</em></label></fieldset>
+${addOn}<a class="e-pill s-pd-btn" href="#s-pd-note" data-name="${esc(c.name)}">Order ${esc(c.name)} · ${money(c.price)}</a>
+<p class="s-pd-pay">Secure payment by Stripe · Afterpay available</p>
 <p class="s-pd-note" id="s-pd-note">Preview only. This product is not on sale yet, so this button does not check out.</p>
-${fragments.ORDER_NEXT}${upHtml}</div></div>
+${trust}${upHtml}</div></div>
+<div class="s-strip"><strong>After you order</strong>${fragments.ORDER_NEXT}</div>
 </div></section>
-<section class="e-sec"><div class="e-wrap"><div class="e-panel s-pd-what"><div><h2>What is tested<span>${n} ${n === 1 ? 'test' : 'tests'} from one collection.</span></h2><p class="e-sub">Every result is shown against its reference range, and a doctor reviews your results before they reach you.</p></div><ul>${c.incl.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></div></div></section>
+<section class="e-sec"><div class="e-wrap s-pd-two">
+<div class="e-panel s-pd-what"><h2>What is tested<span>${n} ${n === 1 ? 'test' : 'tests'} from one collection.</span></h2><ul>${what}</ul><p class="e-sub">Every result is shown against its reference range, and a doctor reviews your results before they reach you.</p></div>
+<div class="s-pd-who"><h2>This test suits you if</h2><ul>${whoL}</ul><p>This test gives you information. It does not diagnose a condition. Your report tells you if a result is worth discussing with your GP.</p>${up ? `<a class="e-pill o" href="/range/${d.slug}#pick">Help me choose</a>` : ''}</div>
+</div></section>
 ${fragments.ORDER_FLOW}
 ${report}
 <section class="e-sec"><div class="e-wrap"><div class="e-head"><h2>Not sure this is the one?<span>Compare the tests in ${esc(d.label.toLowerCase())}.</span></h2><a class="e-pill o" href="/range/${d.slug}">See all ${d.items.length}</a></div>
@@ -881,7 +896,8 @@ ${report}
 </div></section>
 ${reviews}
 ${end(`Order ${esc(c.name)} · ${money(c.price)}`, '#buy')}
-<div class="s-bar"><span><b id="s-bar-p">${money(c.price)}</b><small>${esc(c.name)}</small></span><a class="e-pill" href="#buy" data-base="${c.price}" data-short="1">Order · ${money(c.price)}</a></div>
+<div class="s-bar"><span><b id="s-bar-p">${money(c.price)}</b><small>${esc(c.name)}</small></span><a class="e-pill" href="#buy">Order now</a></div>
+<script>(function(){var base=${c.price},a=document.getElementById('s-add'),r=document.querySelectorAll('input[name=s-col]'),b=document.querySelector('.s-pd-btn');function go(){var t=base;r.forEach(function(x){if(x.checked)t+=+x.value;x.parentNode.classList.toggle('on',x.checked)});if(a&&a.checked)t+=129;document.getElementById('s-total').textContent='$'+t;document.getElementById('s-bar-p').textContent='$'+t;b.textContent='Order '+b.dataset.name+' · $'+t}r.forEach(function(x){x.addEventListener('change',go)});if(a)a.addEventListener('change',go);go()})();</script>
 </main>`;
       write(`range/${c.slug}.html`, c.name, main);
     }

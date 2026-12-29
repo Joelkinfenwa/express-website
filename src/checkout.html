@@ -73,6 +73,11 @@ body>div,body>div *{font-family:'Geist',system-ui,-apple-system,'Segoe UI',sans-
 .co-foot p{margin:0}
 @media (max-width:920px){.co-wrap{grid-template-columns:1fr;gap:20px}.co-sum{position:static;order:-1;padding:22px}.co-inc{display:none}#co-total{font-size:34px!important}.co-steps span{display:none}.co-steps li.is-now span{display:inline}}
 @media (max-width:560px){#co-form>div,#co-form>.co-third{grid-column:1/-1}#co-form fieldset{grid-template-columns:1fr}.co-head .co-safe{display:none}}
+.co-side{display:flex;flex-direction:column;gap:20px;position:sticky;top:20px;max-height:calc(100vh - 40px);overflow:auto;scrollbar-width:none}
+.co-side .co-sum{position:static}
+.co-side-qa .of-card{padding:22px 24px;border-radius:24px}.co-side-qa .of-card h2{font-size:18px}.co-side-qa .of-qa summary{font-size:15.5px;padding:14px 2px}.co-side-qa .of-qa p{font-size:14.5px}
+.co-main-qa{display:none}
+@media (max-width:920px){.co-side{position:static;order:-1;max-height:none;overflow:visible}.co-side-qa{display:none}.co-main-qa{display:block}}
 </style>
 <!--analytics-->
 </head>
@@ -112,9 +117,9 @@ body>div,body>div *{font-family:'Geist',system-ui,-apple-system,'Segoe UI',sans-
 <ul class="co-trust"><li>Secure payment by Stripe</li><li>Full refund if we cannot arrange your collection</li><li>Doctor-reviewed report</li></ul>
 <span style="font-size: 13px; color: #5A645E; text-align: center"> By continuing you agree to our <a href="/terms-of-service" style="text-decoration: underline">terms</a> and <a href="/refund-policy" style="text-decoration: underline">refund policy</a>.</span>
 </form>
-<!--@ORDER_QA-->
+<div class="co-main-qa"><!--@ORDER_QA--></div>
 </div>
-<aside aria-label="Order summary" class="co-sum">
+<div class="co-side"><aside aria-label="Order summary" class="co-sum">
 <h2>Your order</h2>
 <ul id="co-lines" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column"></ul>
 <div style="display: flex; justify-content: space-between; align-items: flex-end"><span style="font-weight: 600; color: #C5D1CA">Total today</span><span id="co-total">$0</span></div>
@@ -127,6 +132,7 @@ body>div,body>div *{font-family:'Geist',system-ui,-apple-system,'Segoe UI',sans-
 </ul>
 <a id="co-edit" href="/tests" style="font-weight: 600; text-decoration: underline; font-size: 14px">Change order</a>
 </aside>
+<div class="co-side-qa"><!--@ORDER_QA--></div></div>
 </section>
 </main>
 <footer class="co-foot">
