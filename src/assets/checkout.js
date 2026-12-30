@@ -11,6 +11,12 @@
   var order = { type: params.get('panel') ? 'panel' : 'builder', panel: params.get('panel') || '', tests: (params.get('add') || '').split(',').filter(Boolean) };
   var offer = params.get('offer') || '';
   var extra = params.get('extra') || '';
+  // Welcome offer: the personal code from joining the email list, kept on this device or carried in an email link
+  // (?welcome=CODE). Never with another offer or an add-on to a paid order. The server checks it again.
+  var wo = null;
+  try { wo = JSON.parse(localStorage.getItem('ep-wo-code') || 'null'); } catch (e) {}
+  if (params.get('welcome')) wo = wo && wo.code === params.get('welcome') ? wo : { code: params.get('welcome') };
+  if (wo && wo.until && wo.until < Date.now()) wo = null;
   var addTo = /^\d{4,8}$/.test(params.get('addto') || '') ? params.get('addto') : '';
   var cat = null, cov = null;
   function pct() { return offer === 'quiz10' && cat && cat.quizDiscount ? cat.quizDiscount : 0; }
@@ -18,6 +24,13 @@
   var NOW_OFF = 25, NOW_MIN = 200, nowX = Number(params.get('x') || 0), nowS = params.get('s') || '';
   function nowOff(sub) { return offer === 'now' && nowX > Date.now() && sub >= NOW_MIN ? NOW_OFF : 0; }
   function nowNote() { return '$' + NOW_OFF + ' offer applied. Ends at ' + new Date(nowX).toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' }) + '.'; }
+  // ?offer=quiz only means the visitor came from the quiz unless the free home visit is switched on
+  function other() { return offer === 'quiz' && !homeIncluded() ? '' : offer; }
+  // A code from an email link says nothing about itself, so it takes today's offer until the server has checked it
+  function woTerms() { return wo.pct == null ? { pct: cat.welcome.pct || 0, bonus: cat.welcome.amount || 0 } : { pct: wo.pct, bonus: wo.bonus || 0 }; }
+  function woUse(sub) { return !other() && !addTo && wo && cat && cat.welcome && (wo.pct || wo.bonus || wo.pct == null) && sub >= (wo.min || cat.welcome.min) ? woTerms() : null; }
+  function woOff(ls) { var w = woUse(ls.reduce(function (a, l) { return a + l[1]; }, 0)); if (!w) return 0;
+    return ls.reduce(function (a, l) { return a + Math.round(l[1] * 100) - Math.round(Math.round(l[1] * 100) * (100 - w.pct) / 100); }, 0) / 100 + w.bonus; }
   function homeIncluded() { var p = cat && cat.panels[order.panel]; return offer === 'quiz' && !!p && !!cat.quizHomeFrom && p.price >= cat.quizHomeFrom && !!cat.homeVisit; }
   var radios = form.querySelectorAll('input[name="collect"]');
   if (params.get('home') === '1') radios[1].checked = true;
@@ -37,6 +50,8 @@
       chosen.forEach(function (a) { out.push([a.title, a.price, addOn ? 'Added to order #' + addTo + '. Use the email from that order.' : '']); });
     }
     if (order.type === 'panel' && out.length && extra && cat.extras && cat.extras[extra]) out.push([cat.extras[extra].title, cat.extras[extra].price, 'Same collection, same report']);
+    var wOff = woOff(out);
+    if (wOff) out.push(['Welcome offer', -wOff, woTerms().pct ? woTerms().pct + '% off your tests' + (wo.bonus ? ', and ' + fmt.format(wo.bonus) + ' for joining texts' : '') : 'For your first order']);
     if (out.length && home() && cat.homeVisit) out.push(homeIncluded() ? ['Home visit', 0, 'Included with your quiz offer'] : ['Home visit', cat.homeVisit.price]);
     return out;
   }
@@ -50,6 +65,8 @@
       ul.appendChild(li);
     });
     $('co-total').textContent = fmt.format(ls.reduce(function (a, l) { return a + l[1]; }, 0));
+    codeBox();
+    var cut = ls.filter(function (l) { return l[1] < 0; })[0], sumB = document.querySelector('#co-sumt b'); if (sumB) sumB.textContent = 'Order summary' + (cut ? ', ' + fmt.format(-cut[1]) + ' off' : '');
     var totTxt = $('co-total').textContent; setBtn();
     if ($('co-bar-total')) $('co-bar-total').textContent = totTxt; if ($('co-sumt-total')) $('co-sumt-total').textContent = totTxt;
     $('co-edit').href = order.type === 'panel' ? (cat && cat.panels[order.panel] && cat.panels[order.panel].url) || '/tests/' + encodeURIComponent(order.panel) : '/tests?add=' + order.tests.join(',') + '#build';
@@ -57,6 +74,34 @@
     if (cat && cat.homeVisit) $('co-home-fee').textContent = homeIncluded() ? 'A registered nurse comes to you, included with your quiz offer' : 'A registered nurse comes to you, +' + fmt.format(cat.homeVisit.price);
     if (cat && !ls.length) { $('co-status').setAttribute('data-state', 'error'); $('co-status').textContent = 'Your order is empty. Choose a panel or build your own test first.'; $('co-submit').disabled = true; }
     coverage();
+  }
+  // Order summary: what the code is doing, or a place to type one
+  function codeBox() {
+    var box = $('co-code'); if (!box || !cat) return;
+    box.hidden = !cat.welcome || !!other() || !!addTo; if (box.hidden) return;
+    var ls = lines(), used = ls.some(function (l) { return l[1] < 0; }), sub = ls.reduce(function (a, l) { return a + (l[0] === 'Home visit' || l[1] < 0 ? 0 : l[1]); }, 0);
+    box.textContent = '';
+    if (wo) {
+      var t = document.createElement('span'), x = document.createElement('button');
+      t.textContent = used ? 'Code ' + wo.code + (wo.email ? ' for ' + wo.email : '') + '. ' : 'Your welcome code works when your tests total ' + fmt.format(wo.min || cat.welcome.min) + ' or more. These total ' + fmt.format(sub) + '. ';
+      x.type = 'button'; x.className = 'co-x'; x.textContent = 'Remove code'; x.addEventListener('click', function () { wo = null; try { localStorage.removeItem('ep-wo-code'); } catch (e) {} render(); });
+      box.appendChild(t); if (used) box.appendChild(x); return;
+    }
+    box.innerHTML = '<details><summary>Have a welcome code?</summary><div class="co-code-row"><label class="sr-only" for="co-wo">Welcome code</label><input id="co-wo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EP-"><button type="button">Apply</button></div><p role="status" aria-live="polite"></p></details>';
+    var say = box.querySelector('p'), inp = $('co-wo');
+    var go = function () {
+      var mail = $('co-email').value.trim();
+      if (!inp.value.trim()) { inp.focus(); return; }
+      if (!mail) { say.textContent = 'Enter your email in the form first. The code belongs to the address you joined with.'; return; }
+      say.textContent = 'Checking…';
+      fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'check', email: mail, code: inp.value }) })
+        .then(function (r) { return r.json(); }).then(function (j) {
+          if (!j.ok) { say.textContent = j.error || 'That code did not work.'; return; }
+          wo = { code: j.code, pct: j.pct, bonus: j.bonus, min: j.min, until: j.until, email: mail }; try { localStorage.setItem('ep-wo-code', JSON.stringify(wo)); } catch (e) {} render();
+        }).catch(function () { say.textContent = 'We could not check that code. Please try again.'; });
+    };
+    box.querySelector('button').addEventListener('click', go);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   }
   function coverage() {
     var out = $('co-cover'), pc = $('co-postcode').value.replace(/\D/g, '');
@@ -194,7 +239,7 @@
     if (!coverage()) { $('co-postcode').focus(); return; }
     var f = new FormData(form), patient = {};
     ['firstName', 'lastName', 'dob', 'sex', 'email', 'phone', 'address', 'suburb', 'state', 'postcode'].forEach(function (k) { patient[k] = String(f.get(k) || ''); });
-    var body = { type: order.type, panel: order.panel, extra: order.type === 'panel' ? extra : '', tests: order.tests, home: home(), offer: offer, addto: addTo, patient: patient, preferredDate: home() ? f.get('preferredDate') : '', preferredTime: home() ? f.get('preferredTime') : '', notes: f.get('notes'), src: (window.epSrc ? window.epSrc() : '') + (function () { try { var g = localStorage.getItem('ep-pd'); return g ? ' | per-day line ' + (g === 'a' ? 'shown' : 'not shown') : ''; } catch (e) { return ''; } })(), x: offer === 'now' ? nowX : undefined, s: offer === 'now' ? nowS : undefined };
+    var body = { type: order.type, panel: order.panel, extra: order.type === 'panel' ? extra : '', tests: order.tests, home: home(), offer: lines().some(function (l) { return l[1] < 0; }) ? 'welcome' : offer, welcome: wo ? wo.code : '', addto: addTo, patient: patient, preferredDate: home() ? f.get('preferredDate') : '', preferredTime: home() ? f.get('preferredTime') : '', notes: f.get('notes'), marketing: f.get('marketing') === 'yes', texts: f.get('texts') === 'yes', src: (window.epSrc ? window.epSrc() : '') + (function () { try { var g = localStorage.getItem('ep-pd'); return g ? ' | per-day line ' + (g === 'a' ? 'shown' : 'not shown') : ''; } catch (e) { return ''; } })() + (function () { try { var g = localStorage.getItem('ep-wo-group'); return g ? ' | welcome ' + (g === 'a' ? 'shown' : 'held back') : ''; } catch (e) { return ''; } })(), x: offer === 'now' ? nowX : undefined, s: offer === 'now' ? nowS : undefined };
     busy = true; btn.disabled = true; setBtn(); status.removeAttribute('data-state'); status.textContent = '';
     if (window.epStep) window.epStep('7 Details entered, sent to payment', {}, 'AddPaymentInfo', { value: lines().reduce(function (a, l) { return a + l[1]; }, 0), currency: 'AUD' });
     if (window.epTrack) window.epTrack('begin_checkout', { currency: 'AUD', value: lines().reduce(function (a, l) { return a + l[1]; }, 0) });
@@ -203,6 +248,7 @@
       .then(function (x) {
         if (x.ok && x.j.url) { location.href = x.j.url; return; }
         if (x.j.code === 'offer_ended') { offer = ''; render(); }
+        if (/^welcome_/.test(x.j.code || '')) { offer = ''; if (x.j.code !== 'welcome_email') { wo = null; try { localStorage.removeItem('ep-wo-code'); } catch (e) {} } render(); }
         throw new Error(x.j.error || 'Checkout failed');
       })
       .catch(function (err) {

@@ -5,6 +5,9 @@ import PRICES from '../lib/price-index.mjs';
 import { stripe } from '../lib/stripe.js';
 import { findOrder } from '../lib/original-order.js';
 import { NOW_OFF, NOW_MIN, valid as nowOfferValid } from '../lib/now-offer.js';
+import { klaviyoEvent, klaviyoSubscribe, klaviyoTexts, klaviyoReady } from '../lib/klaviyo.js';
+import { apply as applyWelcome, firstOrderOnly, auMobile, WORDING } from '../lib/welcome.js';
+import { resumeUrl } from '../lib/resume-link.js';
 
 const ALLOWED_ORIGIN = /^https:\/\/((www\.)?expresspathology\.com\.au|[a-z0-9-]+\.vercel\.app)$|^http:\/\/localhost(:\d+)?$/;
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT'];
@@ -104,6 +107,16 @@ export default async function handler(req, res) {
   } else {
     add(`Home visit with your doctor's request form (${where})`, PRICES.ownForm[where], 'A registered nurse collects at your home or workplace.');
   }
+  // Welcome offer: a personal code from the email list, on the tests only and before the nurse visit is added.
+  // One offer per order: the quiz, result page and welcome offers are the same field, so they cannot stack.
+  if (offer === 'welcome' && !addTo) {
+    const r = await applyWelcome(str(body.welcome, 20), p.email, items);
+    if (r.error) return res.status(400).json(r);
+    items.splice(0, items.length, ...r.items.map((i) => ({ ...i, description: [i.description, `Welcome offer applied.`].filter(Boolean).join(' ') })));
+    offerNote = r.w.pct ? `Welcome offer: ${r.w.pct}% off tests${r.w.bonus ? ` and $${r.w.bonus} for texts` : ''}` : `Welcome offer: $${r.w.bonus} off`;
+  }
+  // Once the welcome offer is on, the quiz's percentage is for a first order too
+  if (PRICES.welcome && PRICES.welcome.on && /^Quiz offer: \d+% off/.test(offerNote)) { const used = await firstOrderOnly(p.email); if (used) return res.status(400).json(used); }
   if (home && type !== 'own-form' && offerNote !== 'Quiz offer: home visit included') {
     if (PRICES.homeVisit == null) return res.status(400).json({ error: 'Home visits are not available online right now. Please contact us.' });
     add('Home visit', PRICES.homeVisit, 'A registered nurse collects at your home or workplace.');
@@ -125,6 +138,11 @@ export default async function handler(req, res) {
   if (addExtra) metadata.extra = addExtra;
   if (offerNote) metadata.offer = offerNote;
   if (addTo) metadata.addto = addTo;
+  // Ticked the optional email box at checkout. Without it, no marketing email is ever sent.
+  const emailOk = body.marketing === true;
+  if (emailOk) metadata.marketing = 'yes';
+  const textMobile = body.texts === true ? auMobile(p.phone) : null; // ticked the separate box for texts
+  if (textMobile) metadata.marketing_texts = 'yes';
   if (type === 'builder') {
     const slugs = Object.keys(PRICES.addons).filter((s) => items.some((i) => i.name === PRICES.addons[s].title));
     let chunk = '', n = 1;
@@ -150,6 +168,19 @@ export default async function handler(req, res) {
       metadata,
       payment_intent_data: { description: `Express Pathology ${reference}`, metadata: { reference, order_type: type } }
     });
+    if (emailOk && klaviyoReady()) {
+      // Reopens this order from an email. The email platform is not told what is in it.
+      const h = home ? '&home=1' : '';
+      const path = type === 'panel' ? `/checkout?panel=${encodeURIComponent(str(body.panel, 80))}${h}${offer === 'quiz' || offer === 'quiz10' ? '&offer=' + offer : ''}`
+        : type === 'builder' ? `/checkout?add=${Object.keys(PRICES.addons).filter((x) => Array.isArray(body.tests) && body.tests.includes(x)).join(',')}${h}${addTo ? '&addto=' + addTo : ''}` : '/tests';
+      const site = (process.env.SITE_URL || 'https://expresspathology.com.au').replace(/\/$/, '');
+      const r = await Promise.allSettled([
+        klaviyoSubscribe(p.email, 'Website checkout'),
+        klaviyoEvent('Started Checkout', { email: p.email, firstName: p.firstName }, { reference, resume_url: resumeUrl(site, path) }, undefined, 'start-' + reference)
+      ]);
+      r.filter((x) => x.status === 'rejected').forEach((x) => console.error('klaviyo checkout failed:', x.reason && x.reason.message));
+    }
+    if (textMobile) await klaviyoTexts(p.email, textMobile, 'Website checkout', WORDING).catch((e) => console.error('klaviyo texts failed:', e.message));
     return res.status(200).json({ url: session.url, reference });
   } catch (e) {
     console.error('checkout failed:', e.message);

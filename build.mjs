@@ -13,7 +13,7 @@ const ROOT = new URL('.', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
 const OUT = join(ROOT, 'dist');
 const config = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));
-const OPTIONAL = new Set(['abn', 'supportHours', 'shopifyStoreDomain', 'shopifyStorefrontToken', 'shopifyTestsCollection', 'shopifyHomeVisitVariantId', 'gaMeasurementId', 'googleAdsId', 'googleAdsLabels', 'metaPixelId', 'quizHomeVisitIncludedFrom', 'quizDiscountPercent', 'googleSiteVerification']);
+const OPTIONAL = new Set(['abn', 'supportHours', 'shopifyStoreDomain', 'shopifyStorefrontToken', 'shopifyTestsCollection', 'shopifyHomeVisitVariantId', 'gaMeasurementId', 'googleAdsId', 'googleAdsLabels', 'metaPixelId', 'quizHomeVisitIncludedFrom', 'quizDiscountPercent', 'googleSiteVerification', 'welcomeMobileBonus', 'quizFirst']);
 
 // Environment variables override the file (useful in Vercel: SITE_<KEY>).
 for (const k of Object.keys(config)) {
@@ -63,6 +63,34 @@ const pages = [];
 const posNum = (v) => { const n = Number(String(v == null ? '' : v).replace(/[^0-9.]/g, '')); return n > 0 ? n : null; };
 const QUIZ_HOME_FROM = posNum(config.quizHomeVisitIncludedFrom);
 const QUIZ_DISCOUNT = (() => { const n = posNum(config.quizDiscountPercent); return n && n < 100 ? n : null; })();
+
+// Email sign-ups and the welcome offer (site.config.json "welcome..."). The sign-up parts appear only when
+// signUpForms is on and the Klaviyo settings are present in Vercel, so a form is never shown that could not record anybody.
+config.signups = /^on$/i.test(config.signUpForms) && process.env.KLAVIYO_PRIVATE_KEY && process.env.KLAVIYO_LIST_ID ? 'yes' : '';
+const WELCOME = { on: !!config.signups && /^on$/i.test(config.welcomeOffer), amount: Math.min(31, posNum(config.welcomeAmount) || 0), pct: posNum(config.welcomeAmount) ? 0 : Math.min(31, posNum(config.welcomePercent) || 10), min: posNum(config.welcomeMinimum) || 0, days: posNum(config.welcomeDays) || 30, bonus: posNum(config.welcomeAmount) ? 0 : posNum(config.welcomeMobileBonus) || 0 };
+config.quizFirst = WELCOME.on ? ', on your first order from this website' : '';
+const WELCOME_OFF = WELCOME.amount ? `$${WELCOME.amount}` : `${WELCOME.pct}%`;
+// The question in the pop-up: each answer leads to one test and one photo (src/assets/img/offer). Answers stay in the browser.
+const WELCOME_ASK = [['energy', 'Energy and tiredness', 'tiredness-test'], ['women', 'Women\u2019s hormones', 'female-hormone-test'], ['men', 'Men\u2019s hormones', 'male-hormone-test'], ['heart', 'Heart health', 'heart-health-test'], ['training', 'Training and recovery', 'sports-performance-test'], ['check', 'An overall check', 'advanced-health-check']];
+const WELCOME_PHOTO = { general: 'check', men: 'men', women: 'women', energy: 'energy' };
+function welcomeTest(slug, k, label) { const r = RANGE_ITEM[slug]; return r && r.price >= WELCOME.min ? { k, l: label, t: r.name, p: r.price, d: r.lead, u: `/range/${slug}` } : null; }
+// On the page of a test that qualifies, the pop-up is about that test and skips the question
+function welcomeHere(path) {
+  const slug = (path.match(/^\/range\/([\w-]+)$/) || [])[1], area = slug && RANGE.find((d) => d.items.some((c) => c.slug === slug));
+  const own = WELCOME_ASK.find((a) => a[2] === slug);
+  return area && WELCOME_PHOTO[area.id] ? welcomeTest(slug, own ? own[0] : WELCOME_PHOTO[area.id]) : null;
+}
+// The pop-up runs on pages where people choose a test. It stays off the sexual health pages, checkout, bookings,
+// the quiz, clinic and partner pages, and anything about an order or an account.
+const POPUP_ON = /^\/?$|^\/(blood-test-prices|home-blood-test|collection-centres|about)$|^\/(tests|range|blood-tests|guides|mobile-blood-collection)(\/|$)/;
+const POPUP_OFF = /sti|sexual-health/;
+function signupTag(html) {
+  const path = (html.match(/<link rel="canonical" href="https?:\/\/[^/"]+([^"]*)"/) || [])[1];
+  if (!config.signups || path == null) return '';
+  const o = { popup: WELCOME.on && POPUP_ON.test(path) && !POPUP_OFF.test(path), guide: /^\/guides\//.test(path), offer: WELCOME.on ? { amount: WELCOME.amount, pct: WELCOME.pct, min: WELCOME.min, days: WELCOME.days, bonus: WELCOME.bonus } : null, share: Number(config.welcomeShare) || 100, mobile: /^on$/i.test(config.welcomeMobile) };
+  if (o.popup) { o.ask = WELCOME_ASK.map(([k, l, t]) => welcomeTest(t, k, l)).filter(Boolean); const here = welcomeHere(path); if (here) o.here = here; }
+  return `<script src="/assets/signup.js?v=${ASSET_VER}" defer data-signup='${JSON.stringify(o).replace(/'/g, '&#39;')}'></script>\n`;
+}
 
 // Version asset URLs so browsers pick up new CSS/JS straight after a deploy
 const ASSET_VER = Date.now().toString(36);
@@ -673,6 +701,7 @@ ${byState.map(([st, l]) => `<div style="display: flex; flex-direction: column; g
     homeVisit: catalog.homeVisit ? catalog.homeVisit.price : null,
     // Quiz funnel offers (site.config.json). null = off
     quizHomeFrom: QUIZ_HOME_FROM, quizDiscount: QUIZ_DISCOUNT,
+    welcome: WELCOME,
     ownForm: { metro: fee(config.metroFee), regional: fee(config.regionalFee) },
     metro: cov.metro || [], regional: cov.regional || [],
     // Metro postcodes within 40 km of a base: outside the listed area these pay the metro fee, all others regional (payment is always taken)
@@ -797,6 +826,12 @@ ${SEO.guide(tp)}<section style="max-width: 1320px; margin: 0 auto; padding: 88px
 <div class="prose">${html}</div>
 </section>`);
   }
+  // Terms of the welcome offer: linked from the pop-up, not listed in the sitemap, built only with the sign-up forms
+  if (config.signups) { render('/welcome-offer', 'Welcome offer terms', 'Terms of the Express Pathology welcome offer for people who join our email list.', `<section style="max-width: 820px; margin: 0 auto; padding: 32px 24px 96px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="${H1}">Welcome offer terms</h1>
+<div class="prose">${readFileSync(join(ROOT, 'data/policies/welcome-offer.html'), 'utf8').replace(/{{welcomeOff}}/g, WELCOME_OFF)}</div>
+</section>`);
+  pages.pop(); }
   const states = [['NSW', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['VIC', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['QLD', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['ACT', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['SA', 'https://www.clinicallabs.com.au/location', 'Australian Clinical Labs'], ['WA', 'https://www.clinicallabs.com.au/location', 'Australian Clinical Labs'], ['NT', 'https://www.clinicallabs.com.au/location', 'Australian Clinical Labs']];
   render('/collection-centres', 'Collection centres', 'Find a NATA-accredited partner pathology collection centre near you in any Australian state or territory.', `<section style="max-width: 1100px; margin: 0 auto; padding: 32px 24px 96px; display: flex; flex-direction: column; gap: 28px">
 <span style="font-size: 14px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #A4502E">Walk-in collection</span>
@@ -876,7 +911,7 @@ if (!(cov.metro || []).length) console.warn('Note: data/coverage.json has no pos
   const slugB = (x) => String(x).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   writeFileSync(join(OUT, 'assets/catalog.json'), JSON.stringify({
     addons: catalog.addons.map((a) => ({ ...a, slug: slugB(a.title) })), homeVisit: catalog.homeVisit, base: catalog.base,
-    quizHomeFrom: QUIZ_HOME_FROM, quizDiscount: QUIZ_DISCOUNT,
+    quizHomeFrom: QUIZ_HOME_FROM, quizDiscount: QUIZ_DISCOUNT, welcome: config.signups ? { on: WELCOME.on, amount: WELCOME.amount, pct: WELCOME.pct, min: WELCOME.min } : null,
     panels: { ...Object.fromEntries(catalog.tests.filter((t) => t.centreVariant).map((t) => [t.handle, { title: t.title, price: t.price, count: displayNames(t).length }])),
       ...Object.fromEntries(RANGE.flatMap((d) => d.items.map((c) => [c.slug, { title: c.name, price: c.price, count: c.count || (c.slug === 'sports-performance-test' ? 20 : LINES[c.slug].length), url: c.url || '/range/' + c.slug }]))) },
     extras: Object.fromEntries(Object.entries(EXTRAS).map(([k, v]) => [k, { title: v.title, price: v.price }]))
@@ -1049,3 +1084,16 @@ ${guidesJ.map((g) => `- [${g.title}](${site}/guides/${g.slug}): ${g.description}
 `);
 }
 console.log(`Built ${pages.length} pages into dist/`);
+
+// ---------- Email sign-ups and welcome offer: added last, to every finished page with the standard footer ----------
+if (config.signups) {
+  const each = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((f) => {
+    const p = join(dir, f.name);
+    if (f.isDirectory()) return each(p);
+    if (!f.name.endsWith('.html')) return;
+    const html = readFileSync(p, 'utf8');
+    if (html.includes('class="site-footer"')) writeFileSync(p, html.replace(/<\/body>(?![\s\S]*<\/body>)/, (m) => signupTag(html) + m));
+  });
+  each(OUT);
+  console.log(`Sign-ups on. Welcome offer: ${WELCOME.on ? `${WELCOME_OFF} off from $${WELCOME.min}, shown to ${config.welcomeShare}% of visitors` : 'off'}`);
+}
