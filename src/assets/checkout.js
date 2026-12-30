@@ -50,6 +50,8 @@
       ul.appendChild(li);
     });
     $('co-total').textContent = fmt.format(ls.reduce(function (a, l) { return a + l[1]; }, 0));
+    var totTxt = $('co-total').textContent; setBtn();
+    if ($('co-bar-total')) $('co-bar-total').textContent = totTxt; if ($('co-sumt-total')) $('co-sumt-total').textContent = totTxt;
     $('co-edit').href = order.type === 'panel' ? (cat && cat.panels[order.panel] && cat.panels[order.panel].url) || '/tests/' + encodeURIComponent(order.panel) : '/tests?add=' + order.tests.join(',') + '#build';
     $('co-visit').hidden = !home();
     if (cat && cat.homeVisit) $('co-home-fee').textContent = homeIncluded() ? 'A registered nurse comes to you, included with your quiz offer' : 'A registered nurse comes to you, +' + fmt.format(cat.homeVisit.price);
@@ -84,15 +86,116 @@
     $('co-status').setAttribute('data-state', 'error'); $('co-status').textContent = 'We could not load your order. Please refresh the page.';
   });
 
+
+  // ---------- Conversion pass: fewer taps, clear errors, nothing retyped ----------
+  var busy = false;
+  function setBtn() { var t = $('co-submit-t'); if (!t) return; var tot = $('co-total').textContent; t.textContent = busy ? 'Opening secure payment…' : 'Continue to payment' + (tot && tot !== '$0' ? ' · ' + tot : ''); }
+  function wrap(el) { return el.closest('.co-f') || el.parentNode; }
+  function mark(el, msg) {
+    var w = wrap(el), e = w.querySelector('.co-err');
+    w.classList.toggle('is-bad', !!msg); w.classList.toggle('is-ok', !msg && !!String(el.value || '').trim() && el.type !== 'radio' && el.type !== 'hidden');
+    if (msg) { if (!e) { e = document.createElement('p'); e.className = 'co-err'; e.setAttribute('role', 'alert'); w.appendChild(e); } e.textContent = msg; } else if (e) e.remove();
+    return !msg;
+  }
+  // Date of birth: three number boxes that move on by themselves and fill the hidden ISO date the server expects
+  var dd = $('co-dd'), mm = $('co-mm'), yy = $('co-yyyy'), dob = $('co-dob');
+  function dobValue() {
+    var d = +dd.value, m = +mm.value, y = +yy.value;
+    if (!dd.value || !mm.value || yy.value.length !== 4) return '';
+    var t = new Date(y, m - 1, d);
+    if (t.getFullYear() !== y || t.getMonth() !== m - 1 || t.getDate() !== d || y < 1900 || t > new Date()) return '';
+    return y + '-' + ('0' + m).slice(-2) + '-' + ('0' + d).slice(-2);
+  }
+  function dobCheck(show) { dob.value = dobValue(); var all = dd.value && mm.value && yy.value.length === 4; if (!show && !all) return false; return mark(dd, dob.value ? '' : 'Enter your date of birth as day, month and year, for example 14 03 1988.'); }
+  [dd, mm, yy].forEach(function (el, i, arr) {
+    el.addEventListener('input', function () {
+      el.value = el.value.replace(/\D/g, '');
+      if (i < 2 && (el.value.length === 2 || (el.value.length === 1 && +el.value > (i === 0 ? 3 : 1)))) arr[i + 1].focus();
+      dobCheck(false); save();
+    });
+    el.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !el.value && i > 0) arr[i - 1].focus(); });
+    el.addEventListener('blur', function () { setTimeout(function () { if (arr.indexOf(document.activeElement) === -1 && (dd.value || mm.value || yy.value)) dobCheck(true); }, 0); });
+  });
+  // State filled in from the postcode (left alone once the customer picks one)
+  var stateSel = $('co-state'), stateAuto = true;
+  stateSel.addEventListener('change', function () { stateAuto = !stateSel.value; });
+  function stateFor(pc) { var n = +pc; if (pc.length !== 4) return '';
+    if ((n >= 200 && n <= 299) || (n >= 2600 && n <= 2618) || (n >= 2900 && n <= 2920)) return 'ACT';
+    if ((n >= 1000 && n <= 2599) || (n >= 2619 && n <= 2899) || (n >= 2921 && n <= 2999)) return 'NSW';
+    if ((n >= 3000 && n <= 3999) || (n >= 8000 && n <= 8999)) return 'VIC';
+    if ((n >= 4000 && n <= 4999) || (n >= 9000 && n <= 9999)) return 'QLD';
+    if (n >= 5000 && n <= 5999) return 'SA'; if (n >= 6000 && n <= 6999) return 'WA'; if (n >= 7000 && n <= 7999) return 'TAS'; if (n >= 800 && n <= 999) return 'NT'; return ''; }
+  $('co-postcode').addEventListener('input', function () { var pc = this.value = this.value.replace(/\D/g, '').slice(0, 4); var st = stateFor(pc); if (st && (stateAuto || !stateSel.value)) { stateSel.value = st; stateAuto = true; mark(stateSel, ''); } });
+  // Email: catch the common slips before they cost a request form
+  var FIX = { 'gmial.com': 'gmail.com', 'gmai.com': 'gmail.com', 'gmal.com': 'gmail.com', 'gnail.com': 'gmail.com', 'gmail.co': 'gmail.com', 'gmail.con': 'gmail.com', 'gmail.cmo': 'gmail.com', 'gmail.com.au': 'gmail.com', 'hotmial.com': 'hotmail.com', 'hotmai.com': 'hotmail.com', 'hotmail.con': 'hotmail.com', 'hotmail.co': 'hotmail.com', 'outlok.com': 'outlook.com', 'outlook.con': 'outlook.com', 'outloo.com': 'outlook.com', 'yahho.com': 'yahoo.com', 'yaho.com': 'yahoo.com', 'yahoo.con': 'yahoo.com', 'icloud.con': 'icloud.com', 'iclod.com': 'icloud.com', 'icloud.co': 'icloud.com', 'bigpond.con': 'bigpond.com', 'bigpon.com': 'bigpond.com', 'live.con': 'live.com', 'live.com.ua': 'live.com.au' };
+  function emailHint() {
+    var el = $('co-email'), w = wrap(el), h = w.querySelector('.co-hint'), v = el.value.trim(), at = v.lastIndexOf('@'), dom = at > 0 ? v.slice(at + 1).toLowerCase() : '', fix = FIX[dom];
+    if (h) h.remove(); if (!fix) return;
+    h = document.createElement('p'); h.className = 'co-hint'; h.appendChild(document.createTextNode('Did you mean '));
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = v.slice(0, at + 1) + fix; h.appendChild(b); h.appendChild(document.createTextNode('?'));
+    b.addEventListener('click', function () { el.value = b.textContent; h.remove(); check(el, true); save(); }); w.appendChild(h);
+  }
+  // One rule per field, shown under the field when the customer leaves it
+  function check(el, show) {
+    var v = String(el.value || '').trim(), msg = '';
+    if (el.id === 'co-first') msg = v ? '' : 'Enter your first name.';
+    else if (el.id === 'co-last') msg = v ? '' : 'Enter your last name.';
+    else if (el.id === 'co-email') { msg = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? '' : 'Enter a valid email address. Your request form is sent here.'; emailHint(); }
+    else if (el.id === 'co-phone') { var n = v.replace(/\D/g, ''); msg = n.length >= 8 && n.length <= 15 ? '' : 'Enter a mobile number we can reach you on.'; }
+    else if (el.id === 'co-address') msg = v.length >= 4 ? '' : 'Enter your street address.';
+    else if (el.id === 'co-suburb') msg = v ? '' : 'Enter your suburb.';
+    else if (el.id === 'co-postcode') msg = /^\d{4}$/.test(v) ? '' : 'Enter a 4-digit postcode.';
+    else if (el.id === 'co-state') msg = v ? '' : 'Select your state.';
+    else return true;
+    if (!show && msg) return false;
+    return mark(el, msg);
+  }
+  var FIELDS = ['co-first', 'co-last', 'co-email', 'co-phone', 'co-address', 'co-suburb', 'co-postcode', 'co-state'].map($);
+  FIELDS.forEach(function (el) {
+    el.addEventListener('blur', function () { if (String(el.value || '').trim()) check(el, true); });
+    el.addEventListener('input', function () { if (wrap(el).classList.contains('is-bad')) check(el, true); save(); });
+    el.addEventListener('change', save);
+  });
+  var sexRadios = form.querySelectorAll('input[name="sex"]');
+  function sexCheck() { var ok = !!form.querySelector('input[name="sex"]:checked'); return mark($('co-sex'), ok ? '' : 'Select the sex shown on your Medicare card or ID.'); }
+  Array.prototype.forEach.call(sexRadios, function (r) { r.addEventListener('change', function () { sexCheck(); save(); }); });
+  function validateAll() {
+    var first = null, ok = true;
+    FIELDS.slice(0, 2).forEach(function (el) { if (!check(el, true)) { ok = false; first = first || el; } });
+    if (!dobCheck(true)) { ok = false; first = first || dd; }
+    if (!sexCheck()) { ok = false; first = first || sexRadios[0]; }
+    FIELDS.slice(2).forEach(function (el) { if (!check(el, true)) { ok = false; first = first || el; } });
+    if (first) { var w = wrap(first), y = w.getBoundingClientRect().top + window.pageYOffset - 110; window.scrollTo({ top: y, behavior: 'smooth' }); setTimeout(function () { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }, 350); }
+    return ok;
+  }
+  // Details survive a refresh or a trip back from the payment page (kept in this tab only)
+  var KEY = 'ep-co-details';
+  function save() { try { var o = {}; FIELDS.forEach(function (el) { o[el.id] = el.value; }); o.dd = dd.value; o.mm = mm.value; o.yy = yy.value; var sx = form.querySelector('input[name="sex"]:checked'); o.sex = sx ? sx.value : ''; o.notes = $('co-notes').value; sessionStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} }
+  (function restore() { try { var o = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (!o) return;
+    FIELDS.forEach(function (el) { if (o[el.id] && !el.value) el.value = o[el.id]; }); if (o.dd) dd.value = o.dd; if (o.mm) mm.value = o.mm; if (o.yy) yy.value = o.yy; dob.value = dobValue();
+    Array.prototype.forEach.call(sexRadios, function (r) { if (r.value === o.sex) r.checked = true; });
+    if (o.notes) { $('co-notes').value = o.notes; $('co-note-b').hidden = false; $('co-note-t').hidden = true; }
+    stateAuto = !stateSel.value; } catch (e) {} })();
+  $('co-notes').addEventListener('input', save);
+  // Optional note, phone summary bar and phone pay bar
+  $('co-note-t').addEventListener('click', function () { $('co-note-b').hidden = false; this.hidden = true; $('co-notes').focus(); });
+  var sumT = $('co-sumt'), sum = sumT && sumT.closest('.co-sum');
+  if (sumT) sumT.addEventListener('click', function () { var o = sum.classList.toggle('open'); sumT.setAttribute('aria-expanded', o ? 'true' : 'false'); sumT.querySelector('i').textContent = o ? 'Hide' : 'Show'; });
+  var bar = $('co-bar');
+  if (bar && 'IntersectionObserver' in window) new IntersectionObserver(function (e) { bar.classList.toggle('show', !e[0].isIntersecting); }).observe($('co-submit'));
+  if ($('co-bar-btn')) $('co-bar-btn').addEventListener('click', function () { if (form.requestSubmit) form.requestSubmit(); else $('co-submit').click(); });
+  setBtn();
+
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var status = $('co-status'), btn = $('co-submit');
-    if (!form.checkValidity()) { form.reportValidity(); return; }
+    if (busy) return;
+    if (!validateAll()) return;
     if (!coverage()) { $('co-postcode').focus(); return; }
     var f = new FormData(form), patient = {};
     ['firstName', 'lastName', 'dob', 'sex', 'email', 'phone', 'address', 'suburb', 'state', 'postcode'].forEach(function (k) { patient[k] = String(f.get(k) || ''); });
     var body = { type: order.type, panel: order.panel, extra: order.type === 'panel' ? extra : '', tests: order.tests, home: home(), offer: offer, addto: addTo, patient: patient, preferredDate: home() ? f.get('preferredDate') : '', preferredTime: home() ? f.get('preferredTime') : '', notes: f.get('notes'), src: (window.epSrc ? window.epSrc() : '') + (function () { try { var g = localStorage.getItem('ep-pd'); return g ? ' | per-day line ' + (g === 'a' ? 'shown' : 'not shown') : ''; } catch (e) { return ''; } })(), x: offer === 'now' ? nowX : undefined, s: offer === 'now' ? nowS : undefined };
-    btn.disabled = true; btn.textContent = 'Opening secure payment…'; status.removeAttribute('data-state'); status.textContent = '';
+    busy = true; btn.disabled = true; setBtn(); status.removeAttribute('data-state'); status.textContent = '';
     if (window.epStep) window.epStep('7 Details entered, sent to payment', {}, 'AddPaymentInfo', { value: lines().reduce(function (a, l) { return a + l[1]; }, 0), currency: 'AUD' });
     if (window.epTrack) window.epTrack('begin_checkout', { currency: 'AUD', value: lines().reduce(function (a, l) { return a + l[1]; }, 0) });
     fetch('/api/checkout', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
@@ -105,7 +208,7 @@
       .catch(function (err) {
         status.setAttribute('data-state', 'error');
         status.textContent = err && err.message && err.message !== 'Failed to fetch' ? err.message : 'We could not start checkout. Please try again, or call us on 02 9545 2940.';
-        btn.disabled = false; btn.textContent = 'Continue to secure payment';
+        busy = false; btn.disabled = false; setBtn();
       });
   });
 })();
