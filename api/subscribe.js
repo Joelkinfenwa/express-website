@@ -1,4 +1,4 @@
-// Email and text sign-ups from the website: the welcome pop-up, the footer and the guides.
+// Email and text sign-ups from the website: the welcome pop-up, the footer, the guides and the code box at checkout.
 // The person types their details next to wording that says what they will get, so this is where consent is
 // recorded. The wording version below is stored with it. Nothing about the page they were on is sent, because
 // which test somebody reads about says something about their health.
@@ -9,7 +9,7 @@
 import { klaviyoEvent, klaviyoSubscribe, klaviyoTexts, klaviyoReady } from '../lib/klaviyo.js';
 import { W, issue, read, cleanEmail, validEmail, auMobile, WORDING } from '../lib/welcome.js';
 
-const FROM = { popup: 'Website welcome offer', footer: 'Website footer sign-up', guide: 'Website guide sign-up' };
+const FROM = { popup: 'Website welcome offer', footer: 'Website footer sign-up', guide: 'Website guide sign-up', checkout: 'Website checkout sign-up' };
 const hits = new Map(); // light brake on scripts, per server instance
 function tooMany(ip, now = Date.now()) {
   const h = (hits.get(ip) || []).filter((t) => now - t < 6e5); h.push(now); hits.set(ip, h);

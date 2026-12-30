@@ -12,7 +12,7 @@
   var offer = params.get('offer') || '';
   var extra = params.get('extra') || '';
   // Welcome offer: the personal code from joining the email list, kept on this device or carried in an email link
-  // (?welcome=CODE). Never with another offer or an add-on to a paid order. The server checks it again.
+  // (?welcome=CODE). People see and type one short word (WELCOME30); the personal code behind it is what is sent. Never with another offer or an add-on to a paid order. The server checks it again.
   var wo = null;
   try { wo = JSON.parse(localStorage.getItem('ep-wo-code') || 'null'); } catch (e) {}
   if (params.get('welcome')) wo = wo && wo.code === params.get('welcome') ? wo : { code: params.get('welcome') };
@@ -28,6 +28,8 @@
   function other() { return offer === 'quiz' && !homeIncluded() ? '' : offer; }
   // A code from an email link says nothing about itself, so it takes today's offer until the server has checked it
   function woTerms() { return wo.pct == null ? { pct: cat.welcome.pct || 0, bonus: cat.welcome.amount || 0 } : { pct: wo.pct, bonus: wo.bonus || 0 }; }
+  function woName() { var t = woTerms(); return cat.welcome.code && (t.bonus || 0) === (cat.welcome.amount || 0) && (t.pct || 0) === (cat.welcome.pct || 0) ? cat.welcome.code : wo.code; }
+  function plain(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/O/g, '0'); }
   function woUse(sub) { return !other() && !addTo && wo && cat && cat.welcome && (wo.pct || wo.bonus || wo.pct == null) && sub >= (wo.min || cat.welcome.min) ? woTerms() : null; }
   function woOff(ls) { var w = woUse(ls.reduce(function (a, l) { return a + l[1]; }, 0)); if (!w) return 0;
     return ls.reduce(function (a, l) { return a + Math.round(l[1] * 100) - Math.round(Math.round(l[1] * 100) * (100 - w.pct) / 100); }, 0) / 100 + w.bonus; }
@@ -83,24 +85,45 @@
     box.textContent = '';
     if (wo) {
       var t = document.createElement('span'), x = document.createElement('button');
-      t.textContent = used ? 'Code ' + wo.code + (wo.email ? ' for ' + wo.email : '') + '. ' : 'Your welcome code works when your tests total ' + fmt.format(wo.min || cat.welcome.min) + ' or more. These total ' + fmt.format(sub) + '. ';
+      t.textContent = used ? 'Code ' + woName() + (wo.email ? ' for ' + wo.email : '') + '. ' : 'Your welcome code works when your tests total ' + fmt.format(wo.min || cat.welcome.min) + ' or more. These total ' + fmt.format(sub) + '. ';
       x.type = 'button'; x.className = 'co-x'; x.textContent = 'Remove code'; x.addEventListener('click', function () { wo = null; try { localStorage.removeItem('ep-wo-code'); } catch (e) {} render(); });
       box.appendChild(t); if (used) box.appendChild(x); return;
     }
-    box.innerHTML = '<details><summary>Have a welcome code?</summary><div class="co-code-row"><label class="sr-only" for="co-wo">Welcome code</label><input id="co-wo" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EP-"><button type="button">Apply</button></div><p role="status" aria-live="polite"></p></details>';
-    var say = box.querySelector('p'), inp = $('co-wo');
+    box.innerHTML = '<details><summary>Have a welcome code?</summary><div class="co-code-row"><label class="sr-only" for="co-wo">Welcome code</label><input id="co-wo" autocomplete="off" autocapitalize="characters" spellcheck="false"><button type="button">Apply</button></div><p role="status" aria-live="polite"></p><div class="co-join" hidden><p></p><button type="button" class="co-j"></button></div></details>';
+    var say = box.querySelector('p'), inp = $('co-wo'), jn = box.querySelector('.co-join'), W = cat.welcome;
+    var keep = function (j, mail) { wo = { code: j.code, pct: j.pct, bonus: j.bonus, min: j.min, until: j.until, email: mail }; try { localStorage.setItem('ep-wo-code', JSON.stringify(wo)); } catch (e) {} render(); };
+    // The short code: it is for people on the email list, so it comes with joining (or confirming) here. Everybody gets the
+    // same words, whether the address is on the list or not, so this box cannot be used to look somebody up.
+    var join = function (mail) {
+      var off = W.amount ? '$' + W.amount : W.pct + '%';
+      if (!W.on) { say.textContent = 'That offer has ended for new sign-ups. If you joined earlier, open the link in your welcome email.'; return; }
+      if (sub < W.min) { say.textContent = W.code + ' works when your tests total ' + fmt.format(W.min) + ' or more. These total ' + fmt.format(sub) + '.'; return; }
+      say.textContent = ''; jn.hidden = false;
+      jn.querySelector('p').innerHTML = '<span></span> You agree to receive marketing emails from Express Pathology. Unsubscribe any time. <a href="/privacy-policy" target="_blank" rel="noopener">Privacy policy</a>. First order only. <a href="/welcome-offer" target="_blank" rel="noopener">Full terms</a>.';
+      jn.querySelector('span').textContent = W.code + ' takes ' + off + ' off for people on our email list. Join with ' + mail + ', or confirm it if you have joined already.';
+      var b = jn.querySelector('button'); b.textContent = 'Join and take ' + off + ' off'; b.disabled = false;
+      b.onclick = function () {
+        b.disabled = true; say.textContent = '';
+        fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: mail, from: 'checkout' }) })
+          .then(function (r) { return r.json(); }).then(function (j) {
+            if (!j.ok || !j.code) { b.disabled = false; say.textContent = j.error || 'That code did not work. Please try again.'; return; }
+            try { localStorage.setItem('ep-lead-email', mail); } catch (e) {} if (window.epStep) window.epStep('Email list: joined', { from: 'checkout' }); keep(j, mail);
+          }).catch(function () { b.disabled = false; say.textContent = 'That did not go through. Please try again.'; });
+      };
+    };
     var go = function () {
-      var mail = $('co-email').value.trim();
+      var mail = $('co-email').value.trim(); jn.hidden = true;
       if (!inp.value.trim()) { inp.focus(); return; }
       if (!mail) { say.textContent = 'Enter your email in the form first. The code belongs to the address you joined with.'; return; }
+      if (W.code && plain(inp.value) === plain(W.code)) { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { say.textContent = 'Please check the email address in the form first.'; return; } join(mail); return; }
       say.textContent = 'Checking…';
       fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ step: 'check', email: mail, code: inp.value }) })
         .then(function (r) { return r.json(); }).then(function (j) {
           if (!j.ok) { say.textContent = j.error || 'That code did not work.'; return; }
-          wo = { code: j.code, pct: j.pct, bonus: j.bonus, min: j.min, until: j.until, email: mail }; try { localStorage.setItem('ep-wo-code', JSON.stringify(wo)); } catch (e) {} render();
+          keep(j, mail);
         }).catch(function () { say.textContent = 'We could not check that code. Please try again.'; });
     };
-    box.querySelector('button').addEventListener('click', go);
+    box.querySelector('.co-code-row button').addEventListener('click', go);
     inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); go(); } });
   }
   function coverage() {

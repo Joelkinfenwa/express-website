@@ -32,6 +32,8 @@
   "signUpForms": "on",
   "_welcome": "Welcome offer: money off a first order in return for joining the email list. welcomeAmount: dollars off, 1 to 31. Leave it empty to use welcomePercent instead. welcomeOffer: on or off (off stops the pop-up and new codes; codes already given still work until their date). welcomeMinimum: tests must total this much. welcomeDays: how long a code lasts. welcomeShare: percent of visitors who are shown the pop-up (50 compares half with half; 100 shows everyone). welcomeMobile: on asks for a mobile after the email. welcomeMobileBonus: extra dollars off for a mobile, 1 to 31, only with welcomePercent (empty = none). Sign-up forms and the checkout boxes only appear once KLAVIYO_PRIVATE_KEY and KLAVIYO_LIST_ID are set in Vercel.",
   "welcomeOffer": "on",
+  "_welcomeCode": "The short code people see and type. It is the same for everybody, so it does nothing by itself: the personal code behind it, tied to the email address that joined, is what the checkout server checks. Change it if welcomeAmount changes. Empty shows the long personal code instead.",
+  "welcomeCode": "WELCOME30",
   "welcomeAmount": "30",
   "welcomePercent": "10",
   "welcomeMinimum": "199",

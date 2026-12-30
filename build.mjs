@@ -67,7 +67,7 @@ const QUIZ_DISCOUNT = (() => { const n = posNum(config.quizDiscountPercent); ret
 // Email sign-ups and the welcome offer (site.config.json "welcome..."). The sign-up parts appear only when
 // signUpForms is on and the Klaviyo settings are present in Vercel, so a form is never shown that could not record anybody.
 config.signups = /^on$/i.test(config.signUpForms) && process.env.KLAVIYO_PRIVATE_KEY && process.env.KLAVIYO_LIST_ID ? 'yes' : '';
-const WELCOME = { on: !!config.signups && /^on$/i.test(config.welcomeOffer), amount: Math.min(31, posNum(config.welcomeAmount) || 0), pct: posNum(config.welcomeAmount) ? 0 : Math.min(31, posNum(config.welcomePercent) || 10), min: posNum(config.welcomeMinimum) || 0, days: posNum(config.welcomeDays) || 30, bonus: posNum(config.welcomeAmount) ? 0 : posNum(config.welcomeMobileBonus) || 0 };
+const WELCOME = { on: !!config.signups && /^on$/i.test(config.welcomeOffer), amount: Math.min(31, posNum(config.welcomeAmount) || 0), pct: posNum(config.welcomeAmount) ? 0 : Math.min(31, posNum(config.welcomePercent) || 10), min: posNum(config.welcomeMinimum) || 0, days: posNum(config.welcomeDays) || 30, bonus: posNum(config.welcomeAmount) ? 0 : posNum(config.welcomeMobileBonus) || 0, code: String(config.welcomeCode || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 14) };
 config.quizFirst = WELCOME.on ? ', on your first order from this website' : '';
 const WELCOME_OFF = WELCOME.amount ? `$${WELCOME.amount}` : `${WELCOME.pct}%`;
 // The question in the pop-up: each answer leads to one test and one photo (src/assets/img/offer). Answers stay in the browser.
@@ -87,7 +87,7 @@ const POPUP_OFF = /sti|sexual-health/;
 function signupTag(html) {
   const path = (html.match(/<link rel="canonical" href="https?:\/\/[^/"]+([^"]*)"/) || [])[1];
   if (!config.signups || path == null) return '';
-  const o = { popup: WELCOME.on && POPUP_ON.test(path) && !POPUP_OFF.test(path), guide: /^\/guides\//.test(path), offer: WELCOME.on ? { amount: WELCOME.amount, pct: WELCOME.pct, min: WELCOME.min, days: WELCOME.days, bonus: WELCOME.bonus } : null, share: Number(config.welcomeShare) || 100, mobile: /^on$/i.test(config.welcomeMobile) };
+  const o = { popup: WELCOME.on && POPUP_ON.test(path) && !POPUP_OFF.test(path), guide: /^\/guides\//.test(path), offer: WELCOME.on ? { amount: WELCOME.amount, pct: WELCOME.pct, min: WELCOME.min, days: WELCOME.days, bonus: WELCOME.bonus, code: WELCOME.code } : null, share: Number(config.welcomeShare) || 100, mobile: /^on$/i.test(config.welcomeMobile) };
   if (o.popup) { o.ask = WELCOME_ASK.map(([k, l, t]) => welcomeTest(t, k, l)).filter(Boolean); const here = welcomeHere(path); if (here) o.here = here; }
   return `<script src="/assets/signup.js?v=${ASSET_VER}" defer data-signup='${JSON.stringify(o).replace(/'/g, '&#39;')}'></script>\n`;
 }
@@ -829,7 +829,7 @@ ${SEO.guide(tp)}<section style="max-width: 1320px; margin: 0 auto; padding: 88px
   // Terms of the welcome offer: linked from the pop-up, not listed in the sitemap, built only with the sign-up forms
   if (config.signups) { render('/welcome-offer', 'Welcome offer terms', 'Terms of the Express Pathology welcome offer for people who join our email list.', `<section style="max-width: 820px; margin: 0 auto; padding: 32px 24px 96px; display: flex; flex-direction: column; gap: 24px">
 <h1 style="${H1}">Welcome offer terms</h1>
-<div class="prose">${readFileSync(join(ROOT, 'data/policies/welcome-offer.html'), 'utf8').replace(/{{welcomeOff}}/g, WELCOME_OFF)}</div>
+<div class="prose">${readFileSync(join(ROOT, 'data/policies/welcome-offer.html'), 'utf8').replace(/{{welcomeOff}}/g, WELCOME_OFF).replace(/{{welcomeCode}}/g, WELCOME.code || 'The code')}</div>
 </section>`);
   pages.pop(); }
   const states = [['NSW', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['VIC', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['QLD', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['ACT', 'https://www.4cyte.com.au/Locations', '4Cyte Pathology'], ['SA', 'https://www.clinicallabs.com.au/location', 'Australian Clinical Labs'], ['WA', 'https://www.clinicallabs.com.au/location', 'Australian Clinical Labs'], ['NT', 'https://www.clinicallabs.com.au/location', 'Australian Clinical Labs']];
@@ -911,7 +911,7 @@ if (!(cov.metro || []).length) console.warn('Note: data/coverage.json has no pos
   const slugB = (x) => String(x).toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
   writeFileSync(join(OUT, 'assets/catalog.json'), JSON.stringify({
     addons: catalog.addons.map((a) => ({ ...a, slug: slugB(a.title) })), homeVisit: catalog.homeVisit, base: catalog.base,
-    quizHomeFrom: QUIZ_HOME_FROM, quizDiscount: QUIZ_DISCOUNT, welcome: config.signups ? { on: WELCOME.on, amount: WELCOME.amount, pct: WELCOME.pct, min: WELCOME.min } : null,
+    quizHomeFrom: QUIZ_HOME_FROM, quizDiscount: QUIZ_DISCOUNT, welcome: config.signups ? { on: WELCOME.on, amount: WELCOME.amount, pct: WELCOME.pct, min: WELCOME.min, days: WELCOME.days, code: WELCOME.code } : null,
     panels: { ...Object.fromEntries(catalog.tests.filter((t) => t.centreVariant).map((t) => [t.handle, { title: t.title, price: t.price, count: displayNames(t).length }])),
       ...Object.fromEntries(RANGE.flatMap((d) => d.items.map((c) => [c.slug, { title: c.name, price: c.price, count: c.count || (c.slug === 'sports-performance-test' ? 20 : LINES[c.slug].length), url: c.url || '/range/' + c.slug }]))) },
     extras: Object.fromEntries(Object.entries(EXTRAS).map(([k, v]) => [k, { title: v.title, price: v.price }]))

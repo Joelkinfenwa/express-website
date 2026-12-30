@@ -44,7 +44,7 @@
     '.wo-r button,.wo-go{flex:none;display:inline-flex;align-items:center;justify-content:center;height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:600 16px/1 Figtree,system-ui,sans-serif;cursor:pointer}.wo a.wo-go{background:#fff;color:var(--ink);height:56px;font-size:17px;padding:0 28px;text-decoration:none}.wo button[disabled]{opacity:.6}',
     '.wo-s{margin-top:10px!important;font-size:15px;font-weight:600}.wo-s:empty{display:none}.wo .hp,.sj .hp{position:absolute;left:-9999px;width:1px;height:1px}',
     // The code, on the label of a blood tube
-    '.wo-c{display:flex;align-items:stretch;margin-top:clamp(14px,3vh,26px);max-width:470px;border-radius:16px;overflow:hidden;background:#fff;color:var(--ink)}.wo-cap{flex:none;width:38px;background:#F2A981}.wo-lb{flex:1;min-width:0;padding:14px 16px 15px}.wo-lb small{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#5F5C57}.wo-lb b{display:block;margin-top:2px;font:600 27px/1.2 "Instrument Sans",system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap}.wo-bars{display:block;height:20px;margin-top:9px;width:100%;max-width:250px}',
+    '.wo-c{display:flex;align-items:stretch;margin-top:clamp(14px,3vh,26px);max-width:470px;border-radius:16px;overflow:hidden;background:#fff;color:var(--ink)}.wo-cap{flex:none;width:38px;background:#F2A981}.wo-lb{flex:1;min-width:0;padding:14px 16px 15px}.wo-lb small{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:#5F5C57}.wo-lb b{display:block;margin-top:2px;font:600 34px/1.15 "Instrument Sans",system-ui,sans-serif;letter-spacing:.01em;white-space:nowrap}.wo-bars{display:block;height:20px;margin-top:9px;width:100%;max-width:250px}',
     '.wo-cp{align-self:center;margin-right:12px;height:44px;padding:0 16px;border:1px solid #E3E3E0;border-radius:999px;background:#fff;color:var(--ink);font:600 15px/1 Figtree,system-ui,sans-serif;cursor:pointer}.wo-e{display:flex;flex-wrap:wrap;align-items:center;gap:6px 24px;margin-top:clamp(14px,3vh,26px)}.wo-e .wo-no{margin:0}',
     // The card: phones and visitors from ads. The page behind stays usable.
     '.wo-card{position:fixed;z-index:60;right:16px;bottom:16px;width:min(420px,calc(100vw - 16px));border-radius:26px;overflow:hidden;background:#1583AE;color:#fff;font-family:Figtree,system-ui,sans-serif;box-shadow:0 24px 60px -14px rgba(2,42,74,.6);animation:wo-up .5s cubic-bezier(.2,.8,.2,1)}.wo-card,.wo-card *{box-sizing:border-box}.wo-card>img{position:absolute;inset:0 0 0 15%;width:100%;height:100%;object-fit:cover;object-position:0 40%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 24%);mask-image:linear-gradient(90deg,transparent,#000 24%)}.wo-card:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(2,42,74,.74),rgba(2,42,74,.5) 52%,rgba(2,42,74,.1))}',
@@ -52,7 +52,7 @@
     '.wo-ch{display:flex;gap:7px;margin-top:11px;padding:3px 18px 3px 0;overflow-x:auto;scrollbar-width:none}.wo-ch::-webkit-scrollbar{display:none}.wo-ch button{flex:none;height:44px;padding:0 17px;border:0;border-radius:999px;background:#fff;color:#12110F;font:600 15px/1 Figtree,system-ui,sans-serif;cursor:pointer}.wo-card .wo-x{top:10px;right:10px;width:44px;height:44px;background:rgba(255,255,255,.94)}.wo-card :focus-visible,.wo-tab :focus-visible{outline:3px solid #F2A981;outline-offset:2px}',
     // After closing: a small tab to come back to
     '.wo-tab{position:fixed;z-index:39;left:16px;bottom:16px;display:flex;align-items:center;border-radius:999px;background:#12110F;color:#fff;box-shadow:0 12px 30px -10px rgba(18,17,15,.6);animation:wo-up .4s ease}.wo-tab button{height:46px;border:0;background:none;color:inherit;font:600 15px/1 Figtree,system-ui,sans-serif;cursor:pointer}.wo-tab .wo-re{padding:0 4px 0 18px}.wo-tab .wo-cl{width:44px;display:grid;place-items:center}',
-    '@media (max-width:759px){.wo-pic img{object-position:50% 100%}.wo-pic:after{background:linear-gradient(180deg,rgba(2,42,74,.72),rgba(2,42,74,.58) 48%,rgba(2,42,74,0) 68%)}.wo-in{padding:20px 20px calc(16px + env(safe-area-inset-bottom))}.wo-b{margin:0;padding:22px 0 0}.wo-h{font-size:clamp(34px,10.4vw,46px)}.wo-l{font-size:17px}.wo-q{grid-template-columns:1fr;margin-top:10px}.wo-q button{min-height:46px;font-size:19px}.wo-0 .wo-no{display:none}.wo-tag{display:none}.wo-pr{margin-top:12px!important}.wo-pr b{font-size:38px}.wo form{margin-top:16px}.wo-1 label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wo-r{height:58px;padding-left:20px}.wo-r button{height:46px;padding:0 19px}.wo-f{font-size:12.5px;margin-top:11px!important}.wo-x{right:12px;top:10px}.wo-lb b{font-size:21px}.wo-cap{width:26px}.wo-lb{padding:11px 12px 12px}.wo-card{right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}.wo-tab{left:12px;bottom:calc(84px + env(safe-area-inset-bottom))}}',
+    '@media (max-width:759px){.wo-pic img{object-position:50% 100%}.wo-pic:after{background:linear-gradient(180deg,rgba(2,42,74,.72),rgba(2,42,74,.58) 48%,rgba(2,42,74,0) 68%)}.wo-in{padding:20px 20px calc(16px + env(safe-area-inset-bottom))}.wo-b{margin:0;padding:22px 0 0}.wo-h{font-size:clamp(34px,10.4vw,46px)}.wo-l{font-size:17px}.wo-q{grid-template-columns:1fr;margin-top:10px}.wo-q button{min-height:46px;font-size:19px}.wo-0 .wo-no{display:none}.wo-tag{display:none}.wo-pr{margin-top:12px!important}.wo-pr b{font-size:38px}.wo form{margin-top:16px}.wo-1 label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.wo-r{height:58px;padding-left:20px}.wo-r button{height:46px;padding:0 19px}.wo-f{font-size:12.5px;margin-top:11px!important}.wo-x{right:12px;top:10px}.wo-lb b{font-size:clamp(22px,7.2vw,28px)}.wo-cap{width:26px}.wo-lb{padding:11px 12px 12px}.wo-card{right:8px;bottom:calc(8px + env(safe-area-inset-bottom))}.wo-tab{left:12px;bottom:calc(84px + env(safe-area-inset-bottom))}}',
     '@media (prefers-reduced-motion:reduce){.wo[open],.wo-b>*,.wo-card,.wo-tab{animation:none}.wo-pic img,.wo-tag,.wo-q button{transition:none;transform:none}}',
     // Footer and guide forms
     '.sj{position:relative}.sj strong{display:block;font-family:"Instrument Sans",system-ui,sans-serif;font-weight:500;font-size:28px;line-height:1.1;letter-spacing:-.03em}.sj-r{display:flex;flex-wrap:wrap;gap:8px}.sj-r[hidden]{display:none!important}.sj input[type=email]{flex:1 1 190px;min-width:0;height:52px;border:1px solid #D3D3CF;border-radius:999px;padding:0 20px;font:inherit;font-size:16px;background:#fff;color:#12110F}.sj button{flex:none;height:52px;border:0;border-radius:999px;padding:0 24px;font:inherit;font-weight:600;cursor:pointer}.sj p{margin:0}.sj-f{font-size:13px;line-height:1.45}.sj-s{font-weight:600}.sj-s:empty{display:none}',
@@ -68,6 +68,9 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || !j.ok) throw new Error(j.error || ''); return j; }); });
   }
   var oops = function (e) { return (e && e.message && !/fetch|network|load failed/i.test(e.message) && e.message) || 'That did not go through. Please try again.'; };
+  // What people see is the short code from the settings. The personal code behind it (tied to the email address) stays on
+  // the device and is what the checkout sends. A code with other terms than today's offer is shown as it is.
+  function name(j) { return O && O.code && (j.bonus || 0) === (O.amount || 0) && (j.pct || 0) === (O.amount ? 0 : O.pct) ? O.code : j.code; }
   function keep(email, j) {
     set('ep-lead-email', email); // fills in the email at checkout
     if (j.code) set('ep-wo-code', JSON.stringify({ code: j.code, until: j.until, pct: j.pct, bonus: j.bonus, min: j.min, email: email }));
@@ -87,7 +90,7 @@
       b.disabled = true; out.textContent = '';
       send({ email: v, from: kind === 'foot' ? 'footer' : 'guide', company_website: f.elements.company_website.value }).then(function (j) {
         keep(v, j); f.querySelector('.sj-r').hidden = true;
-        out.textContent = j.code ? 'You have joined. Your code is ' + j.code + ', for use by ' + day(j.until) + '. It is applied for you at checkout on this device.' : 'You have joined our email list.';
+        out.textContent = j.code ? 'You have joined. Your code is ' + name(j) + ', for use by ' + day(j.until) + '. It is applied for you at checkout on this device.' : 'You have joined our email list.';
         step('Email list: joined', { from: kind });
       }).catch(function (x) { b.disabled = false; out.textContent = oops(x); });
     });
@@ -97,6 +100,18 @@
   if (cols) cols.parentNode.insertBefore(O ? form('foot', OFF + ' off your first test.', 'Join our emails and use it within ' + O.days + ' days, when your tests total $' + O.min + ' or more.') : form('foot', 'Better informed, by email.', 'Testing tips, new tests and the occasional offer.'), cols);
   var heads = S.guide ? doc.querySelectorAll('.prose h2') : [];
   if (heads.length > 2) heads[2].parentNode.insertBefore(form('guide', 'Still reading up?', O ? 'Join our emails and keep ' + OFF + ' off a first order of $' + O.min + ' or more for the next ' + O.days + ' days.' : 'Join our emails for testing tips and the occasional offer.'), heads[2]);
+
+  // A link in a welcome email carries the personal code (?welcome=EP-...). Keep it for the checkout and tidy the address.
+  // The day and the value are in the code itself; the server checks it against the email address at checkout.
+  (function () {
+    var at = new URL(location.href), c = (at.searchParams.get('welcome') || '').toUpperCase(), AB = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', m = /^EP-?([0-9A-HJKMNP-TV-Z]{5})-?([0-9A-HJKMNP-TV-Z]{6})$/.exec(c);
+    if (at.searchParams.has('welcome') && at.searchParams.get('welcome') !== '1') { at.searchParams.delete('welcome'); try { history.replaceState(history.state, '', at.pathname + at.search + at.hash); } catch (e) {} }
+    if (!m || !O) return;
+    var day0 = 0; m[1].slice(0, 3).split('').forEach(function (x) { day0 = day0 * 32 + AB.indexOf(x); });
+    var until = Date.UTC(2026, 0, 1) + (day0 + O.days + 1) * 864e5 - 11 * 36e5 - 1000, full = 'EP-' + m[1] + '-' + m[2], had = null;
+    try { had = JSON.parse(get('ep-wo-code') || 'null'); } catch (e) {}
+    if (until > Date.now() && !(had && had.code === full)) set('ep-wo-code', JSON.stringify({ code: full, until: until, pct: AB.indexOf(m[1][3]), bonus: AB.indexOf(m[1][4]), min: O.min }));
+  })();
 
   // ---------- Pop-up ----------
   if (!O || !S.popup || !S.ask || !S.ask.length || typeof HTMLDialogElement === 'undefined') return;
@@ -198,15 +213,15 @@
   // Step 4: the code, and the way to the test
   function code(note) {
     var mine = email || J.email || '';
-    var b = show('3', '<h2 class="wo-h">Your ' + OFF + ' is ready.</h2><p class="wo-l">' + (note ? note + ' ' : '') + 'It comes off at checkout on this device. Use <strong class="wo-you"></strong> there, because your report goes to that address too.</p>' +
+    var b = show('3', '<h2 class="wo-h">Your ' + OFF + ' is ready.</h2><p class="wo-l">' + (note ? note + ' ' : '') + 'It comes off at checkout on this device. Use <strong class="wo-you"></strong> there' + (mine ? ', because your report goes to that address too' : '') + '.</p>' +
       '<div class="wo-c"><span class="wo-cap" aria-hidden="true"></span><div class="wo-lb"><small><span>Your code</span><span>Use by ' + day(J.until) + '</span></small><b class="wo-code"></b>' + bars(J.code) + '</div><button type="button" class="wo-cp">Copy</button></div>' +
       '<div class="wo-e"><a class="wo-go" href="' + (now ? now.u : '/tests') + '">' + (now ? 'See the ' + esc(now.t) : 'Choose a test') + '</a><button type="button" class="wo-no">Keep reading</button></div>');
-    b.querySelector('.wo-you').textContent = mine; b.querySelector('.wo-code').textContent = J.code;
+    b.querySelector('.wo-you').textContent = mine || 'the email address you joined with'; b.querySelector('.wo-code').textContent = name(J);
     b.querySelector('.wo-go').addEventListener('click', function (e) { if (now && now.u === location.pathname) { e.preventDefault(); close('done'); } });
     b.querySelector('.wo-no').addEventListener('click', function () { close('done'); });
     b.querySelector('.wo-cp').addEventListener('click', function () {
       var c = this, el = b.querySelector('.wo-code');
-      (navigator.clipboard ? navigator.clipboard.writeText(J.code) : Promise.reject()).then(function () { c.textContent = 'Copied'; }, function () { var r = doc.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); });
+      (navigator.clipboard ? navigator.clipboard.writeText(name(J)) : Promise.reject()).then(function () { c.textContent = 'Copied'; }, function () { var r = doc.createRange(); r.selectNodeContents(el); var s = getSelection(); s.removeAllRanges(); s.addRange(r); });
     });
   }
 
