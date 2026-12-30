@@ -13,7 +13,8 @@ import { RESULTSGUY, linesFor as resultsGuyLines } from '../lib/resultsguy.mjs';
 import { HYDRALYFE, TESTS as HYDRALYFE_TESTS } from '../lib/hydralyfe.mjs';
 import { SAINTHAVEN } from '../lib/sainthaven.mjs';
 import { orderNumber } from '../lib/order-number.js';
-import { klaviyoEvent } from '../lib/klaviyo.js';
+import { klaviyoEvent, klaviyoSubscribe } from '../lib/klaviyo.js';
+import { resumeUrl } from '../lib/resume-link.js';
 
 export const config = { api: { bodyParser: false } };
 
@@ -525,10 +526,20 @@ export default async function handler(req, res) {
     }
     await send(team);
     if (patient.to[0]) await send(patient).catch((e) => console.error('patient email failed:', e.message));
-    // Tell Klaviyo the order is paid so follow-up flows stop (no-op without KLAVIYO_PRIVATE_KEY)
-    await klaviyoEvent('Placed Website Order', { email: patient.to[0], firstName: m.first_name, lastName: m.last_name },
-      { reference: m.reference, order_type: m.order_type, panel: m.panel || '', collection: m.collection || '', offer: m.offer || '' }, (s.amount_total || 0) / 100)
-      .catch((e) => console.error('klaviyo order failed:', e.message));
+    // Tell Klaviyo the order is paid: stops the reminders and starts the after-purchase emails (no-op without
+    // KLAVIYO_PRIVATE_KEY). It is not told which tests were ordered; the reorder link is opaque.
+    // The order emails have gone by now, so nothing here may fail the webhook: Stripe would send it again.
+    try {
+      const site = (process.env.SITE_URL || 'https://expresspathology.com.au').replace(/\/$/, '');
+      const testList = Object.keys(m).filter((k) => /^tests(_\d+)?$/.test(k)).sort().map((k) => m[k]).join(',');
+      const again = m.order_type === 'panel' && m.panel ? `/checkout?panel=${encodeURIComponent(m.panel)}` : testList ? `/checkout?add=${testList}` : '/tests';
+      const buyer = patient.to[0];
+      if (m.marketing === 'yes') await klaviyoSubscribe(buyer, 'Website order').catch((e) => console.error('klaviyo subscribe failed:', e.message));
+      await klaviyoEvent('Placed Website Order', { email: buyer, firstName: m.first_name },
+        { reference: m.reference, order_type: m.order_type, collection: /^Home/i.test(m.collection || '') ? 'home' : 'centre', used_offer: !!m.offer, reorder_url: resumeUrl(site, again) },
+        (s.amount_total || 0) / 100, 'paid-' + s.id)
+        .catch((e) => console.error('klaviyo order failed:', e.message));
+    } catch (e) { console.error('klaviyo order failed:', e.message); }
     return res.status(200).json({ received: true });
   } catch (e) {
     console.error('order email failed:', e.message);

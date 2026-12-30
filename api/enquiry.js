@@ -150,6 +150,9 @@ ${btn}
   return true;
 }
 
+// The quiz works the same whether or not the sign-up forms' Klaviyo key is set: the team is emailed each lead and
+// the browser records the event. Set KLAVIYO_QUIZ_SERVER=on to record leads from the server instead.
+const quizOnServer = () => klaviyoReady() && process.env.KLAVIYO_QUIZ_SERVER === 'on';
 // Quiz funnel: record the lead in Klaviyo so the follow-up emails can run as a flow there.
 // Sends the recommended panel and ready-made links only, never the quiz answers.
 // Event payload for the quiz follow-up flow in Klaviyo. Returns null when no panel was recommended.
@@ -175,9 +178,9 @@ async function quizToKlaviyo(d, origin) {
   await klaviyoSubscribe(d.email, 'Test finder quiz');
 }
 // Without a private key on the server, the browser records the event with Klaviyo's public client API instead.
-const KL_PUBLIC = process.env.KLAVIYO_PUBLIC_KEY || 'VbA3Zh', KL_LIST = process.env.KLAVIYO_LIST_ID || 'Rv8MbY';
+const KL_PUBLIC = process.env.KLAVIYO_PUBLIC_KEY || 'VbA3Zh', KL_LIST = process.env.KLAVIYO_QUIZ_LIST_ID || 'Rv8MbY';
 function quizClientKlaviyo(d, origin) {
-  if (klaviyoReady() || d.kind !== 'quiz' || d.offer !== 'quiz') return null;
+  if (quizOnServer() || d.kind !== 'quiz' || d.offer !== 'quiz') return null;
   const props = quizEventProps(d, origin);
   return props ? { company: KL_PUBLIC, list: KL_LIST, event: 'Completed Test Finder', properties: props } : null;
 }
@@ -266,12 +269,12 @@ export default async function handler(req, res) {
   const hubspotReady = process.env.HUBSPOT_PORTAL_ID && process.env.HUBSPOT_FORM_ID;
   const SITE = (process.env.SITE_URL || 'https://expresspathology.com.au').replace(/\/$/, '');
   const nowTok = d.kind === 'quiz' && d.offer === 'quiz' ? mintNowOffer() : null; // one deadline, shared by the result page and the email
-  if (d.kind === 'quiz' && d.offer === 'quiz') await quizToKlaviyo(d, SITE).catch((e) => console.error('klaviyo quiz failed:', e.message));
+  if (d.kind === 'quiz' && d.offer === 'quiz' && quizOnServer()) await quizToKlaviyo(d, SITE).catch((e) => console.error('klaviyo quiz failed:', e.message));
   try {
     // Email first: it is the only route that carries an uploaded request form.
     if (emailReady) {
       // Quiz funnel leads are kept in Klaviyo when it is connected, so the team inbox is not copied on each one
-      if (!(d.kind === 'quiz' && d.offer === 'quiz' && klaviyoReady())) await toEmail(d, att);
+      if (!(d.kind === 'quiz' && d.offer === 'quiz' && quizOnServer())) await toEmail(d, att);
       if (d.kind === 'referral') await toPartner(d).catch((e) => console.error('partner acknowledgement failed:', e.message));
       if (d.kind === 'quiz') {
         // Ready-now leads get the fuller booking email; everyone else gets the standard recommendation
@@ -281,7 +284,7 @@ export default async function handler(req, res) {
         if (!sent && !skip) await toPatient(d, SITE).catch((e) => console.error('quiz email failed:', e.message));
       }
     } else if (hubspotReady && !att) await toHubSpot(d);
-    else if (d.kind === 'quiz' && d.offer === 'quiz' && klaviyoReady()) { /* lead already recorded in Klaviyo */ }
+    else if (d.kind === 'quiz' && d.offer === 'quiz' && quizOnServer()) { /* lead already recorded in Klaviyo */ }
     else throw new Error(att ? 'Attachment needs email delivery' : 'No delivery method configured');
     if (emailReady && hubspotReady) await toHubSpot(d).catch(() => {}); // also log the lead in HubSpot
     // B2B enquiries also go into the orders tracker's B2B leads section

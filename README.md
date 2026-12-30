@@ -145,8 +145,9 @@ Leave a value empty to turn that offer off. The two offers never combine, and St
 
 | Name | Value |
 |---|---|
-| `KLAVIYO_PRIVATE_KEY` | A Klaviyo private API key with write access to events, profiles and subscriptions |
-| `KLAVIYO_LIST_ID` | Optional. The list quiz leads are subscribed to |
+| `KLAVIYO_PRIVATE_KEY` | A Klaviyo private API key with read and write access to events, lists, profiles and subscriptions. Used by the sign-up forms, checkout tick boxes and paid orders |
+| `KLAVIYO_LIST_ID` | The list website sign-ups join. Needed with the key before `signUpForms` can be on |
+| `KLAVIYO_QUIZ_SERVER` | Optional. `on` records quiz leads from the server (and stops the team email for each one). Off, the quiz works through the browser as before |
 
 The site then sends two events. `Completed Test Finder` is the flow trigger and carries `panel_title`, `panel_price`, `checkout_url`, `home_visit_included`, `discount_percent`, `discount_price`, `discount_url` and `terms_url`. `Placed Website Order` is sent when any website order is paid: use it as the flow filter so buyers stop receiving follow-ups. Quiz answers are never sent to Klaviyo or to ad platforms.
 
