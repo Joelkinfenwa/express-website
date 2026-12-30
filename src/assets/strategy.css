@@ -323,3 +323,6 @@ figure.s-gal-v.on{display:block!important;position:relative;height:100%}
 .s-ind:not(.all) .s-ind-g a.x{display:none}.s-ind-g a[hidden]{display:none}.s-ind-more{align-self:flex-start}.s-ind-none{margin:0;color:var(--mut)}
 @media (min-width:640px){.s-ind-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (min-width:1040px){.s-ind-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
 button.s-ind-more{height:46px;padding:0 20px;border-radius:999px;border:1px solid #D9D9D5;background:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;color:var(--ink)}button.s-ind-more:hover{border-color:var(--ink)}
+
+/* Order anchor: the in-page order buttons land on the price block, clear of the fixed header */
+#order{scroll-margin-top:110px}
