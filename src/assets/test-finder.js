@@ -65,22 +65,22 @@
   var VIT = 'b:vitamin-d,vitamin-b12,iron-studies', SEX = 'b:hiv,hep-b-antigen,hep-c-antibody', THY = 'b:tsh-t3-and-t4';
   var MAP = {
     general: {
-      male: { essential: ['general-health-check', 'mens-health-check', 'complete-health-check'], comprehensive: ['mens-health-check', 'complete-health-check', 'general-health-check'], complete: ['complete-health-check', 'mens-health-check', 'sports-performance-test'] },
-      female: { essential: ['general-health-check', 'womens-health-check', 'complete-health-check'], comprehensive: ['womens-health-check', 'complete-health-check', 'general-health-check'], complete: ['complete-health-check', 'womens-health-check', 'sports-performance-test'] } },
+      male: { essential: ['general-health-check', 'advanced-health-check', 'mens-health-check'], comprehensive: ['advanced-health-check', 'mens-health-check', 'complete-health-check'], complete: ['complete-health-check', 'complete-health-check-plus', 'advanced-health-check'] },
+      female: { essential: ['general-health-check', 'advanced-health-check', 'womens-health-check'], comprehensive: ['advanced-health-check', 'womens-health-check', 'complete-health-check'], complete: ['complete-health-check', 'complete-health-check-plus', 'advanced-health-check'] } },
     hormones: {
-      male: { essential: ['male-hormone-test', 'sports-performance-test'], comprehensive: ['male-hormone-test', 'sports-performance-test', 'complete-health-check'], complete: ['sports-performance-test', 'complete-health-check', 'male-hormone-test'] },
-      female: { essential: ['female-hormone-test', 'womens-health-check'], comprehensive: ['female-hormone-test', 'womens-health-check', 'complete-health-check'], complete: ['complete-health-check', 'female-hormone-test', 'sports-performance-test'] } },
+      male: { essential: ['testosterone-test', 'male-hormone-test'], comprehensive: ['male-hormone-test', 'testosterone-test', 'complete-health-check'], complete: ['complete-health-check', 'male-hormone-test', 'sports-performance-test'] },
+      female: { essential: ['female-hormone-test', 'menopause-test'], comprehensive: ['female-hormone-test', 'menopause-test', 'womens-health-check'], complete: ['complete-health-check', 'menopause-test', 'female-hormone-test'] } },
     performance: {
       male: { essential: ['male-hormone-test', 'sports-performance-test'], comprehensive: ['sports-performance-test', 'male-hormone-test', 'complete-health-check'], complete: ['complete-health-check', 'sports-performance-test'] },
       female: { essential: ['female-hormone-test', 'sports-performance-test'], comprehensive: ['sports-performance-test', 'female-hormone-test', 'complete-health-check'], complete: ['complete-health-check', 'sports-performance-test'] } },
     thyroid: {
-      male: { essential: ['thyroid-test', THY], comprehensive: ['thyroid-test', 'complete-health-check'], complete: ['thyroid-test', 'complete-health-check'] },
-      female: { essential: ['thyroid-test', THY], comprehensive: ['thyroid-test', 'womens-health-check'], complete: ['thyroid-test', 'complete-health-check', 'womens-health-check'] } },
+      male: { essential: ['thyroid-test', 'tiredness-test'], comprehensive: ['tiredness-test', 'thyroid-test', 'metabolism-test'], complete: ['tiredness-test', 'complete-health-check', 'thyroid-test'] },
+      female: { essential: ['thyroid-test', 'tiredness-test'], comprehensive: ['tiredness-test', 'thyroid-test', 'womens-health-check'], complete: ['tiredness-test', 'complete-health-check', 'thyroid-test'] } },
     vitamins: {
-      male: { essential: [VIT, 'complete-health-check'], comprehensive: [VIT, 'complete-health-check'], complete: ['complete-health-check', VIT] },
-      female: { essential: [VIT, 'womens-health-check'], comprehensive: ['womens-health-check', VIT, 'complete-health-check'], complete: ['complete-health-check', 'womens-health-check', VIT] } },
-    sexual: { any: { essential: ['sti-screen', SEX], comprehensive: ['sti-screen', SEX], complete: ['sti-screen', SEX] } },
-    longevity: { any: { essential: ['complete-health-check', 'sports-performance-test'], comprehensive: ['complete-health-check', 'sports-performance-test'], complete: ['complete-health-check', 'sports-performance-test'] } }
+      male: { essential: ['vitamin-test', 'iron-test'], comprehensive: ['vitamin-test', 'tiredness-test', 'iron-test'], complete: ['tiredness-test', 'vitamin-test', 'complete-health-check'] },
+      female: { essential: ['vitamin-test', 'iron-test'], comprehensive: ['vitamin-test', 'tiredness-test', 'womens-health-check'], complete: ['tiredness-test', 'womens-health-check', 'vitamin-test'] } },
+    sexual: { any: { essential: ['sti-test-entry', 'sti-test-standard'], comprehensive: ['sti-test-standard', 'sti-test-complete', 'sti-test-entry'], complete: ['sti-test-complete', 'sti-test-standard'] } },
+    longevity: { any: { essential: ['complete-health-check', 'heart-health-test'], comprehensive: ['complete-health-check', 'complete-health-check-plus', 'heart-health-test'], complete: ['complete-health-check-plus', 'complete-health-check', 'heart-health-test'] } }
   };
   // Resolve a 'b:' pick into a builder suggestion
   function builderPick(p) {
@@ -192,7 +192,7 @@
   function enter() { if (!FUNNEL || calm) return; qEl.classList.remove('qz-in'); void qEl.offsetWidth; qEl.classList.add('qz-in'); }
   var SIDE = {
     sex: ['heroes/health-check.webp', 'No referral is needed. Your pathology request form is issued with your order.'],
-    goal: ['quiz/side-man.webp', 'Panels start at $99, and every test is also available on its own.'],
+    goal: ['quiz/side-man.webp', 'Every test is also available on its own.'],
     age: ['heroes/mens-50s.webp', 'Your results are reviewed by an Australian doctor before your report is sent.'],
     depth: ['quiz/side-food.webp', 'Tell us your budget and we will fit the recommendation to it.'],
     budget: ['quiz/side-food.webp', 'Tell us your budget and we will fit the recommendation to it.'],

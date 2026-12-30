@@ -133,14 +133,19 @@ function summary(t, n = 3) {
   if (m.length <= n) return m.join(', ').replace(/, ([^,]*)$/, ' and $1') + '.';
   return m.slice(0, n).join(', ') + ` and ${m.length - n} more.`;
 }
+// Strategy preview: each old panel's successor in the new range. Shared cards, topic pages and location pages show the successor.
+const SUCCESSOR = { 'core-health-check': 'general-health-check', 'essential-mens-panel': 'mens-health-check', 'complete-wellness-panel': 'complete-health-check', 'ultimate-performance-screen': 'sports-performance-test', 'male-hormonal-test': 'male-hormone-test', 'womens-hormonal-package': 'female-hormone-test', 'essential-womens-health-check': 'womens-health-check', 'extensive-thyroid-panel': 'thyroid-test' };
+const RANGE_ITEM = Object.fromEntries(RANGE.flatMap((d) => d.items.map((c) => [c.slug, { ...c, area: d.label }])));
+const nu = (t) => { const r = t._r || RANGE_ITEM[SUCCESSOR[t.handle]]; return r ? { title: r.name, price: r.price, url: r.url || `/range/${r.slug}`, blurb: r.lead, cat: r.area } : { title: t.title, price: t.price, url: `/tests/${t.handle}`, blurb: null, cat: null }; };
 function card(t, dark = false) {
+  const N = nu(t);
   const c = dark ? 'background: #17302A; color: #F7F4EF' : 'background: #FFFFFF; border: 1px solid #DCE0D8';
   const sub = dark ? '#C5D1CA' : '#4B5650';
-  return `<a href="/tests/${t.handle}" style="display: flex; flex-direction: column; gap: 12px; padding: 30px; border-radius: 28px; ${c}; min-height: 250px; box-sizing: border-box">
-<span style="font-size: 13px; font-weight: 700; color: ${dark ? '#F2A981' : '#5A645E'}">${t.handle === catalog.flagship ? 'Our flagship · ' : ''}${esc(CATEGORY_LABELS[primaryCat(t)])}</span>
-<span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.02em">${esc(t.title)}</span>
-<span style="color: ${sub}">${esc(t.blurb || 'Includes ' + summary(t))}</span>
-<span style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 30px">${money(t.price)}</span><span style="font-weight: 700">View test →</span></span>
+  return `<a href="${N.url}" style="display: flex; flex-direction: column; gap: 12px; padding: 30px; border-radius: 28px; ${c}; min-height: 250px; box-sizing: border-box">
+<span style="font-size: 13px; font-weight: 700; color: ${dark ? '#F2A981' : '#5A645E'}">${N.cat ? esc(N.cat) : (t.handle === catalog.flagship ? 'Our flagship · ' : '') + esc(CATEGORY_LABELS[primaryCat(t)])}</span>
+<span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 26px; letter-spacing: -0.02em">${esc(N.title)}</span>
+<span style="color: ${sub}">${esc(N.blurb || t.blurb || 'Includes ' + summary(t))}</span>
+<span style="margin-top: auto; display: flex; justify-content: space-between; align-items: baseline"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 30px">${money(N.price)}</span><span style="font-weight: 700">View test →</span></span>
 </a>`;
 }
 // ---------- Redesign: photo cards (shop grid and related tests) and sections shared with the home page ----------
@@ -263,7 +268,7 @@ const fragments = {
       ['Do I need to fast?', 'Only tests that include fasting insulin need fasting. Each test page says whether it does, and so does your request form.'],
       ['What if a result is outside its range?', 'The doctor\'s review in your report explains any result outside its reference range and what to discuss with your GP. If a result is urgent, our team will call you.'],
       ['How is a nurse home visit arranged?', 'Choose the home visit when you order. We contact you within 4 hours to confirm a time at your home or workplace.'],
-      ['Can I get a refund?', 'Yes. You receive a full refund if you change your mind before your sample is collected, or if we cannot arrange your collection. Our <a href="/refund-policy">refund policy</a> has the details.'],
+      ['Can I get a refund?', 'Yes. Ask within 30 days of your order and we refund you in full. Our <a href="/refund-policy">refund policy</a> has the details.'],
       ['Do I need a referral, and is this covered by Medicare?', 'You do not need a referral or a GP appointment. These are private tests, so there is no Medicare rebate. Afterpay is available.'],
       ['Why do you ask for my date of birth and address?', 'They appear on your pathology request form, and the laboratory needs them to accept your sample. Nothing is posted to you.'],
       ['Can I change or cancel a home visit?', config.cancellationPolicy]
@@ -316,7 +321,7 @@ const fragments = {
   HOME_TESTS: homeTests(),
   BUILDER_FEE: catalog.base ? `A ${money(catalog.base.price)} build-your-own fee applies to each order.` : '',
   QUIZ_DATA: JSON.stringify({
-    tests: Object.fromEntries([...RANGE.flatMap((d) => d.items.filter((c) => !c.url).map((c) => [c.slug, { title: c.name, price: c.price, url: `/range/${c.slug}`, count: String(c.count || c.incl.length), includes: c.incl.slice(0, 4).join(', '), homeOnly: false, markers: c.incl, single: null, slugs: null }])), ...catalog.tests.map((t) => [t.handle, { title: t.title, price: t.price, url: `/tests/${t.handle}`, count: String(displayNames(t).length), includes: summary(t, 4), homeOnly: !t.centreVariant, markers: displayNames(t), single: (singleTests(t) || {}).sum || null, slugs: (singleTests(t) || {}).slugs || null }])]),
+    tests: Object.fromEntries([...RANGE.flatMap((d) => d.items.map((c) => [c.slug, { title: c.name, price: c.price, url: c.url || `/range/${c.slug}`, count: String(c.count || c.incl.length), includes: c.incl.slice(0, 4).join(', '), homeOnly: false, markers: c.incl, single: null, slugs: null }])), ...catalog.tests.map((t) => [t.handle, { title: t.title, price: t.price, url: `/tests/${t.handle}`, count: String(displayNames(t).length), includes: summary(t, 4), homeOnly: !t.centreVariant, markers: displayNames(t), single: (singleTests(t) || {}).sum || null, slugs: (singleTests(t) || {}).slugs || null }])]),
     addons: Object.fromEntries(catalog.addons.map((a) => [a.title.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), { title: a.title.trim(), price: a.price }])),
     base: catalog.base ? catalog.base.price : 0,
     homeVisit: catalog.homeVisit ? catalog.homeVisit.price : null, quizHomeFrom: QUIZ_HOME_FROM
@@ -529,7 +534,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
       .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, () => `<script type="application/ld+json">${stiLd}</script>`);
   }
   writeFileSync(join(OUT, rel), finalize(outHtml, rel));
-  pages.push(`/tests/${t.handle}`);
+  if (!SUCCESSOR[t.handle]) pages.push(`/tests/${t.handle}`);
 }
 if (unmapped.size) console.warn('Note: panel markers without a plain-English description (add to data/markers.json):\n  ' + [...unmapped].join('\n  '));
 
@@ -705,11 +710,14 @@ writeFileSync(join(ROOT, 'lib/test-index.mjs'), '// Generated by build.mjs. Know
 <div style="display: flex; flex-wrap: wrap; gap: 8px">${items.map((a) => `<span style="padding: 6px 12px; border-radius: 999px; background: #F7F4EF; font-size: 14px; font-weight: 600">${esc(a.title)} <span style="color: #5A645E; font-weight: 500">${money(a.price)}</span></span>`).join('')}</div></div>
 <a href="${href}" class="btn btn-dark" style="flex: none">Build your own</a></div>`;
   };
+  // Strategy preview: the new tests each topic page offers, first one featured.
+  const TOPIC_RANGE = { testosterone: ['male-hormone-test', 'testosterone-test', 'mens-health-check'], 'female-hormones': ['female-hormone-test', 'menopause-test', 'womens-health-check'], thyroid: ['thyroid-test', 'tiredness-test', 'womens-health-check'], sti: ['sti-test-standard', 'sti-test-entry', 'sti-test-complete'], 'vitamins-and-iron': ['vitamin-test', 'iron-test', 'tiredness-test'], 'health-check': ['advanced-health-check', 'general-health-check', 'complete-health-check', 'complete-health-check-plus'], 'cholesterol-and-blood-sugar': ['heart-health-test', 'blood-sugar-test', 'general-health-check'], psa: ['psa-test', 'mens-health-check', 'male-hormone-test'], 'without-referral': ['general-health-check', 'male-hormone-test', 'female-hormone-test', 'thyroid-test'] };
   for (const tp of TOPICS) {
-    const tests = tp.tests.map((h) => byHandle[h]).filter(Boolean);
+    const tests = (TOPIC_RANGE[tp.slug] || []).map((x) => RANGE_ITEM[x]).filter(Boolean).map((r) => ({ _r: r, title: r.name, price: r.price }));
+    if (!tests.length) tests.push(...tp.tests.map((h) => byHandle[h]).filter(Boolean).filter((t, i, arr) => arr.findIndex((x) => nu(x).url === nu(t).url) === i));
     if (!tests.length) { console.warn(`Note: topic ${tp.slug} has no available tests; skipped.`); continue; }
     const path = `/blood-tests/${tp.slug}`, url = siteUrl + path;
-    const from = Math.min(...tests.map((t) => t.price));
+    const from = Math.min(...tests.map((t) => nu(t).price));
     const markersHtml = tp.markers.map((k) => MK.markers[k]).filter(Boolean).map((m) => `<li style="display: flex; gap: 10px; padding: 14px 0; border-top: 1px solid #DCE0D8">${tickT}<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">${esc(m.name)}</span><span style="color: #4B5650; font-size: 15px">${esc(m.about)}</span></span></li>`).join('');
     const body = `<nav aria-label="Breadcrumb" style="max-width: 1320px; margin: 0 auto; padding: 8px 24px 20px; font-size: 14px; color: #5A645E"><a href="/" style="color: #5A645E">Home</a> / <a href="/tests" style="color: #5A645E">Blood tests</a> / <span style="color: #1C2420; font-weight: 600">${esc(shortName(tp).replace(/^./, (c) => c.toUpperCase()))}</span></nav>
 <section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px">
@@ -746,7 +754,7 @@ ${markersHtml ? `<div style="flex: 3 1 520px; min-width: 0; display: flex; flex-
 </section>`;
     const faqAll = [...tp.faq, ['Is this covered by Medicare?', 'No. Tests ordered without a GP referral are private, so Medicare rebates do not apply.']];
     const jsonld = JSON.stringify([
-      { '@context': 'https://schema.org', '@type': 'ItemList', name: tp.title, itemListElement: tests.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: `${siteUrl}/tests/${t.handle}`, name: t.title })) },
+      { '@context': 'https://schema.org', '@type': 'ItemList', name: tp.title, itemListElement: tests.map((t, i) => ({ '@type': 'ListItem', position: i + 1, url: siteUrl + nu(t).url, name: t.title })) },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'Home', item: siteUrl + '/' },
         { '@type': 'ListItem', position: 2, name: 'Blood tests', item: siteUrl + '/tests' },
@@ -865,9 +873,17 @@ const site = config.siteUrl.replace(/\/$/, '');
   const report = (secs.find((x) => x.includes('x-rep')) || '') + ((shell.match(/<script>\(function\(\)\{var D=\{"Hormones"[\s\S]*?<\/script>/) || [''])[0]);
   const reviews = secs.find((x) => /Google/.test(x) && x.includes('e-rev')) || secs.find((x) => /on Google/.test(x) && !x.includes('s-hero')) || '';
   const fee = config.homeVisitAddOnFee;
-  const trust = '<ul class="s-pd-ticks"><li>No referral needed</li><li>Results in 48 to 72 hours</li><li>Reviewed by an Australian doctor</li><li>Full refund if you change your mind before collection</li></ul>';
+  const trust = '<ul class="s-pd-ticks"><li>No referral needed</li><li>Results in 48 to 72 hours</li><li>Reviewed by an Australian doctor</li><li>Full refund if you ask within 30 days</li></ul>';
   const end = (label, href) => `<section class="e-end" style="margin-top: clamp(64px,8vw,128px)"><div class="e-end-in"><img src="/assets/img/home/hero-cliff.jpg" alt="" loading="lazy" width="1920" height="1080"><div><h2>Know your numbers this week.<span>Order in two minutes, with no referral.</span></h2><div class="e-btns"><a class="e-pill w" href="${href}">${label}</a><a class="e-pill g" href="/#tests">See all tests</a></div></div></div></section>`;
-  const write = (path, title, main) => writeFileSync(join(OUT, path), shell.replace(/<main id="main" class="e">[\s\S]*<\/main>/, () => main).replace(/<title>[\s\S]*?<\/title>/, `<title>${esc(title)} | Express Pathology</title><meta name="robots" content="noindex">`));
+  // Range pages are indexable: own title, description, canonical, social tags, Product data and a sitemap entry.
+  const write = (path, title, main, desc = '', ld = null) => { const url = siteUrl + '/' + path.replace(/\.html$/, ''); pages.push('/' + path.replace(/\.html$/, ''));
+    let h = shell.replace(/<main id="main" class="e">[\s\S]*<\/main>/, () => main).replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(title)} | Express Pathology</title>`)
+      .replace(/<link rel="canonical"[^>]*>/, () => `<link rel="canonical" href="${url}">`).replace(/<meta property="og:url"[^>]*>/, () => `<meta property="og:url" content="${url}">`)
+      .replace(/<meta property="og:title"[^>]*>/, () => `<meta property="og:title" content="${esc(title)} | Express Pathology">`).replace(/<meta name="twitter:title"[^>]*>/, () => `<meta name="twitter:title" content="${esc(title)} | Express Pathology">`);
+    if (desc) h = h.replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${esc(desc)}">`).replace(/<meta property="og:description"[^>]*>/, () => `<meta property="og:description" content="${esc(desc)}">`).replace(/<meta name="twitter:description"[^>]*>/, () => `<meta name="twitter:description" content="${esc(desc)}">`);
+    h = h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '');
+    if (ld) h = h.replace('</head>', () => `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>\n</head>`);
+    writeFileSync(join(OUT, path), h); };
   mkdirSync(join(OUT, 'range'), { recursive: true });
   const urlOf = (x) => x.url || '/range/' + x.slug;
   const allItems = RANGE.flatMap((g) => g.items);
@@ -898,7 +914,7 @@ ${report}
 ${reviews}
 ${end('Choose your test', '#choose')}
 </main>`;
-    write(`range/${d.slug}.html`, d.h1, cat);
+    write(`range/${d.slug}.html`, d.h1, cat, `${d.intro} ${d.items.length} tests from ${money(Math.min(...d.items.map((x) => x.price)))}, with no referral needed. A doctor reviews every result.`);
     // Product pages
     for (const c of d.items) {
       if (c.url) continue;
@@ -956,7 +972,7 @@ ${end(`Order ${esc(c.name)} · ${money(c.price)}`, '#buy')}
 <div class="s-bar" id="s-bar"><span><b id="s-bar-p">${money(c.price)}</b><small>${esc(c.name)}</small></span><a class="e-pill" href="#buy">Order now</a></div>
 <script>(function(){var b=document.getElementById('s-bar'),t=document.querySelector('.s-pd-btn');if(!b||!t||!('IntersectionObserver' in window))return;new IntersectionObserver(function(e){b.classList.toggle('show',!e[0].isIntersecting)}).observe(t)})();(function(){var th=document.querySelectorAll('.s-gal-th button'),vs=document.querySelectorAll('.s-gal-v');th.forEach(function(b,i){b.addEventListener('click',function(){th.forEach(function(x,j){x.setAttribute('aria-selected',j===i)});vs.forEach(function(v,j){v.classList.toggle('on',j===i)})})})})();(function(){var base=${c.price},a=document.getElementById('s-add'),r=document.querySelectorAll('input[name=s-col]'),b=document.querySelector('.s-pd-btn');function go(){var t=base;r.forEach(function(x){if(x.checked)t+=+x.value;x.parentNode.classList.toggle('on',x.checked)});if(a&&a.checked)t+=129;document.getElementById('s-total').textContent='$'+t;document.getElementById('s-bar-p').textContent='$'+t;b.textContent='Order '+b.dataset.name+' · $'+t;var h=false;r.forEach(function(x){if(x.checked&&+x.value>0)h=true});b.href='/checkout?panel='+b.dataset.slug+(h?'&home=1':'')+(a&&a.checked?'&extra=nutrients':'')}r.forEach(function(x){x.addEventListener('change',go)});if(a)a.addEventListener('change',go);if(/[?&]collect=home/.test(location.search))r.forEach(function(x){if(+x.value>0)x.checked=true});go()})();</script>
 </main>`;
-      write(`range/${c.slug}.html`, c.name, main);
+      write(`range/${c.slug}.html`, `${c.name}, No Referral Needed`, main, `${c.name}, ${money(c.price)}. ${c.lead} No referral needed, collected at 2,000+ centres or at home, with results reviewed by a doctor in 48 to 72 hours.`, { '@context': 'https://schema.org', '@type': 'Product', name: c.name, description: c.lead, url: `${siteUrl}/range/${c.slug}`, image: `${siteUrl}/assets/img/home/${c.img[0]}.jpg`, brand: { '@type': 'Brand', name: 'Express Pathology' }, offers: { '@type': 'Offer', price: String(c.price), priceCurrency: 'AUD', availability: 'https://schema.org/InStock', url: `${siteUrl}/range/${c.slug}` } });
     }
   }
 }
