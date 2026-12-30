@@ -315,7 +315,7 @@
       'Reviewed by an Australian doctor, emailed with reference ranges',
       home ? (inc ? 'A registered nurse comes to you, included' + (homeFee ? ' (normally ' + homeFee + ')' : '') : 'A registered nurse comes to your home or workplace' + (homeAdd(t) ? ' (' + money(homeAdd(t)) + ')' : ''))
            : 'Walk in to any of 2,000+ partner collection centres' + (inc ? ', or a nurse at home included at checkout' : ''),
-      'Full refund if we cannot arrange your collection'
+      '30-day money-back guarantee'
     ];
     var groups = grouped(t.markers);
     return el('div', { id: 'tf-main', class: 'rs-hero' }, [

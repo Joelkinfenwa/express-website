@@ -331,3 +331,24 @@ button[disabled]{opacity:.6;cursor:progress}
 .nm-link b{font-weight:600;font-size:15px}.nm-link span{font-size:13px;color:#6B6862}
 }
 @media (min-width:1001px) and (max-width:1180px){.nav-mega.nav-mega2{grid-template-columns:1fr}.nm-side{border-left:0;padding-left:0;border-top:1px solid #ECECEA;padding-top:14px;flex-direction:row;flex-wrap:wrap;gap:8px 28px;align-items:center}.nm-find{flex-direction:row;align-items:center;gap:14px;margin:0;padding:12px 16px}.nm-find p{display:none}.nm-find a{margin:0}.nm-link{margin:0}.nm-head span{display:none}}
+
+/* Dropdown polish, 30 Dec (2): photo chip, trust strip, hover open, soft entrance and page dim */
+@media (min-width:1001px){
+.nav-mega.nav-mega2{row-gap:18px;animation:nmIn .18s ease-out both;box-shadow:0 40px 90px -30px rgba(0,0,0,.5)}
+.nav-mega.nav-mega2:before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px}
+@keyframes nmIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+html.nav-open:after{content:"";position:fixed;inset:0;background:rgba(18,17,15,.32);z-index:30;pointer-events:none;animation:nmFade .18s ease-out both}
+@keyframes nmFade{from{opacity:0}to{opacity:1}}
+.nm-ph{position:relative;display:block;margin-bottom:8px;border-radius:14px;overflow:hidden}
+.nm-head .nm-ph img{margin:0;border-radius:0;transition:transform .35s ease}.nm-head:hover .nm-ph img{transform:scale(1.04)}
+.nm-ph em{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:12px;font-weight:600;color:#12110F;background:rgba(255,255,255,.94);padding:4px 9px;border-radius:999px;white-space:nowrap}
+.nm-head>span:not(.nm-ph){min-height:35px}
+.nm-col li i{display:inline-block;margin:3px 0 0;padding:2px 7px;border-radius:999px;background:#FBEEE7;color:#A4502E;font-size:11px}
+.nm-col li a{transition:background .12s}
+.nm-strip{grid-column:1/-1;list-style:none;margin:0;padding:14px 4px 0;border-top:1px solid #ECECEA;display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:#4B4944;align-items:center}
+.nm-strip li{display:flex;align-items:center;gap:7px}
+.nm-strip li:not(.nm-tel):before{content:"";width:13px;height:7px;border-left:1.8px solid #17302A;border-bottom:1.8px solid #17302A;transform:rotate(-45deg) translateY(-2px);flex:none}
+.nm-strip .nm-tel{margin-left:auto;color:#6B6862}.nm-strip .nm-tel a{font-weight:600;color:#12110F}
+}
+@media (min-width:1001px) and (max-width:1180px){.nm-ph em{font-size:11px;padding:3px 7px}.nm-strip .nm-tel{margin-left:0}.nm-head>span:not(.nm-ph){display:none}}
+@media (prefers-reduced-motion:reduce){.nav-mega.nav-mega2,html.nav-open:after{animation:none}}
