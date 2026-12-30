@@ -1097,3 +1097,64 @@ if (config.signups) {
   each(OUT);
   console.log(`Sign-ups on. Welcome offer: ${WELCOME.on ? `${WELCOME_OFF} off from $${WELCOME.min}, shown to ${config.welcomeShare}% of visitors` : 'off'}`);
 }
+
+// ---------- Speed: the last step, applied to every finished page ----------
+// 1. Photos: each <img> pointing at a photo in /assets/img/home/ is switched to the small modern-format copies made by
+//    scripts/make-images.py, with the right size chosen for the screen. A photo with no copies is left exactly as it was.
+// 2. Fonts: the Google Fonts stylesheet no longer holds up the first paint.
+// 3. Tracking: the Google and Meta tags load once the page itself has finished loading. Events fired before then are queued
+//    by the tags' own queues and sent as soon as they load, so nothing is dropped.
+// Set NO_SPEED=1 to build without this step (used to compare before and after).
+if (!process.env.NO_SPEED) {
+  const IMGS = existsSync(join(ROOT, 'data/images.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/images.json'), 'utf8')) : {};
+  const SLOTS = existsSync(join(ROOT, 'data/image-slots.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/image-slots.json'), 'utf8')) : {};
+  const FONTS = existsSync(join(ROOT, 'data/fonts.json')) ? JSON.parse(readFileSync(join(ROOT, 'data/fonts.json'), 'utf8')) : null;
+  const OWN_FONTS = ['Instrument Sans', 'Figtree', 'JetBrains Mono'];
+  const optUrl = (n, w) => `/assets/img/home/opt/${n}-${w}.${IMGS[n].hash}.webp`;
+  const sizesFor = (n) => {
+    const s = SLOTS[n];
+    if (!s) return '(max-width: 760px) 100vw, 50vw';
+    const m = Math.min(100, Math.max(30, Math.ceil((s.m || 390) / 390 * 100)));
+    const d = Math.max(240, s.d || 600);
+    return d >= 1300 ? `(max-width: 760px) ${m}vw, 100vw` : `(max-width: 760px) ${m}vw, ${d}px`;
+  };
+  const pick = (n, want) => IMGS[n].widths.find((w) => w >= want) || IMGS[n].widths[IMGS[n].widths.length - 1];
+  let nImg = 0, nPages = 0;
+  const fast = (html) => {
+    let firstEager = null;
+    html = html.replace(/<img\b[^>]*>/g, (tag) => {
+      const m = tag.match(/\ssrc="\/assets\/img\/home\/([a-z0-9-]+)\.jpg"/);
+      if (!m || !IMGS[m[1]] || /\ssrcset=/.test(tag) || /\sid="qz-side-img"/.test(tag)) return tag; // the quiz swaps that image's src itself
+      const n = m[1];
+      const srcset = IMGS[n].widths.map((w) => `${optUrl(n, w)} ${w}w`).join(', ');
+      let out = tag.replace(m[0], ` src="${optUrl(n, pick(n, 800))}" srcset="${srcset}" sizes="${sizesFor(n)}"`);
+      if (!/\sdecoding=/.test(out)) out = out.replace(/^<img/, '<img decoding="async"');
+      if (!firstEager && /fetchpriority="high"/.test(tag)) firstEager = { srcset, sizes: sizesFor(n) };
+      nImg++;
+      return out;
+    });
+    // The main photo starts downloading straight away, before the stylesheets have been read
+    if (firstEager && !html.includes('rel="preload" as="image"')) html = html.replace('</title>', `</title>\n<link rel="preload" as="image" imagesrcset="${firstEager.srcset}" imagesizes="${firstEager.sizes}" fetchpriority="high">`);
+    // Fonts are served from this site (files in src/assets/fonts, rules in data/fonts.json) instead of Google's servers:
+    // no extra connection to open, nothing holding up the first paint, and the two main fonts start downloading at once.
+    html = html.replace(/(?:<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\s*)?(?:<link rel="preconnect" href="https:\/\/fonts\.gstatic\.com" crossorigin>\s*)?<link href="(https:\/\/fonts\.googleapis\.com\/css2\?[^"]+)" rel="stylesheet">/, (all, href) => {
+      const fams = [...href.matchAll(/family=([^:&]+)/g)].map((m) => decodeURIComponent(m[1].replace(/\+/g, ' ')));
+      if (!FONTS || !fams.length || !fams.every((f) => OWN_FONTS.includes(f))) return all; // a page using some other font keeps its link
+      return FONTS.preload.map((f) => `<link rel="preload" as="font" type="font/woff2" href="/assets/fonts/${f}" crossorigin>`).join('\n') + `\n<style>${FONTS.css}</style>`;
+    });
+    html = html.replace(/<script async src="(https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=[^"]+)"><\/script>/, (all, src) =>
+      `<script>(function(){var d=0;function go(){if(d)return;d=1;var s=document.createElement('script');s.async=true;s.src='${src}';document.head.appendChild(s);}function soon(){(window.requestIdleCallback||function(f){setTimeout(f,1)})(go,{timeout:2500});}if(document.readyState==='complete')soon();else window.addEventListener('load',soon);['pointerdown','keydown','touchstart','scroll'].forEach(function(e){window.addEventListener(e,go,{once:true,passive:true});});})();</script>`);
+    html = html.replace(/t=b\.createElement\(e\);t\.async=!0;t\.src=v;s=b\.getElementsByTagName\(e\)\[0\];s\.parentNode\.insertBefore\(t,s\)\}/,
+      `var L=0,go=function(){if(L)return;L=1;t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)},soon=function(){(f.requestIdleCallback||function(x){setTimeout(x,1)})(go,{timeout:2500})};if(b.readyState==='complete')soon();else f.addEventListener('load',soon);['pointerdown','keydown','touchstart','scroll'].forEach(function(x){f.addEventListener(x,go,{once:!0,passive:!0})})}`);
+    return html;
+  };
+  const each = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((f) => {
+    const p = join(dir, f.name);
+    if (f.isDirectory()) return each(p);
+    if (!f.name.endsWith('.html')) return;
+    const html = readFileSync(p, 'utf8'); const out = fast(html);
+    if (out !== html) { writeFileSync(p, out); nPages++; }
+  });
+  each(OUT);
+  console.log(`Speed pass: ${nImg} photos switched to fast copies across ${nPages} pages`);
+}
