@@ -30,7 +30,7 @@ export const LINES = {
   'metabolism-test': [...BIO, 'HbA1c', 'Fasting Insulin', THY, 'Cortisol'],
   'heart-health-test': ['Lipid Profile', 'HbA1c', 'CRP', 'Apo B', 'Lipoprotein (a)'],
   'sti-test-entry': [CG],
-  'sti-test-standard': [CG, 'Syphilis Serology', 'HIV', 'Hepatitis B antigen', 'Hepatitis C antibody'],
-  'sti-test-complete': [CG, 'Syphilis Serology', 'HIV', 'Hepatitis B antigen', 'Hepatitis C antibody', 'Herpes Simplex Serology', 'Trichomonas Vaginalis']
+  'sti-test-standard': [CG, 'Syphilis Serology', 'HIV', 'Hep B antigen', 'Hep C antibody'],
+  'sti-test-complete': [CG, 'Syphilis Serology', 'HIV', 'Hep B antigen', 'Hep C antibody', 'Herpes Simplex Serology', 'Trichomonas Vaginalis']
 };
 export const EXTRAS = { nutrients: { title: 'Iron, vitamin B12 and vitamin D add-on', price: 129, lines: ['Iron Studies', 'Vitamin B12', 'Vitamin D'] } };

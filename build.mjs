@@ -262,7 +262,7 @@ const fragments = {
     const qa = [
       ['Do I need to pay the lab as well?', 'No. You pay us once, when you order. There is nothing to pay at the collection centre or to the laboratory.'],
       ['How do I receive my request form?', 'By email, straight away after you pay, attached to your order confirmation. It replaces a GP referral and is valid for 6 months.'],
-      ['Where is my nearest collection centre?', 'After you order, we send you your closest centres. There are 2,000+ across Australia and you can walk in without a booking. If you prefer, a registered nurse can come to your home or workplace for an extra ' + config.homeVisitAddOnFee + '.'],
+      ['Where is my nearest collection centre?', 'Your confirmation email links to the centre finder for our partner laboratory, so you can pick the one closest to you. There are 2,000+ across Australia and you can walk in without a booking. If you prefer, a registered nurse can come to your home or workplace for an extra ' + config.homeVisitAddOnFee + '.'],
       ['What do I bring to the collection centre?', 'Your request form, on your phone or printed, and photo ID.'],
       ['How do I receive my results?', 'By email, 48 to 72 hours after your collection, once an Australian doctor has reviewed them.'],
       ['Do I need to fast?', 'Only tests that include fasting insulin need fasting. Each test page says whether it does, and so does your request form.'],
@@ -321,7 +321,7 @@ const fragments = {
   HOME_TESTS: homeTests(),
   BUILDER_FEE: catalog.base ? `A ${money(catalog.base.price)} build-your-own fee applies to each order.` : '',
   QUIZ_DATA: JSON.stringify({
-    tests: Object.fromEntries([...RANGE.flatMap((d) => d.items.map((c) => [c.slug, { title: c.name, price: c.price, url: c.url || `/range/${c.slug}`, count: String(c.count || c.incl.length), includes: c.incl.slice(0, 4).join(', '), homeOnly: false, markers: c.incl, single: null, slugs: null }])), ...catalog.tests.map((t) => [t.handle, { title: t.title, price: t.price, url: `/tests/${t.handle}`, count: String(displayNames(t).length), includes: summary(t, 4), homeOnly: !t.centreVariant, markers: displayNames(t), single: (singleTests(t) || {}).sum || null, slugs: (singleTests(t) || {}).slugs || null }])]),
+    tests: Object.fromEntries([...RANGE.flatMap((d) => d.items.map((c) => [c.slug, { title: c.name, price: c.price, url: c.url || `/range/${c.slug}`, count: String(c.count || c.incl.length), includes: c.incl.slice(0, 4).join(', '), homeOnly: false, markers: c.incl, single: null, slugs: null }])), ...catalog.tests.filter((t) => !SUCCESSOR[t.handle] && t.handle !== 'sti-screen').map((t) => [t.handle, { title: t.title, price: t.price, url: `/tests/${t.handle}`, count: String(displayNames(t).length), includes: summary(t, 4), homeOnly: !t.centreVariant, markers: displayNames(t), single: (singleTests(t) || {}).sum || null, slugs: (singleTests(t) || {}).slugs || null }])]),
     addons: Object.fromEntries(catalog.addons.map((a) => [a.title.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), { title: a.title.trim(), price: a.price }])),
     base: catalog.base ? catalog.base.price : 0,
     homeVisit: catalog.homeVisit ? catalog.homeVisit.price : null, quizHomeFrom: QUIZ_HOME_FROM
