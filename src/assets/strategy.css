@@ -326,3 +326,5 @@ button.s-ind-more{height:46px;padding:0 20px;border-radius:999px;border:1px soli
 
 /* Order anchor: the in-page order buttons land on the price block, clear of the fixed header */
 #order{scroll-margin-top:110px}
+
+.s-pd-btn{scroll-margin-bottom:28px}
