@@ -896,7 +896,7 @@ const site = config.siteUrl.replace(/\/$/, '');
   const report = (secs.find((x) => x.includes('x-rep')) || '') + ((shell.match(/<script>\(function\(\)\{var D=\{"Hormones"[\s\S]*?<\/script>/) || [''])[0]);
   const reviews = secs.find((x) => /Google/.test(x) && x.includes('e-rev')) || secs.find((x) => /on Google/.test(x) && !x.includes('s-hero')) || '';
   const fee = config.homeVisitAddOnFee;
-  const trust = '<ul class="s-pd-ticks"><li>No referral needed</li><li>Results in 48 to 72 hours</li><li>Reviewed by an Australian doctor</li><li>Full refund if you ask within 30 days</li></ul>';
+  const trust = '<ul class="s-pd-ticks"><li>No referral needed</li><li>Results in 48 to 72 hours</li><li>Reviewed by an Australian doctor</li><li>30-day money-back guarantee</li></ul>';
   const end = (label, href) => `<section class="e-end" style="margin-top: clamp(64px,8vw,128px)"><div class="e-end-in"><img src="/assets/img/home/hero-cliff.jpg" alt="" loading="lazy" width="1920" height="1080"><div><h2>Know your numbers this week.<span>Order in two minutes, with no referral.</span></h2><div class="e-btns"><a class="e-pill w" href="${href}">${label}</a><a class="e-pill g" href="/#tests">See all tests</a></div></div></div></section>`;
   // Range pages are indexable: own title, description, canonical, social tags, Product data and a sitemap entry.
   const write = (path, title, main, desc = '', ld = null) => { const url = siteUrl + '/' + path.replace(/\.html$/, ''); pages.push('/' + path.replace(/\.html$/, ''));
