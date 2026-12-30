@@ -492,7 +492,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
 
   // ----- Redesigned product page slots -----
   const pdImg = shopImg(t);
-  const pdImg2 = ['r-home', 'A nurse collecting a blood sample from a man at his kitchen table'];
+  const pdImg2 = ['r-home', 'A nurse packing up after a blood collection at a patient\'s home'];
   const pdFirst = ['testosterone', 'ferritin', 'vitamin-d', 'tsh', 'hba1c'].map((k) => items.find((x) => x.key === k)).find(Boolean);
   const pdWho = ((copy.whoFor || []).length ? copy.whoFor : ['Anyone who wants a clear baseline of their health', 'People keeping an eye on something they already know about', 'Anyone who wants results explained by a doctor']).map((w) => `<li>${esc(w)}</li>`).join('');
   const pdCmp = [t, ...related.slice(0, 2)];
