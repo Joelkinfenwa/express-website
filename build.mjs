@@ -163,9 +163,9 @@ const SHOP_IMG = {
   'male-hormonal-test': ['r-gym', 'A man resting on a change room bench after a workout'],
   'essential-womens-health-check': ['r-phone', 'A woman reading on her phone at the kitchen bench'],
   'complete-wellness-panel': ['r-swim', 'A man wading into the sea for a morning swim'],
-  'essential-mens-panel': ['r-done', 'A man with a small plaster on his arm after a blood test'],
+  'essential-mens-panel': ['r-done', 'A plaster on the inside of the elbow after a blood test'],
   'extensive-thyroid-panel': ['r-desk', 'A woman at her desk in the afternoon, looking out of the window'],
-  'sti-screen': ['r-done', 'A small plaster on an arm after a blood test']
+  'sti-screen': ['r-done', 'A plaster on the inside of the elbow after a blood test']
 };
 const shopImg = (t) => SHOP_IMG[t.handle] || ['r-walk', 'A woman walking her dog along a suburban street'];
 const PCOPY = (() => { try { return JSON.parse(readFileSync(join(ROOT, 'data/panel-content.json'), 'utf8')); } catch { return {}; } })();
@@ -281,7 +281,7 @@ const fragments = {
       ['Can I change or cancel a home visit?', config.cancellationPolicy]
     ];
     const who = ['You', 'We', 'You', 'We', 'We'];
-    const pics = [['w-05', 'A woman at a kitchen table with her phone'], ['w-25', 'A phone on a bedside table'], ['g-col-w', 'A nurse placing a plaster on a patient after a blood test'], ['g-lab', 'A laboratory scientist placing a blood sample into a rack'], ['g-doc', 'A doctor writing notes on a report']];
+    const pics = [['w-05', 'A woman at a kitchen table with her phone'], ['w-25', 'A phone on a bedside table'], ['g-col-w', 'A nurse packing up after a blood test, with a plaster on the inside of the patient\'s elbow'], ['g-lab', 'A laboratory scientist placing a blood sample into a rack'], ['g-doc', 'A doctor writing notes on a report']];
     const list = `<ol class="of-steps">${steps.map(([w, t, d], i) => `<li class="${who[i] === 'You' ? 'you' : 'we'}"><img src="/assets/img/home/${pics[i][0]}.jpg" alt="${pics[i][1]}" loading="lazy" width="1600" height="1200"><i>${who[i] === 'You' ? 'You do this' : 'We do this'}</i><small>${w}</small><b>${t}</b><span>${d}</span></li>`).join('')}</ol>`;
     const acc = `<div class="of-qa">${qa.map(([q, a], i) => `<details${i === 0 ? ' open' : ''}><summary>${q}</summary><p>${a}</p></details>`).join('')}</div>`;
     const call = `<p class="of-call">Still unsure? Call <a href="tel:${config.phoneTel || ''}">${config.phone || ''}</a> and speak to our team.</p>`;
@@ -492,7 +492,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
 
   // ----- Redesigned product page slots -----
   const pdImg = shopImg(t);
-  const pdImg2 = ['r-home', 'A nurse packing up after a blood collection at a patient\'s home'];
+  const pdImg2 = ['r-home', 'A nurse packing up after a home blood test, with a plaster on the inside of the patient\'s elbow'];
   const pdFirst = ['testosterone', 'ferritin', 'vitamin-d', 'tsh', 'hba1c'].map((k) => items.find((x) => x.key === k)).find(Boolean);
   const pdWho = ((copy.whoFor || []).length ? copy.whoFor : ['Anyone who wants a clear baseline of their health', 'People keeping an eye on something they already know about', 'Anyone who wants results explained by a doctor']).map((w) => `<li>${esc(w)}</li>`).join('');
   const pdCmp = [t, ...related.slice(0, 2)];
@@ -959,7 +959,7 @@ ${end('Choose your test', '#choose')}
       const gal = [
         { label: 'The test', img: c.img[0], alt: c.img[1], chips: [`${n} ${n === 1 ? 'test' : 'tests'}`, 'Results in 48 to 72 hours', 'Doctor reviewed'] },
         { label: 'Your report', img: `rep-${c.slug}`, alt: `A sample ${c.name} report showing each result against its reference range`, chips: ['Emailed to you', 'Every result against its range'] },
-        { label: 'Collection', img: d.id === 'men' ? 'g-col-m' : 'g-col-w', alt: 'A nurse placing a plaster on a patient after a blood test', chips: ['A few minutes', '2,000+ centres, no booking'] },
+        { label: 'Collection', img: d.id === 'men' ? 'g-col-m' : 'g-col-w', alt: 'A nurse packing up after a blood test, with a plaster on the inside of the patient\'s elbow', chips: ['A few minutes', '2,000+ centres, no booking'] },
         { label: 'The lab', img: 'g-lab', alt: 'A laboratory scientist placing a blood sample into a rack', chips: ['NATA-accredited laboratory'] },
         { label: 'Doctor', img: 'g-doc', alt: 'A doctor writing notes on a report', chips: ['Reviewed by an Australian doctor'] }
       ];
