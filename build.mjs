@@ -7,12 +7,13 @@ import { LINES, EXTRAS, SPORTS_FROM } from './data/range-lines.mjs';
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync } from 'node:fs';
 import { join, extname, relative, dirname } from 'node:path';
 import { loadCatalog, CATEGORY_LABELS, CATEGORY_ORDER } from './scripts/catalog.mjs';
+import { makeSeo } from './scripts/seo.mjs';
 
 const ROOT = new URL('.', import.meta.url).pathname;
 const SRC = join(ROOT, 'src');
 const OUT = join(ROOT, 'dist');
 const config = JSON.parse(readFileSync(join(ROOT, 'site.config.json'), 'utf8'));
-const OPTIONAL = new Set(['abn', 'supportHours', 'shopifyStoreDomain', 'shopifyStorefrontToken', 'shopifyTestsCollection', 'shopifyHomeVisitVariantId', 'gaMeasurementId', 'googleAdsId', 'googleAdsLabels', 'metaPixelId', 'quizHomeVisitIncludedFrom', 'quizDiscountPercent']);
+const OPTIONAL = new Set(['abn', 'supportHours', 'shopifyStoreDomain', 'shopifyStorefrontToken', 'shopifyTestsCollection', 'shopifyHomeVisitVariantId', 'gaMeasurementId', 'googleAdsId', 'googleAdsLabels', 'metaPixelId', 'quizHomeVisitIncludedFrom', 'quizDiscountPercent', 'googleSiteVerification']);
 
 // Environment variables override the file (useful in Vercel: SITE_<KEY>).
 for (const k of Object.keys(config)) {
@@ -86,6 +87,7 @@ function finalizeBase(html, rel) {
   html = html.replace('<!--analytics-->', analytics());
   html = html.replace('<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">', '<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/img/icon-96.png" type="image/png" sizes="96x96"><link rel="icon" href="/assets/img/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">');
   html = html.replace('<a href="/collection-centres">Collection centres</a></div>', '<a href="/collection-centres">Collection centres</a><a href="/guides">Guides</a></div>');
+  html = SEO.footer(html);
   // data-if="key": keep the element (minus the marker) when key has a value, drop it entirely when empty
   html = html.replace(/<(\w+)([^>]*?) data-if="(\w+)"([^>]*)>([\s\S]*?)<\/\1>/g, (m, tag, a, key, b, inner) =>
     config[key] && String(config[key]).trim() ? `<${tag}${a}${b}>${inner}</${tag}>` : '');
@@ -112,6 +114,11 @@ if (catalog.base) catalog.base = { ...catalog.base, price: 25 };
 console.log(`Catalogue: ${catalog.tests.length} tests, ${catalog.addons.length} builder add-ons (source: ${catalog.source})`);
 const money = (n) => '$' + (Number.isInteger(n) ? n : n.toFixed(2));
 const primaryCat = (t) => t.cats[0] || 'general';
+// Search titles, prices in copy, extra page sections (data/seo.json, scripts/seo.mjs)
+// The search pages (price list, at-home page, topic copy and guides) read panel names and prices from the range.
+const RANGE_ALL = RANGE.flatMap((d) => d.items);
+const rangeCount = (item) => item.count || item.incl.reduce((t, x) => { const m = x.match(/^Everything in (.+)$/); const r = m && RANGE_ALL.find((y) => y.name === m[1]); return t + (r ? rangeCount(r) : 1); }, 0);
+const SEO = makeSeo({ ROOT, catalog: { ...catalog, tests: RANGE_ALL.map((c) => ({ handle: c.slug, url: c.url || `/range/${c.slug}`, title: c.name, price: c.price, markers: Array.from({ length: rangeCount(c) }) })) }, config, money, esc, CATEGORY_LABELS, CATEGORY_ORDER });
 const MK = JSON.parse(readFileSync(join(ROOT, 'data/markers.json'), 'utf8'));
 // Clean marker names for cards and lists (falls back to the Shopify text)
 function displayNames(t) {
@@ -475,7 +482,7 @@ ${prep.map(([h, p], i) => `<li style="display: flex; gap: 20px; padding: 20px 0;
   ]).replace(/</g, '\\u003c');
 
   const vals = {
-    title: esc(t.title), handle: t.handle, kindLabel: t.handle === catalog.flagship ? 'Our flagship panel' : 'Panel', categoryLabel: esc(catLabel), lead: esc(lead),
+    title: esc(t.title), metaTitle: esc(SEO.panelTitle(t, count)), handle: t.handle, kindLabel: t.handle === catalog.flagship ? 'Our flagship panel' : 'Panel', categoryLabel: esc(catLabel), lead: esc(lead),
     metaDescription: esc(`${t.title}: ${lead} ${money(startPrice)}, no referral needed, collected at a partner centre or at home.`.slice(0, 300)),
     priceLabel: money(startPrice), buyUrl: startHref,
     includedHeading: copy.includedHeading || (count === '1' ? 'What this test measures.' : `${count} tests in one collection.`), jsonld
@@ -562,8 +569,8 @@ if (unmapped.size) console.warn('Note: panel markers without a plain-English des
     const examples = [...new Set(a.suburbs.map((s) => s[0]))];
     const pick = examples.filter((_, i) => i % Math.max(1, Math.floor(examples.length / 6)) === 0).slice(0, 6);
     const faq = [
-      [`Do you cover my suburb in ${plain(a)}?`, `We cover ${a.suburbs.length} suburbs across ${inName(a)}, including ${pick.slice(0, 4).join(', ')} and more. Enter your postcode on our <a href="${config.bookingUrl}" style="text-decoration: underline">booking page</a> to confirm straight away.`],
-      [`How much is a home blood test in ${plain(a)}?`, `With your own doctor's request form, a home visit is ${feeLine(a)}. If you order a private test from us, adding a home visit costs ${config.homeVisitAddOnFee}.`],
+      [`Do you cover my suburb ${SEO.prep(a)} ${inName(a)}?`, `We cover ${a.suburbs.length} suburbs across ${inName(a)}, including ${pick.slice(0, 4).join(', ')} and more. Enter your postcode on our <a href="${config.bookingUrl}" style="text-decoration: underline">booking page</a> to confirm straight away.`],
+      [`How much is a home blood test ${SEO.prep(a)} ${inName(a)}?`, `With your own doctor's request form, a home visit is ${feeLine(a)}. If you order a private test from us, adding a home visit costs ${config.homeVisitAddOnFee}.`],
       ['Can the nurse come to my workplace?', 'Yes. A registered nurse can collect at your home or your workplace, whichever suits you.'],
       ['Do I need a referral?', `Not for our private tests. We issue the request form with your order. If your doctor has already given you a request form, upload it when you book.`]
     ];
@@ -571,9 +578,9 @@ if (unmapped.size) console.warn('Note: panel markers without a plain-English des
     const body = `${crumbs([['Home', '/'], ['Areas we cover', '/mobile-blood-collection'], [Name]])}
 <section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 80px; display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px">
 <div style="flex: 1 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 26px">
-<span style="${EYEBROW}">Home blood collection · ${a.state}</span>
-<h1 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(40px, 5.2vw, 76px); line-height: 1.0; letter-spacing: -0.04em; max-width: 1000px">Mobile blood collection in ${esc(inName(a))}.</h1>
-<p style="margin: 0; font-size: 20px; color: #4B5650; max-width: 720px">A registered nurse collects your blood test at home or at work, across ${a.suburbs.length} suburbs in ${esc(inName(a))}. Use your doctor's request form, or order a private test online with no referral.</p>
+<span style="${EYEBROW}">Mobile blood collection · ${a.state}</span>
+<h1 style="margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(40px, 5.2vw, 76px); line-height: 1.0; letter-spacing: -0.04em; max-width: 1000px">Home blood tests ${SEO.prep(a)} ${esc(inName(a))}.</h1>
+<p style="margin: 0; font-size: 20px; color: #4B5650; max-width: 720px">A registered nurse collects your blood test at home or at work, across ${a.suburbs.length} suburbs ${SEO.prep(a)} ${esc(inName(a))}. Use your doctor's request form, or order a private test online with no referral.</p>
 ${postcodeForm('Check my postcode')}
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); border-top: 1px solid #1C2420; max-width: 900px">
 <div style="padding: 18px 18px 18px 0; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #5A645E; font-weight: 600">Suburbs covered</span><span style="font-weight: 700; font-size: 20px">${a.suburbs.length}</span></div>
@@ -593,13 +600,14 @@ ${postcodeForm('Check my postcode')}
 </div></section>
 
 <section style="max-width: 1320px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 28px">
-<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px"><h2 style="${H2}">Popular tests in ${esc(inName(a))}.</h2><a href="/tests" style="font-weight: 700; text-decoration: underline">See all tests</a></div>
+<div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px"><h2 style="${H2}">Popular tests ${SEO.prep(a)} ${esc(inName(a))}.</h2><a href="/tests" style="font-weight: 700; text-decoration: underline">See all tests</a></div>
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">${featuredCards}</div>
 </section>
 
 <section style="max-width: 1320px; margin: 0 auto; padding: 88px 24px 0; display: flex; flex-direction: column; gap: 20px">
-<h2 style="${H2}">Suburbs we cover in ${esc(inName(a))}.</h2>
+<h2 style="${H2}">Suburbs we cover ${SEO.prep(a)} ${esc(inName(a))}.</h2>
 <p style="margin: 0; color: #4B5650; max-width: 720px">Home visits are available across these suburbs. If yours is not listed, send a request anyway and our team will check.</p>
+${SEO.areaFees(a)}
 <details style="border-top: 1px solid #1C2420; padding-top: 16px"><summary style="font-weight: 700; cursor: pointer; min-height: 44px; display: flex; align-items: center">Show all ${a.suburbs.length} suburbs</summary><ul style="margin: 16px 0 0; padding: 0; list-style: none; columns: 4 220px; column-gap: 32px">${suburbList}</ul></details>
 </section>
 
@@ -614,7 +622,7 @@ ${postcodeForm('Check my postcode')}
 </section>`;
     const url = siteUrl + path;
     const jsonld = JSON.stringify([
-      { '@context': 'https://schema.org', '@type': 'Service', name: `Mobile blood collection in ${plain(a)}`, serviceType: 'Mobile pathology collection', url,
+      { '@context': 'https://schema.org', '@type': 'Service', name: `Mobile blood collection ${SEO.prep(a)} ${inName(a)}`, serviceType: 'Mobile pathology collection', url,
         provider: { '@type': 'Organization', name: 'Express Pathology', url: siteUrl + '/', telephone: config.phone },
         areaServed: { '@type': 'Place', name: `${Name}, ${a.state}, Australia` } },
       { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -623,8 +631,8 @@ ${postcodeForm('Check my postcode')}
         { '@type': 'ListItem', position: 3, name: Name, item: url }] },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, x]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: x.replace(/<[^>]+>/g, '') } })) }
     ]).replace(/</g, '\\u003c');
-    const vals = { pageTitle: esc(`Mobile Blood Collection ${Name} | Home Blood Tests | Express Pathology`), path, jsonld,
-      metaDescription: esc(`Mobile blood collection in ${inName(a)}. A registered nurse comes to your home or work across ${a.suburbs.length} suburbs. ${feeLine(a)} with your request form, or order a private test with no referral.`) };
+    const vals = { pageTitle: esc(SEO.areaTitle(a, Name, a.metro.length ? config.metroFee : config.regionalFee)), path, jsonld,
+      metaDescription: esc(`Mobile blood collection and home blood tests ${SEO.prep(a)} ${inName(a)}. A registered nurse comes to your home or work across ${a.suburbs.length} suburbs. ${feeLine(a)} with your request form, or order a private test with no referral.`) };
     writeFileSync(join(OUT, `mobile-blood-collection/${a.slug}.html`), render(vals, body));
     pages.push(path);
   }
@@ -711,13 +719,15 @@ writeFileSync(join(ROOT, 'lib/test-index.mjs'), '// Generated by build.mjs. Know
 <a href="${href}" class="btn btn-dark" style="flex: none">Build your own</a></div>`;
   };
   // Strategy preview: the new tests each topic page offers, first one featured.
-  const TOPIC_RANGE = { testosterone: ['male-hormone-test', 'testosterone-test', 'mens-health-check'], 'female-hormones': ['female-hormone-test', 'menopause-test', 'womens-health-check'], thyroid: ['thyroid-test', 'tiredness-test', 'womens-health-check'], sti: ['sti-test-standard', 'sti-test-entry', 'sti-test-complete'], 'vitamins-and-iron': ['vitamin-test', 'iron-test', 'tiredness-test'], 'health-check': ['advanced-health-check', 'general-health-check', 'complete-health-check', 'complete-health-check-plus'], 'cholesterol-and-blood-sugar': ['heart-health-test', 'blood-sugar-test', 'general-health-check'], psa: ['psa-test', 'mens-health-check', 'male-hormone-test'], 'without-referral': ['general-health-check', 'male-hormone-test', 'female-hormone-test', 'thyroid-test'] };
+  const TOPIC_RANGE = { testosterone: ['male-hormone-test', 'testosterone-test', 'mens-health-check'], 'female-hormones': ['female-hormone-test', 'menopause-test', 'womens-health-check'], thyroid: ['thyroid-test', 'tiredness-test', 'womens-health-check'], sti: ['sti-test-standard', 'sti-test-entry', 'sti-test-complete'], 'vitamins-and-iron': ['vitamin-test', 'iron-test', 'tiredness-test'], 'health-check': ['advanced-health-check', 'general-health-check', 'complete-health-check', 'complete-health-check-plus'], 'cholesterol-and-blood-sugar': ['heart-health-test', 'blood-sugar-test', 'general-health-check'], psa: ['psa-test', 'mens-health-check', 'male-hormone-test'], iron: ['iron-test', 'vitamin-test', 'tiredness-test'], 'vitamin-d': ['vitamin-test', 'advanced-health-check', 'tiredness-test'], cortisol: ['male-hormone-test', 'female-hormone-test', 'sports-performance-test'], 'without-referral': ['general-health-check', 'male-hormone-test', 'female-hormone-test', 'thyroid-test'] };
   for (const tp of TOPICS) {
+    tp.range = TOPIC_RANGE[tp.slug];
+    SEO.applyTopic(tp);
     const tests = (TOPIC_RANGE[tp.slug] || []).map((x) => RANGE_ITEM[x]).filter(Boolean).map((r) => ({ _r: r, title: r.name, price: r.price }));
     if (!tests.length) tests.push(...tp.tests.map((h) => byHandle[h]).filter(Boolean).filter((t, i, arr) => arr.findIndex((x) => nu(x).url === nu(t).url) === i));
     if (!tests.length) { console.warn(`Note: topic ${tp.slug} has no available tests; skipped.`); continue; }
     const path = `/blood-tests/${tp.slug}`, url = siteUrl + path;
-    const from = Math.min(...tests.map((t) => nu(t).price));
+    const from = Math.min(...tests.map((t) => nu(t).price), ...(tp.singleTotal ? [tp.singleTotal] : []));
     const markersHtml = tp.markers.map((k) => MK.markers[k]).filter(Boolean).map((m) => `<li style="display: flex; gap: 10px; padding: 14px 0; border-top: 1px solid #DCE0D8">${tickT}<span style="display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 700">${esc(m.name)}</span><span style="color: #4B5650; font-size: 15px">${esc(m.about)}</span></span></li>`).join('');
     const body = `<nav aria-label="Breadcrumb" style="max-width: 1320px; margin: 0 auto; padding: 8px 24px 20px; font-size: 14px; color: #5A645E"><a href="/" style="color: #5A645E">Home</a> / <a href="/tests" style="color: #5A645E">Blood tests</a> / <span style="color: #1C2420; font-weight: 600">${esc(shortName(tp).replace(/^./, (c) => c.toUpperCase()))}</span></nav>
 <section style="max-width: 1320px; margin: 0 auto; padding: 0 24px 72px; display: flex; flex-wrap: wrap; align-items: center; gap: 40px 56px">
@@ -733,7 +743,7 @@ ${(() => { const h = (HERO.topics || {})[tp.slug] || []; const img = heroPhoto(h
 
 <section id="tests" style="background: #E8EDE6"><div style="max-width: 1320px; margin: 0 auto; padding: 80px 24px; display: flex; flex-direction: column; gap: 28px">
 <h2 style="${H2}">Choose your test.</h2>
-<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">${tests.map((t, i) => card(t, i === 0)).join('\n')}</div>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px">${SEO.singleCard(tp)}${tests.map((t, i) => card(t, i === 0)).join('\n')}</div>
 ${builderBlock(tp)}
 </div></section>
 
@@ -743,7 +753,7 @@ ${markersHtml ? `<div style="flex: 3 1 520px; min-width: 0; display: flex; flex-
 <div style="margin-top: 12px; padding: 24px; border-radius: 24px; background: #FBEDE4; display: flex; flex-direction: column; gap: 8px"><span style="font-weight: 700">How it works</span><span style="color: #4B5650">Order online and your request form is issued with your order. Walk in to a partner centre, or add a home visit and a registered nurse comes to you. An Australian doctor reviews your results, and your report is emailed to you.</span></div></div>
 </section>
 
-<section style="max-width: 1320px; margin: 0 auto; padding: 88px 24px; display: flex; flex-wrap: wrap; gap: 48px">
+${SEO.guide(tp)}<section style="max-width: 1320px; margin: 0 auto; padding: 88px 24px; display: flex; flex-wrap: wrap; gap: 48px">
 <h2 style="flex: 1 1 320px; margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(30px, 3.6vw, 44px); line-height: 1.04; letter-spacing: -0.035em">Questions</h2>
 <div style="flex: 2 1 560px; min-width: 0; display: flex; flex-direction: column; border-top: 1px solid #1C2420">${tp.faq.map(([q, a]) => faqItem(q, a)).join('\n')}${faqItem('Is this covered by Medicare?', 'No. Tests ordered without a GP referral are private, so Medicare rebates do not apply.')}</div>
 </section>
@@ -761,7 +771,7 @@ ${markersHtml ? `<div style="flex: 3 1 520px; min-width: 0; display: flex; flex-
         { '@type': 'ListItem', position: 3, name: tp.title, item: url }] },
       { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqAll.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }
     ]).replace(/</g, '\\u003c');
-    const vals = { pageTitle: esc(`${tp.title} | From ${money(from)} | Express Pathology`), path, jsonld, metaDescription: esc(`${tp.intro} From ${money(from)}. Results reviewed by an Australian doctor.`.slice(0, 300)) };
+    const vals = { pageTitle: esc(tp.metaTitle ? SEO.fill(tp.metaTitle, tp) : `${tp.title} | From ${money(from)} | Express Pathology`), path, jsonld, metaDescription: esc(tp.metaDescription ? SEO.fill(tp.metaDescription, tp) : `${tp.intro} From ${money(from)}. Results reviewed by an Australian doctor.`.slice(0, 300)) };
     writeFileSync(join(OUT, `blood-tests/${tp.slug}.html`), finalize(shell.replace(/\{\{@(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m)).replace('<!--@BODY-->', body), 'x.html'));
     pages.push(path);
   }
@@ -801,7 +811,7 @@ ${markersHtml ? `<div style="flex: 3 1 520px; min-width: 0; display: flex; flex-
 {
   const shell = readFileSync(join(SRC, '_page.html'), 'utf8');
   const H1 = "margin: 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: clamp(34px, 4.4vw, 56px); line-height: 1.05; letter-spacing: -0.03em";
-  const G = JSON.parse(readFileSync(join(ROOT, 'data/guides.json'), 'utf8')).guides;
+  const G = SEO.fillDeep(JSON.parse(readFileSync(join(ROOT, 'data/guides.json'), 'utf8')).guides);
   const PUBLISHED = '2026-10-26', MODIFIED = new Date().toISOString().slice(0, 10);
   const org = { '@type': 'Organization', name: 'Express Pathology', url: siteUrl + '/' };
   const strip = (h) => h.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
@@ -817,7 +827,7 @@ ${markersHtml ? `<div style="flex: 3 1 520px; min-width: 0; display: flex; flex-
     const path = '/guides/' + g.slug;
     const related = G.filter((x) => x.slug !== g.slug).slice(0, 3);
     const jsonld = { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'Article', headline: g.title, description: g.description, url: siteUrl + path, mainEntityOfPage: siteUrl + path, datePublished: PUBLISHED, dateModified: MODIFIED, author: org, publisher: org, inLanguage: 'en-AU', abstract: g.answer },
+      { '@type': 'Article', headline: g.title, description: g.description, url: siteUrl + path, mainEntityOfPage: siteUrl + path, datePublished: g.published || PUBLISHED, dateModified: MODIFIED, author: org, publisher: org, inLanguage: 'en-AU', abstract: g.answer },
       { '@type': 'FAQPage', mainEntity: [[g.title, g.answer], ...g.faq].map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) },
       { '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Guides', '/guides'], [g.title, path]].map(([n, u], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: siteUrl + u })) }
     ] };
@@ -828,6 +838,7 @@ ${crumbs([['Home', '/'], ['Guides', '/guides'], [g.title]])}
 <div class="prose">${g.sections.map(([h, html]) => `<h2>${esc(h)}</h2>${html.replace(/<table>/g, '<div class="table-wrap"><table>').replace(/<\/table>/g, '</table></div>')}`).join('\n')}</div>
 <section aria-labelledby="faq-h" style="display: flex; flex-direction: column; gap: 8px"><h2 id="faq-h" style="margin: 16px 0 0; font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 30px; letter-spacing: -0.02em">Common questions</h2>
 <div style="border-top: 1px solid #1C2420">${g.faq.map(([q, a]) => faqItem(q, a)).join('\n')}</div></section>
+${SEO.sourcesHtml(g)}
 <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px">${g.links.map(([n, u], i) => `<a href="${u}" style="display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border-radius: 999px; font-weight: 700; ${i === 0 ? 'background: #17302A; color: #F7F4EF' : 'border: 1px solid #17302A; color: #17302A'}">${esc(n)}</a>`).join('')}</div>
 <p style="margin: 0; color: #4B5650">Questions? Call <a href="tel:{{phoneTel}}" style="text-decoration: underline">{{phone}}</a>, Monday to Friday, 8am to 5pm.</p>
 <aside style="margin-top: 24px; padding-top: 24px; border-top: 1px solid #DCE0D8; display: flex; flex-direction: column; gap: 10px"><strong>More guides</strong>${related.map((x) => `<a href="/guides/${x.slug}" style="text-decoration: underline">${esc(x.title)}</a>`).join('')}</aside>
@@ -841,6 +852,18 @@ ${crumbs([['Home', '/'], ['Guides']])}
 <p style="margin: 0; font-size: 19px; color: #4B5650; max-width: 720px">Straight answers about home and mobile blood tests in Australia, from what they cost to what happens on the day.</p>
 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px">${G.map((g) => `<a href="/guides/${g.slug}" style="display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; background: #FFFFFF; border: 1px solid #DCE0D8"><span style="font-family: 'Instrument Sans', sans-serif; font-weight: 600; font-size: 23px; line-height: 1.2; letter-spacing: -0.015em">${esc(g.title)}</span><span style="color: #4B5650">${esc(g.description)}</span><span style="font-weight: 700; color: #A4502E">Read the guide →</span></a>`).join('\n')}</div>
 </section>`);
+}
+
+// ---------- Home blood test page and full price list ----------
+{
+  const shell = readFileSync(join(SRC, '_page.html'), 'utf8');
+  const AREAS = JSON.parse(readFileSync(join(ROOT, 'data/areas.json'), 'utf8')).areas.filter((a) => a.suburbs.length);
+  for (const pg of SEO.pages({ siteUrl, AREAS, heroPhoto, HERO })) {
+    const vals = { pageTitle: esc(pg.title), path: pg.path, metaDescription: esc(pg.description), jsonld: JSON.stringify(pg.jsonld).replace(/</g, '\\u003c') };
+    const rel = pg.path.slice(1) + '.html';
+    writeFileSync(join(OUT, rel), finalize(shell.replace(/\{\{@(\w+)\}\}/g, (m, k) => (k in vals ? vals[k] : m)).replace('<!--@BODY-->', () => pg.body), rel));
+    pages.push(pg.path);
+  }
 }
 
 // Coverage for the request form
@@ -866,7 +889,7 @@ if (problems.length) {
 }
 
 const site = config.siteUrl.replace(/\/$/, '');
-// Strategy preview: a page for each area and each product in the reworked range (preview only, not for sale)
+// A page for each area and each product in the range
 {
   const shell = readFileSync(join(OUT, 'index.html'), 'utf8');
   const secs = shell.match(/<section[\s\S]*?<\/section>/g) || [];
@@ -976,7 +999,8 @@ ${end(`Order ${esc(c.name)} · ${money(c.price)}`, '#buy')}
     }
   }
 }
-writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.sort().map((p) => `  <url><loc>${site}${p === '/' ? '/' : p}</loc><lastmod>${new Date().toISOString().slice(0, 10)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// No <lastmod>: the build date is not the date a page changed, and Google ignores dates it cannot trust
+writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.sort().map((p) => `  <url><loc>${site}${p === '/' ? '/' : p}</loc></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(OUT, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /checkout\nDisallow: /order-confirmed\nDisallow: /partner-referral\nDisallow: /admin\nSitemap: ${site}/sitemap.xml\n`);
 copyFileSync(join(SRC, 'assets/img/favicon.ico'), join(OUT, 'favicon.ico'));
 // Internal orders tracker (not indexed, no analytics)
@@ -984,7 +1008,7 @@ copyFileSync(join(SRC, '_admin.html'), join(OUT, 'admin.html'));
 // llms.txt: a plain summary for AI assistants and answer engines
 {
   const areasJ = JSON.parse(readFileSync(join(ROOT, 'data/areas.json'), 'utf8')).areas;
-  const guidesJ = JSON.parse(readFileSync(join(ROOT, 'data/guides.json'), 'utf8')).guides;
+  const guidesJ = SEO.fillDeep(JSON.parse(readFileSync(join(ROOT, 'data/guides.json'), 'utf8')).guides);
   const panelsJ = catalog.tests.filter((t) => t.centreVariant);
   writeFileSync(join(OUT, 'llms.txt'), `# Express Pathology
 
@@ -1005,6 +1029,8 @@ ${areasJ.map((a) => `- [${a.name.replace(/^the /, '')}, ${a.state}](${site}/mobi
 ## Book and order
 - [Book a home visit](${site}/book)
 - [All blood tests and prices](${site}/tests)
+- [Blood tests at home](${site}/home-blood-test)
+- [Full price list](${site}/blood-test-prices)
 - [Blood tests without a referral](${site}/blood-tests/without-referral)
 - [Collection centres](${site}/collection-centres)
 - [How to prepare](${site}/prepare)

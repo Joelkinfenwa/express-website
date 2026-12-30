@@ -4,17 +4,17 @@
     {
       "slug": "mobile-blood-test-cost",
       "title": "How much does a mobile blood test cost in Australia?",
-      "metaTitle": "Mobile Blood Test Cost in Australia (2026 Prices)",
-      "description": "What a home blood test costs in Australia: home visits from $129 with your doctor's request form, private blood tests from $99, and a $75 nurse visit add-on.",
-      "answer": "With Express Pathology, a registered nurse home visit costs $129 in metro areas and $149 in regional areas when you have a request form from your doctor. Private blood tests that need no referral start at $99, collected free at a partner centre or at home for an extra $75.",
+      "metaTitle": "Mobile Blood Test Cost in Australia ({year} Prices)",
+      "description": "What a home blood test costs in Australia: home visits from {metro} with your doctor's request form, private blood tests from {min}, and a {hv} nurse visit add-on.",
+      "answer": "With Express Pathology, a registered nurse home visit costs {metro} in metro areas and {regional} in regional areas when you have a request form from your doctor. Private blood tests that need no referral start at {min}, collected free at a partner centre or at home for an extra {hv}.",
       "sections": [
         [
           "What you pay for",
-          "<p>A mobile blood test has two parts: the home visit, and the tests themselves.</p><ul><li><strong>Home visit with your doctor's request form:</strong> $129 metro, $149 regional. You pay the visit fee upfront when you book. How the tests on your form are billed is set by the laboratory.</li><li><strong>Private blood test, no referral:</strong> panels from $99. Add a nurse home visit for $75, or visit one of 2,000+ partner collection centres at no extra cost.</li><li><strong>Build your own test:</strong> a $45 base fee plus each test you choose, with single tests from $35. For example, a PSA test is $80 and a vitamin D test is $110.</li></ul>"
+          "<p>A mobile blood test has two parts: the home visit, and the tests themselves.</p><ul><li><strong>Home visit with your doctor's request form:</strong> {metro} metro, {regional} regional. You pay the visit fee upfront when you book. How the tests on your form are billed is set by the laboratory.</li><li><strong>Private blood test, no referral:</strong> panels from {min}. Add a nurse home visit for {hv}, or visit one of 2,000+ partner collection centres at no extra cost.</li><li><strong>Build your own test:</strong> a {fee} base fee plus each test you choose, with single tests from {minsingle}. For example, a PSA test is {st:psa} and a vitamin D test is {st:vitamin-d}.</li></ul>"
         ],
         [
           "Example prices",
-          "<table><thead><tr><th>Option</th><th>Price</th></tr></thead><tbody><tr><td>Home visit with your doctor's form (metro)</td><td>$129</td></tr><tr><td>Home visit with your doctor's form (regional)</td><td>$149</td></tr><tr><td>Core Health Check at a partner centre</td><td>$99</td></tr><tr><td>Core Health Check with a nurse at home</td><td>$174</td></tr><tr><td>Ultimate Performance Screen at a partner centre</td><td>$319</td></tr><tr><td>Ultimate Performance Screen with a nurse at home</td><td>$394</td></tr></tbody></table>"
+          "<table><thead><tr><th>Option</th><th>Price</th></tr></thead><tbody><tr><td>Home visit with your doctor's form (metro)</td><td>{metro}</td></tr><tr><td>Home visit with your doctor's form (regional)</td><td>{regional}</td></tr><tr><td>General Health Check at a partner centre</td><td>{p:general-health-check}</td></tr><tr><td>General Health Check with a nurse at home</td><td>{ph:general-health-check}</td></tr><tr><td>Sports Performance Test at a partner centre</td><td>{p:sports-performance-test}</td></tr><tr><td>Sports Performance Test with a nurse at home</td><td>{ph:sports-performance-test}</td></tr></tbody></table>"
         ],
         [
           "What affects the price",
@@ -28,7 +28,7 @@
       "faq": [
         [
           "Is a home blood test more expensive than going to a collection centre?",
-          "Yes, you pay for the nurse's visit. With Express Pathology, a home visit is $129 metro or $149 regional with your doctor's form, or $75 added to a private test. Visiting a partner collection centre with a private test costs nothing extra."
+          "Yes, you pay for the nurse's visit. With Express Pathology, a home visit is {metro} metro or {regional} regional with your doctor's form, or {hv} added to a private test. Visiting a partner collection centre with a private test costs nothing extra."
         ],
         [
           "Does Medicare cover the home visit fee?",
@@ -67,7 +67,7 @@
       "sections": [
         [
           "The home visit fee",
-          "<p>A home visit is a private service. With Express Pathology it costs $129 in metro areas and $149 in regional areas when you have your doctor's request form, and you pay it upfront when you book.</p>"
+          "<p>A home visit is a private service. With Express Pathology it costs {metro} in metro areas and {regional} in regional areas when you have your doctor's request form, and you pay it upfront when you book.</p>"
         ],
         [
           "Tests on your doctor's request form",
@@ -120,7 +120,7 @@
       "sections": [
         [
           "Side by side",
-          "<table><thead><tr><th></th><th>Home visit</th><th>Collection centre</th></tr></thead><tbody><tr><td>Where</td><td>Your home or workplace</td><td>2,000+ partner centres</td></tr><tr><td>Cost with a private test</td><td>Test price plus $75</td><td>Test price only</td></tr><tr><td>Cost with your doctor's form</td><td>$129 metro, $149 regional visit fee</td><td>Billed by the laboratory</td></tr><tr><td>Waiting room</td><td>None</td><td>Depends on the centre</td></tr><tr><td>Availability</td><td>In our service areas</td><td>Every state and territory</td></tr></tbody></table>"
+          "<table><thead><tr><th></th><th>Home visit</th><th>Collection centre</th></tr></thead><tbody><tr><td>Where</td><td>Your home or workplace</td><td>2,000+ partner centres</td></tr><tr><td>Cost with a private test</td><td>Test price plus {hv}</td><td>Test price only</td></tr><tr><td>Cost with your doctor's form</td><td>{metro} metro, {regional} regional visit fee</td><td>Billed by the laboratory</td></tr><tr><td>Waiting room</td><td>None</td><td>Depends on the centre</td></tr><tr><td>Availability</td><td>In our service areas</td><td>Every state and territory</td></tr></tbody></table>"
         ],
         [
           "When a home visit makes sense",
@@ -217,8 +217,8 @@
       "slug": "home-visit-with-your-doctors-request-form",
       "title": "How to get a home blood test with your doctor's request form",
       "metaTitle": "Home Blood Test With Your Doctor's Referral | How It Works",
-      "description": "Already have a pathology request form from your GP or specialist? Book a registered nurse to collect it at home or work, from $129.",
-      "answer": "If your GP or specialist has given you a pathology request form, you can book a registered nurse to collect it at your home or workplace. With Express Pathology the home visit costs $129 in metro areas or $149 in regional areas, paid upfront, and you upload your form when you book.",
+      "description": "Already have a pathology request form from your GP or specialist? Book a registered nurse to collect it at home or work, from {metro}.",
+      "answer": "If your GP or specialist has given you a pathology request form, you can book a registered nurse to collect it at your home or workplace. With Express Pathology the home visit costs {metro} in metro areas or {regional} in regional areas, paid upfront, and you upload your form when you book.",
       "sections": [
         [
           "How it works",
@@ -285,7 +285,7 @@
       "faq": [
         [
           "How much does it cost?",
-          "A home visit with a doctor's request form is $129 in metro areas and $149 in regional areas. Private tests start at $99, plus $75 for the home visit."
+          "A home visit with a doctor's request form is {metro} in metro areas and {regional} in regional areas. Private tests start at {min}, plus {hv} for the home visit."
         ],
         [
           "Can I be there during the visit?",
@@ -310,6 +310,160 @@
           "/mobile-blood-collection"
         ]
       ]
+    },
+    {
+      "slug": "blood-test-cost-without-medicare",
+      "title": "How much does a blood test cost without Medicare?",
+      "metaTitle": "Blood Test Cost Without Medicare in Australia ({year})",
+      "description": "What a private blood test costs in Australia without Medicare or a referral: single tests from {minst}, panels from {min}, what is included, and when a GP referral costs you less.",
+      "answer": "With Express Pathology, a private blood test without Medicare costs from {minst} for a single test and from {min} for a panel. That covers the request form, collection at a partner centre, the laboratory testing and a doctor-reviewed report. A nurse visit at home adds {hv}. If a doctor orders the test for a medical reason and it is bulk billed, you pay nothing for the test itself.",
+      "sections": [
+        [
+          "Prices for common tests",
+          "<p>These are the prices for one test ordered on its own at a partner collection centre. Each includes the {fee} order fee, which you pay once however many tests you choose.</p><table><thead><tr><th>Test</th><th>Price without Medicare</th></tr></thead><tbody><tr><td>Full blood count and ESR</td><td>{st:full-blood-count-and-esr}</td></tr><tr><td>Cholesterol (lipid profile)</td><td>{st:lipid-profile}</td></tr><tr><td>HbA1c, for blood sugar</td><td>{st:hba1c}</td></tr><tr><td>Liver function</td><td>{st:liver-function}</td></tr><tr><td>Kidney function</td><td>{st:kidney-function}</td></tr><tr><td>Iron studies, including ferritin</td><td>{st:iron-studies}</td></tr><tr><td>Testosterone, free and total</td><td>{st:free-and-total-testosterone}</td></tr><tr><td>Thyroid: TSH, T3 and T4</td><td>{st:tsh-t3-and-t4}</td></tr><tr><td>Vitamin D</td><td>{st:vitamin-d}</td></tr><tr><td>Vitamin B12</td><td>{st:vitamin-b12}</td></tr></tbody></table><p>Every test and panel is on the <a href=\"/blood-test-prices\">full price list</a>.</p>"
+        ],
+        [
+          "Single tests or a panel?",
+          "<p>The order fee is charged once, so each extra test costs less than the first. Iron studies, vitamin D and a full blood count together come to {combo:iron-studies,vitamin-d,full-blood-count-and-esr}. If you want three or more tests, compare the total with a panel. The General Health Check is {p:general-health-check} and the Complete Health Check is {p:complete-health-check}.</p>"
+        ],
+        [
+          "What the price includes",
+          "<ul><li>The pathology request form, issued with your order</li><li>Blood collection at one of 2,000+ partner centres</li><li>The laboratory testing</li><li>A report reviewed by an Australian doctor and emailed to you, usually within 48 to 72 hours of your collection</li></ul><p>You pay before your collection, and the laboratory does not send a separate bill. A registered nurse can come to you for {hv} more.</p>"
+        ],
+        [
+          "When Medicare pays instead",
+          "<p>Medicare covers most pathology tests when a doctor orders them for a medical reason. If the test is bulk billed, you pay nothing for it. You can ask your doctor to choose the bulk bill option on the request form.</p><p>You may still pay to see the doctor. In 2025-26, 80.9% of GP services were bulk billed. Patients who were billed paid $55.25 on average after Medicare.</p>"
+        ],
+        [
+          "Which costs less for you?",
+          "<ul><li><strong>You have symptoms or a condition being monitored:</strong> see your GP. The tests you need are likely to be covered, and your doctor can examine you.</li><li><strong>You want a test your GP has no medical reason to order:</strong> Medicare does not cover it, so compare private prices.</li><li><strong>You do not have a Medicare card:</strong> a private test has the same price for everyone. Check whether your visitor or student health cover pays for pathology, and what it asks for, before you order.</li></ul>"
+        ]
+      ],
+      "faq": [
+        [
+          "Can I claim a private blood test on Medicare afterwards?",
+          "No. Medicare benefits apply to tests a doctor has requested for a medical reason. A test you order yourself is private, so there is no rebate to claim."
+        ],
+        [
+          "Is there an extra charge at the collection centre?",
+          "No. Collection at a partner centre is included in the price of a private test. Only a nurse visit at home costs extra."
+        ],
+        [
+          "Can I get a blood test without a Medicare card?",
+          "Yes. You do not need a Medicare card to order a private blood test from Express Pathology."
+        ],
+        [
+          "Does private health insurance cover it?",
+          "It depends on your fund and your policy. Ask your insurer before you order if you plan to claim."
+        ]
+      ],
+      "links": [
+        [
+          "See all prices",
+          "/blood-test-prices"
+        ],
+        [
+          "Build your own test",
+          "/tests#build"
+        ],
+        [
+          "Blood tests without a referral",
+          "/blood-tests/without-referral"
+        ]
+      ],
+      "sources": [
+        [
+          "healthdirect: paying for diagnostic testing",
+          "https://www.healthdirect.gov.au/paying-for-diagnostic-testing"
+        ],
+        [
+          "Services Australia: screening, tests and scans",
+          "https://www.servicesaustralia.gov.au/screening-tests-and-scans-covered-medicare"
+        ],
+        [
+          "Department of Health: Medicare statistics, July 2025 to June 2026",
+          "https://www.health.gov.au/sites/default/files/2026-08/medicare-statistics-year-to-date-dashboard-july-to-june-2025-26.pdf"
+        ]
+      ],
+      "checked": "28 December 2026",
+      "published": "2026-12-28"
+    },
+    {
+      "slug": "gp-telehealth-or-private-blood-test",
+      "title": "GP, telehealth or private: how to get a blood test in Australia",
+      "metaTitle": "How to Get a Blood Test: GP, Telehealth or Private",
+      "description": "Three ways to get a blood test in Australia compared: your GP, a telehealth doctor, or a private test you order yourself. What each costs, who reads the result and which suits you.",
+      "answer": "You can get a blood test in Australia through your GP, through a telehealth doctor, or by ordering a private test yourself. Choose your GP if you have symptoms, because they can examine you and Medicare is likely to cover the tests. Choose private if you feel well, know which test you want and prefer to skip the appointment. Telehealth suits people whose own GP offers it.",
+      "sections": [
+        [
+          "The three ways compared",
+          "<table><thead><tr><th></th><th>Your GP</th><th>Telehealth doctor</th><th>Private test</th></tr></thead><tbody><tr><td>Appointment first</td><td>Yes</td><td>Yes, by phone or video</td><td>No</td></tr><tr><td>Who chooses the tests</td><td>Your doctor</td><td>The doctor</td><td>You</td></tr><tr><td>Can someone examine you</td><td>Yes</td><td>No</td><td>No</td></tr><tr><td>Medicare on the tests</td><td>Usually, if there is a medical reason</td><td>Usually, if there is a medical reason</td><td>No</td></tr><tr><td>Cost of the tests</td><td>Nothing if bulk billed</td><td>Nothing if bulk billed</td><td>From {minst} for one test</td></tr><tr><td>Who explains the result</td><td>Your doctor</td><td>The doctor</td><td>Doctor-reviewed report, then your own GP for advice</td></tr></tbody></table>"
+        ],
+        [
+          "When your GP is the right choice",
+          "<ul><li>You have symptoms, or you feel unwell</li><li>You have a condition or take a medicine that needs monitoring</li><li>You are pregnant or trying to conceive</li><li>You want advice on which tests you need, or whether you need any</li></ul><p>If you have chest pain, trouble breathing or another emergency, call 000. Do not wait for a blood test.</p>"
+        ],
+        [
+          "When telehealth works",
+          "<p>A telehealth doctor can send you a request form without a visit. For Medicare to help pay for a GP telehealth appointment, you usually need to have seen that GP or practice in person in the last 12 months, or be registered with the practice through MyMedicare. There are exceptions, including for some sexual and reproductive health appointments and for people experiencing homelessness.</p><p>An online doctor service you have never used will often charge a private fee. Ask what the appointment costs, and whether the tests will be bulk billed.</p>"
+        ],
+        [
+          "When a private test makes sense",
+          "<ul><li>You feel well and want a baseline, or want to repeat a test you have had before</li><li>You know which test you want</li><li>You would rather not book an appointment first</li><li>You want a nurse to collect the sample at home</li></ul><p>With Express Pathology you order online and the request form comes with your order. Then visit one of 2,000+ partner centres, or add a nurse visit for {hv}. An Australian doctor reviews your results, and the report is emailed to you, usually within 48 to 72 hours of your collection.</p>"
+        ],
+        [
+          "What to know before you order your own test",
+          "<p>More testing is not always better. A result slightly outside the range can turn out to mean nothing, and can lead to more tests. A result inside the range does not rule out an illness. Choose tests for a reason, and take anything outside the range to your GP.</p>"
+        ]
+      ],
+      "faq": [
+        [
+          "Can I have a home visit if I already have a request form?",
+          "Yes. If your GP or telehealth doctor gave you a request form, a registered nurse can collect the tests on it at home. The visit costs {metro} in metro areas and {regional} in regional areas."
+        ],
+        [
+          "Will my GP accept a private blood test result?",
+          "Your report includes the reference ranges and belongs to you, so you can share it with any doctor. Your GP decides how to use it and may want to repeat a test."
+        ],
+        [
+          "Is a private blood test as accurate as one from a GP?",
+          "Private samples are tested by a pathology laboratory in the same way as other samples. The difference is who orders the test and who pays."
+        ],
+        [
+          "Can a doctor refuse to order a blood test?",
+          "Yes. GPs are advised to order only tests that are clinically indicated, and Medicare only pays for those. Ask your GP to explain why a test is or is not useful for you."
+        ]
+      ],
+      "links": [
+        [
+          "Order a private test",
+          "/tests"
+        ],
+        [
+          "Book a nurse with your doctor's form",
+          "/book"
+        ],
+        [
+          "What tests cost without Medicare",
+          "/guides/blood-test-cost-without-medicare"
+        ]
+      ],
+      "sources": [
+        [
+          "healthdirect: paying for diagnostic testing",
+          "https://www.healthdirect.gov.au/paying-for-diagnostic-testing"
+        ],
+        [
+          "Department of Health: eligible telehealth practitioner rules, November 2025",
+          "https://www.health.gov.au/sites/default/files/2025-11/askmbs-advisory-mbs-telehealth-eligible-telehealth-practitioner-previously-known-as-established-clinical-relationship-requirements-clarification.pdf"
+        ],
+        [
+          "RACGP: tests not considered clinically appropriate",
+          "https://www.racgp.org.au/clinical-resources/clinical-guidelines/key-racgp-guidelines/view-all-racgp-guidelines/tests-not-considered-clinically-appropriate"
+        ]
+      ],
+      "checked": "28 December 2026",
+      "published": "2026-12-28"
     }
   ]
 }

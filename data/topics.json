@@ -50,7 +50,7 @@
       "slug": "female-hormones",
       "title": "Female Hormone Blood Test, No Referral Needed",
       "h1": "Female hormone blood test, no referral needed.",
-      "intro": "Oestradiol, progesterone, LH, FSH and more, measured together so they can be read in context. Collected at a partner centre or at home.",
+      "intro": "Something has shifted and you want answers in numbers. Start with oestradiol, progesterone and testosterone alongside cholesterol, glucose, liver and kidney markers, or go fuller with LH, FSH, prolactin, SHBG, cortisol and thyroid added.",
       "markers": [
         "oestradiol",
         "progesterone",
@@ -63,7 +63,7 @@
       ],
       "tests": [
         "womens-hormonal-package",
-        "essential-womens-health-check",
+        "ultimate-performance-screen",
         "complete-wellness-panel"
       ],
       "whoFor": [
@@ -72,6 +72,10 @@
         "Anyone wanting a hormone baseline to track over time"
       ],
       "faq": [
+        [
+          "Which panel should I choose?",
+          "The Female Hormone Test measures oestradiol, progesterone, free and total testosterone, LH, FSH, prolactin, SHBG, DHEAS and cortisol, with thyroid, iron studies and a full blood count. The Perimenopause and Menopause Test measures the same hormones with thyroid, iron studies, HbA1c and cholesterol. You can also add single hormones in Build Your Own."
+        ],
         [
           "When in my cycle should I test?",
           "Some hormones change across the menstrual cycle, so the best day depends on what you want to understand. If your doctor has asked for a particular cycle day, book your collection for that day."
@@ -94,10 +98,64 @@
       ]
     },
     {
+      "slug": "cortisol",
+      "title": "Cortisol Blood Test, No Referral Needed",
+      "h1": "Cortisol blood test, no referral needed.",
+      "intro": "Cortisol measured in a morning blood sample, on its own or with thyroid, testosterone and ten other hormones. Collected at a partner centre or at home.",
+      "markers": [
+        "cortisol",
+        "dheas",
+        "testosterone",
+        "tsh",
+        "t4",
+        "t3",
+        "hba1c",
+        "insulin"
+      ],
+      "tests": [
+        "ultimate-performance-screen",
+        "complete-wellness-panel"
+      ],
+      "whoFor": [
+        "Anyone who wants their morning cortisol level measured",
+        "People tracking training load, sleep or recovery alongside other markers",
+        "Anyone whose doctor has suggested checking cortisol privately"
+      ],
+      "faq": [
+        [
+          "When should I have a cortisol test?",
+          "In the morning, usually before 10am. Cortisol is highest soon after waking and falls through the day, so a morning collection gives the most comparable result."
+        ],
+        [
+          "What can a cortisol result tell me?",
+          "It shows the level in your blood at the time of collection. Stress, illness, sleep, shift work and some medicines, including steroid tablets, creams and inhalers, can all affect it. One result does not diagnose a condition, so discuss anything outside the reference range with your GP."
+        ],
+        [
+          "Can I order cortisol by itself?",
+          "Yes. Choose cortisol in Build Your Own. A build-your-own fee applies to each order, and you can add other single tests to the same collection."
+        ],
+        [
+          "Do I need to fast?",
+          "Cortisol does not need fasting. Tests that include fasting insulin, such as the Sports Performance Test and the Blood Sugar and Diabetes Test, need nothing but water for 8 to 12 hours beforehand."
+        ],
+        [
+          "Do I need a referral?",
+          "No. We issue the pathology request form with your order."
+        ]
+      ],
+      "label": "Cortisol",
+      "builder": [
+        "Cortisol",
+        "DHEAS",
+        "TSH, T3 & T4",
+        "Free & Total Testosterone"
+      ]
+    },
+    {
       "slug": "thyroid",
       "title": "Thyroid Blood Test, No Referral Needed",
       "h1": "Thyroid blood test, no referral needed.",
-      "intro": "TSH, T4 and T3 show how well your thyroid is working, and thyroid antibodies can point to an autoimmune cause. Order online and get collected at a centre or at home.",
+      "intro": "TSH, T4 and T3 show how well your thyroid is working. Antibody tests can show whether your immune system is involved. Order online and get collected at a centre or at home.",
       "markers": [
         "tsh",
         "t4",
@@ -119,7 +177,15 @@
       "faq": [
         [
           "What is the difference between thyroid function and thyroid antibodies?",
-          "Thyroid function tests (TSH, T4 and T3) show how much thyroid hormone you are making. Thyroid antibody tests look for an autoimmune cause behind a thyroid change. Our Extensive Thyroid Panel includes both."
+          "Thyroid function tests (TSH, T4 and T3) show how much thyroid hormone you are making. Thyroid antibody tests look for an autoimmune cause behind a thyroid change. Our Thyroid Test covers TSH, T3 and T4, and thyroid antibodies can be added in Build Your Own."
+        ],
+        [
+          "Does a positive antibody test mean I have Hashimoto's?",
+          "Not by itself. Very high levels usually point to an autoimmune thyroid condition, but some healthy people have thyroid antibodies too. Your GP will look at your TSH, symptoms and history as well."
+        ],
+        [
+          "Can I add thyroid antibodies to a basic thyroid test?",
+          "Yes. Add them to any order in Build Your Own."
         ],
         [
           "Do I need to fast?",
@@ -167,7 +233,7 @@
         ],
         [
           "What samples are needed?",
-          "The STI Screen uses a blood sample and a urine sample, both collected at the same appointment."
+          "STI Test: Standard and STI Test: Complete use a blood sample and a urine sample, both collected at the same appointment. STI Test: Entry uses a urine sample only."
         ],
         [
           "Do I need a referral?",
@@ -179,6 +245,96 @@
         "HIV",
         "Hep B antigen",
         "Hep C antibody"
+      ]
+    },
+    {
+      "slug": "iron",
+      "title": "Iron Studies Blood Test, No Referral Needed",
+      "h1": "Iron and ferritin blood test, no referral needed.",
+      "intro": "Ferritin, iron and transferrin in one test, so you can see your stores as well as what is in your blood. Order it by itself, with a full blood count, or inside a wider panel.",
+      "markers": [
+        "iron",
+        "fbc",
+        "b12",
+        "b9"
+      ],
+      "tests": [
+        "essential-womens-health-check",
+        "complete-wellness-panel"
+      ],
+      "whoFor": [
+        "People with heavy periods, or who are pregnant",
+        "Vegetarians and vegans",
+        "Anyone who has had low iron before and wants to check again"
+      ],
+      "faq": [
+        [
+          "Is ferritin included?",
+          "Yes. Iron studies include ferritin, iron and transferrin."
+        ],
+        [
+          "Do I need to fast for an iron test?",
+          "Some laboratories ask for a 12 hour fast, with water only, and most people test in the morning. Follow the instructions sent with your order."
+        ],
+        [
+          "Should I stop iron tablets before the test?",
+          "Do not take iron tablets before your collection that day. If your doctor gave you different instructions, follow those."
+        ],
+        [
+          "Can I add a full blood count?",
+          "Yes. Add it in Build Your Own and it is taken from the same collection, with one order fee."
+        ],
+        [
+          "Do I need a referral?",
+          "No. We issue the pathology request form with your order."
+        ]
+      ],
+      "label": "Iron",
+      "builder": [
+        "Iron Studies",
+        "Full Blood Count & ESR",
+        "Vitamin B12",
+        "Vitamin B9 (Folate)"
+      ]
+    },
+    {
+      "slug": "vitamin-d",
+      "title": "Vitamin D Blood Test, No Referral Needed",
+      "h1": "Vitamin D blood test, no referral needed.",
+      "intro": "See where your vitamin D sits. Order it by itself, add iron and B12 to the same collection, or choose a panel that includes it.",
+      "markers": [
+        "vitd",
+        "iron",
+        "b12"
+      ],
+      "tests": [
+        "essential-womens-health-check",
+        "complete-wellness-panel"
+      ],
+      "whoFor": [
+        "People who get little sun or cover up outdoors",
+        "People with a bone, kidney or bowel condition",
+        "Anyone checking whether a supplement has made a difference"
+      ],
+      "faq": [
+        [
+          "Do I need to fast for a vitamin D test?",
+          "No. If you add tests that need fasting, follow the instructions sent with your order."
+        ],
+        [
+          "Should I stop my supplement first?",
+          "If you want to see your level with the supplement, keep taking it as usual and mention it to the doctor who reads your results."
+        ],
+        [
+          "Do I need a referral?",
+          "No. We issue the pathology request form with your order."
+        ]
+      ],
+      "label": "Vitamin D",
+      "builder": [
+        "Vitamin D",
+        "Iron Studies",
+        "Vitamin B12"
       ]
     },
     {
@@ -255,7 +411,7 @@
       "faq": [
         [
           "Which health check should I choose?",
-          "The Core Health Check covers the essentials. Our men's and women's checks add markers specific to each, and the Complete Wellness Panel is our most thorough. Our test finder can help you choose."
+          "The General Health Check covers the essentials. The Advanced Health Check adds iron, thyroid, HbA1c and vitamin D, and the Complete Health Check Plus is our most thorough. Our test finder can help you choose."
         ],
         [
           "Do I need to fast?",
@@ -323,7 +479,7 @@
       "slug": "psa",
       "title": "PSA Blood Test, No Referral Needed",
       "h1": "PSA blood test, no referral needed.",
-      "intro": "Prostate-specific antigen, as part of our Essential Men's Panel or added to your own test in Build Your Own. Collected at a centre or at home.",
+      "intro": "Prostate-specific antigen, as its own PSA Test, as part of our Men's Health Check, or added to your own test in Build Your Own. Collected at a centre or at home.",
       "markers": [
         "psa"
       ],
