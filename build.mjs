@@ -1098,6 +1098,24 @@ if (config.signups) {
   console.log(`Sign-ups on. Welcome offer: ${WELCOME.on ? `${WELCOME_OFF} off from $${WELCOME.min}, shown to ${config.welcomeShare}% of visitors` : 'off'}`);
 }
 
+// ---------- Phone: less clutter ----------
+// The bar that floated at the bottom of every phone screen ("Shop blood tests / Book a nurse") is removed: it repeated the
+// "Shop tests" button that is always in the header and took up room. Product pages keep their own price and "Order now" bar.
+// The strip at the very top is shortened on phones so it fits on one line.
+{
+  const tidy = (html) => html
+    .replace(/<div class="mbar"[^>]*>[\s\S]*?<\/div>\s*/, '')
+    .replace('Results in 48 to 72 hours · Afterpay available</div>', 'Results in 48 to 72 hours<span class="tb-x"> · Afterpay available</span></div>');
+  const each = (dir) => readdirSync(dir, { withFileTypes: true }).forEach((f) => {
+    const p = join(dir, f.name);
+    if (f.isDirectory()) return each(p);
+    if (!f.name.endsWith('.html')) return;
+    const html = readFileSync(p, 'utf8'); const out = tidy(html);
+    if (out !== html) writeFileSync(p, out);
+  });
+  each(OUT);
+}
+
 // ---------- Speed: the last step, applied to every finished page ----------
 // 1. Photos: each <img> pointing at a photo in /assets/img/home/ is switched to the small modern-format copies made by
 //    scripts/make-images.py, with the right size chosen for the screen. A photo with no copies is left exactly as it was.
