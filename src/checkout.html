@@ -40,8 +40,10 @@ body>div,body>div *{font-family:'Geist',system-ui,-apple-system,'Segoe UI',sans-
 #co-form>.co-third{grid-column:span 2}
 #co-form>.co-full,#co-form>fieldset,#co-form>p,#co-form>button,#co-form>span,#co-form>#co-visit{grid-column:1/-1!important}
 #co-form label,#co-form legend{font-size:13px!important;font-weight:600!important;color:#4B5650}
-#co-form input:not([type=radio]),#co-form select,#co-form textarea{min-height:52px!important;border:1px solid #D3D8D0!important;border-radius:12px!important;font-size:16px!important;transition:border-color .15s,box-shadow .15s;width:100%;box-sizing:border-box}
-#co-form input:not([type=radio]):focus,#co-form select:focus,#co-form textarea:focus{outline:0;border-color:#17302A!important;box-shadow:0 0 0 3px rgba(23,48,42,.12)}
+#co-form input:not([type=radio]):not([type=checkbox]),#co-form select,#co-form textarea{min-height:52px!important;border:1px solid #D3D8D0!important;border-radius:12px!important;font-size:16px!important;transition:border-color .15s,box-shadow .15s;width:100%;box-sizing:border-box}
+#co-form input:not([type=radio]):not([type=checkbox]):focus,#co-form select:focus,#co-form textarea:focus{outline:0;border-color:#17302A!important;box-shadow:0 0 0 3px rgba(23,48,42,.12)}
+.co-tick{flex:0 0 auto;width:22px;height:22px;margin:0;accent-color:#17302A}
+.co-news{display:flex;flex-direction:column;gap:12px}.co-news label{display:flex;gap:12px;align-items:flex-start;font-size:15px!important;font-weight:400!important;line-height:1.45;cursor:pointer}
 .co-sec{grid-column:1/-1!important;display:flex;flex-direction:column;gap:2px;padding-top:8px}
 .co-sec:not(:first-child){margin-top:10px;padding-top:22px;border-top:1px solid #E8EDE6}
 .co-sec strong{font-size:20px;letter-spacing:-.02em;color:#1C2420}
@@ -65,6 +67,9 @@ body>div,body>div *{font-family:'Geist',system-ui,-apple-system,'Segoe UI',sans-
 #co-lines li+li>span:first-child>span:first-child{font-size:16px}
 #co-lines li+li{padding-top:12px!important}
 #co-total{font-size:44px!important;font-weight:600;letter-spacing:-.04em!important;line-height:1}
+.co-code-row{display:flex;gap:8px;margin-top:10px}.co-code-row input{flex:1;min-width:0;min-height:46px;border:1px solid #4A6058;border-radius:12px;padding:0 14px;font:inherit;font-size:16px;background:#fff;color:#1C2420}
+.co-code-row button,#co-code .co-x{min-height:46px;border:0;border-radius:12px;padding:0 18px;font:inherit;font-weight:700;background:#F2A981;color:#1C2420;cursor:pointer}
+#co-code{font-size:14.5px;line-height:1.45;color:#DDE4DF}#co-code summary{font-weight:600;text-decoration:underline;min-height:32px}#co-code p{margin:8px 0 0}#co-code .co-x{min-height:32px;padding:0;background:none;color:#DDE4DF;text-decoration:underline;font-weight:600}
 .co-inc{margin:0;padding:16px 0 0;list-style:none;display:flex;flex-direction:column;gap:9px;font-size:15px;color:#DDE4DF;border-top:1px solid rgba(255,255,255,.16)}
 .co-inc li{display:flex;gap:10px}
 .co-inc li::before{content:'✓';color:#F2A981;font-weight:700}
@@ -148,6 +153,7 @@ body>div,body>div *{font-family:'Geist',system-ui,-apple-system,'Segoe UI',sans-
 <div style="display: flex; flex-direction: column; gap: 6px"><label for="co-time" style="font-size: 14px; font-weight: 700">Preferred time</label><select id="co-time" name="preferredTime" style="min-height: 50px; border: 1px solid #D3D8D0; border-radius: 14px; padding: 0 14px; font: inherit; background: #FFFFFF; color: #1C2420"><option>Early morning (before 9am)</option><option>Morning (9am to 12pm)</option><option>Afternoon (12pm to 5pm)</option><option>Any time</option></select></div>
 </div>
 <div class="co-full co-note"><button type="button" id="co-note-t" aria-expanded="false" aria-controls="co-note-b">+ Add a note for our team (optional)</button><div id="co-note-b" hidden style="display: flex; flex-direction: column; gap: 6px"><label for="co-notes" style="font-size: 14px; font-weight: 700">Anything we should know?</label><textarea id="co-notes" name="notes" rows="2" maxlength="400" placeholder="Access notes or mobility needs" style="border: 1px solid #D3D8D0; border-radius: 14px; padding: 12px 14px; font: inherit; background: #FFFFFF; resize: vertical"></textarea></div></div>
+<div class="co-full co-news" data-if="signups"><label for="co-marketing"><input id="co-marketing" name="marketing" type="checkbox" value="yes" class="co-tick"><span>Email me offers, testing tips and a reminder if I don't finish. Unsubscribe any time.</span></label><label for="co-texts"><input id="co-texts" name="texts" type="checkbox" value="yes" class="co-tick"><span>Text me offers and retest reminders. Opt out any time.</span></label></div>
 <p class="form-status" id="co-status" role="status" aria-live="polite"></p>
 <button type="submit" id="co-submit" style="grid-column: 1 / -1; min-height: 56px; border: 0; border-radius: 999px; background: #17302A; color: #F7F4EF; font: inherit; font-weight: 700; font-size: 17px; cursor: pointer"><span id="co-submit-t">Continue to secure payment</span></button>
 <p class="co-pay"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Secure payment by Stripe on the next step. Cards and Afterpay accepted.</p>
@@ -161,6 +167,7 @@ body>div,body>div *{font-family:'Geist',system-ui,-apple-system,'Segoe UI',sans-
 <button type="button" id="co-sumt" aria-expanded="false"><span><b>Order summary</b><i>Show</i></span><strong id="co-sumt-total"></strong></button>
 <h2>Your order</h2>
 <ul id="co-lines" style="margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column"></ul>
+<div id="co-code" hidden></div>
 <div style="display: flex; justify-content: space-between; align-items: flex-end"><span style="font-weight: 600; color: #C5D1CA">Total today</span><span id="co-total">$0</span></div>
 <ul class="co-inc">
 <li>Pathology request form issued with your order. No GP visit needed</li>
