@@ -344,6 +344,46 @@
       "source": "/search",
       "destination": "/tests",
       "permanent": false
+    },
+    {
+      "source": "/tests/core-health-check",
+      "destination": "/range/general-health-check",
+      "permanent": false
+    },
+    {
+      "source": "/tests/essential-mens-panel",
+      "destination": "/range/mens-health-check",
+      "permanent": false
+    },
+    {
+      "source": "/tests/complete-wellness-panel",
+      "destination": "/range/complete-health-check",
+      "permanent": false
+    },
+    {
+      "source": "/tests/ultimate-performance-screen",
+      "destination": "/range/sports-performance-test",
+      "permanent": false
+    },
+    {
+      "source": "/tests/male-hormonal-test",
+      "destination": "/range/male-hormone-test",
+      "permanent": false
+    },
+    {
+      "source": "/tests/womens-hormonal-package",
+      "destination": "/range/female-hormone-test",
+      "permanent": false
+    },
+    {
+      "source": "/tests/essential-womens-health-check",
+      "destination": "/range/womens-health-check",
+      "permanent": false
+    },
+    {
+      "source": "/tests/extensive-thyroid-panel",
+      "destination": "/range/thyroid-test",
+      "permanent": false
     }
   ],
   "headers": [

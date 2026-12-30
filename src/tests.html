@@ -19,6 +19,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&amp;family=Figtree:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/redesign.css">
+<link rel="stylesheet" href="/assets/home.css">
+<link rel="stylesheet" href="/assets/strategy.css">
 <!--analytics-->
 </head>
 <body>
@@ -55,29 +57,15 @@
 </div>
 
 <!-- All tests -->
-<section id="all-tests" style="background: #FFFFFF">
-<div class="hp"><div class="hp-sec" style="padding-top: clamp(40px,6vw,88px)"><div class="hp-wrap"><h2>All blood tests</h2>
-<div class="sh-tools"><p class="hp-sub" style="margin: 0">Nine doctor-reviewed panels. Filter by health area, or search by marker.</p>
-<div style="display: flex; flex-direction: column; gap: 6px; flex: 0 1 340px; min-width: 0">
-<label for="cat-search" style="font-size: 14px; font-weight: 700">Search by test or marker</label>
-<input id="cat-search" type="search" placeholder="e.g. testosterone, iron, thyroid" autocomplete="off" style="min-height: 52px; border: 1px solid #D3D8D0; border-radius: 10px; padding: 0 18px; font: inherit; background: #FFFFFF; color: #1C2420">
-</div></div></div></div></div>
-<div style="max-width: 1320px; margin: 0 auto; padding: 0 24px 88px; display: flex; flex-direction: column; gap: 24px">
-<div class="bt-cats" id="cat-filters" role="toolbar" aria-label="Filter by health area">
-<!--@CATEGORY_BUTTONS-->
-</div>
-<p id="cat-count" role="status" aria-live="polite" style="margin: 0; font-size: 15px; color: #4B5650"></p>
-<div class="hp hp-grid lg" id="cat-list">
-<!--@ALL_TESTS-->
-</div>
-<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; order: 9; padding-top: 16px"><span style="font-weight: 700; margin-right: 6px">Browse by topic</span>
+<section id="all-tests" style="background: #FFFFFF"><div class="e"><section class="e-sec" id="tests" style="padding-top: clamp(40px,6vw,88px)"><div class="e-wrap">
+<div class="e-head"><h2>All blood tests<span>Pick an area to see every test in it, what it includes and the price.</span></h2><a class="e-pill o" href="/test-finder">Not sure? Find my test</a></div>
+<!--@HP_SEARCH-->
+<!--@HP_DOORS-->
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 28px"><span style="font-weight: 700; margin-right: 6px">Browse by topic</span>
 <!--@TOPIC_LINKS-->
 </div>
-<p id="cat-empty" hidden style="margin: 0; padding: 24px; border-radius: 18px; background: #F7F4EF; color: #4B5650">No panel matches that search. You can add individual tests in <a href="#build" style="text-decoration: underline">Build your own</a>.</p>
-</div>
-</section>
+</div></section></div></section>
 
-<!--@GOALS-->
 <!--@REPORT-->
 <!--@WHYS-->
 <!--@REVIEWS-->

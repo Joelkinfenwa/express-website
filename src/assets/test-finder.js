@@ -65,22 +65,22 @@
   var VIT = 'b:vitamin-d,vitamin-b12,iron-studies', SEX = 'b:hiv,hep-b-antigen,hep-c-antibody', THY = 'b:tsh-t3-and-t4';
   var MAP = {
     general: {
-      male: { essential: ['core-health-check', 'essential-mens-panel', 'complete-wellness-panel'], comprehensive: ['essential-mens-panel', 'complete-wellness-panel', 'core-health-check'], complete: ['complete-wellness-panel', 'essential-mens-panel', 'ultimate-performance-screen'] },
-      female: { essential: ['core-health-check', 'essential-womens-health-check', 'complete-wellness-panel'], comprehensive: ['essential-womens-health-check', 'complete-wellness-panel', 'core-health-check'], complete: ['complete-wellness-panel', 'essential-womens-health-check', 'ultimate-performance-screen'] } },
+      male: { essential: ['general-health-check', 'mens-health-check', 'complete-health-check'], comprehensive: ['mens-health-check', 'complete-health-check', 'general-health-check'], complete: ['complete-health-check', 'mens-health-check', 'sports-performance-test'] },
+      female: { essential: ['general-health-check', 'womens-health-check', 'complete-health-check'], comprehensive: ['womens-health-check', 'complete-health-check', 'general-health-check'], complete: ['complete-health-check', 'womens-health-check', 'sports-performance-test'] } },
     hormones: {
-      male: { essential: ['male-hormonal-test', 'ultimate-performance-screen'], comprehensive: ['male-hormonal-test', 'ultimate-performance-screen', 'complete-wellness-panel'], complete: ['ultimate-performance-screen', 'complete-wellness-panel', 'male-hormonal-test'] },
-      female: { essential: ['womens-hormonal-package', 'essential-womens-health-check'], comprehensive: ['womens-hormonal-package', 'essential-womens-health-check', 'complete-wellness-panel'], complete: ['complete-wellness-panel', 'womens-hormonal-package', 'ultimate-performance-screen'] } },
+      male: { essential: ['male-hormone-test', 'sports-performance-test'], comprehensive: ['male-hormone-test', 'sports-performance-test', 'complete-health-check'], complete: ['sports-performance-test', 'complete-health-check', 'male-hormone-test'] },
+      female: { essential: ['female-hormone-test', 'womens-health-check'], comprehensive: ['female-hormone-test', 'womens-health-check', 'complete-health-check'], complete: ['complete-health-check', 'female-hormone-test', 'sports-performance-test'] } },
     performance: {
-      male: { essential: ['male-hormonal-test', 'ultimate-performance-screen'], comprehensive: ['ultimate-performance-screen', 'male-hormonal-test', 'complete-wellness-panel'], complete: ['complete-wellness-panel', 'ultimate-performance-screen'] },
-      female: { essential: ['womens-hormonal-package', 'ultimate-performance-screen'], comprehensive: ['ultimate-performance-screen', 'womens-hormonal-package', 'complete-wellness-panel'], complete: ['complete-wellness-panel', 'ultimate-performance-screen'] } },
+      male: { essential: ['male-hormone-test', 'sports-performance-test'], comprehensive: ['sports-performance-test', 'male-hormone-test', 'complete-health-check'], complete: ['complete-health-check', 'sports-performance-test'] },
+      female: { essential: ['female-hormone-test', 'sports-performance-test'], comprehensive: ['sports-performance-test', 'female-hormone-test', 'complete-health-check'], complete: ['complete-health-check', 'sports-performance-test'] } },
     thyroid: {
-      male: { essential: ['extensive-thyroid-panel', THY], comprehensive: ['extensive-thyroid-panel', 'complete-wellness-panel'], complete: ['extensive-thyroid-panel', 'complete-wellness-panel'] },
-      female: { essential: ['extensive-thyroid-panel', THY], comprehensive: ['extensive-thyroid-panel', 'essential-womens-health-check'], complete: ['extensive-thyroid-panel', 'complete-wellness-panel', 'essential-womens-health-check'] } },
+      male: { essential: ['thyroid-test', THY], comprehensive: ['thyroid-test', 'complete-health-check'], complete: ['thyroid-test', 'complete-health-check'] },
+      female: { essential: ['thyroid-test', THY], comprehensive: ['thyroid-test', 'womens-health-check'], complete: ['thyroid-test', 'complete-health-check', 'womens-health-check'] } },
     vitamins: {
-      male: { essential: [VIT, 'complete-wellness-panel'], comprehensive: [VIT, 'complete-wellness-panel'], complete: ['complete-wellness-panel', VIT] },
-      female: { essential: [VIT, 'essential-womens-health-check'], comprehensive: ['essential-womens-health-check', VIT, 'complete-wellness-panel'], complete: ['complete-wellness-panel', 'essential-womens-health-check', VIT] } },
+      male: { essential: [VIT, 'complete-health-check'], comprehensive: [VIT, 'complete-health-check'], complete: ['complete-health-check', VIT] },
+      female: { essential: [VIT, 'womens-health-check'], comprehensive: ['womens-health-check', VIT, 'complete-health-check'], complete: ['complete-health-check', 'womens-health-check', VIT] } },
     sexual: { any: { essential: ['sti-screen', SEX], comprehensive: ['sti-screen', SEX], complete: ['sti-screen', SEX] } },
-    longevity: { any: { essential: ['complete-wellness-panel', 'ultimate-performance-screen'], comprehensive: ['complete-wellness-panel', 'ultimate-performance-screen'], complete: ['complete-wellness-panel', 'ultimate-performance-screen'] } }
+    longevity: { any: { essential: ['complete-health-check', 'sports-performance-test'], comprehensive: ['complete-health-check', 'sports-performance-test'], complete: ['complete-health-check', 'sports-performance-test'] } }
   };
   // Resolve a 'b:' pick into a builder suggestion
   function builderPick(p) {
@@ -175,7 +175,7 @@
   function picks() {
     if (FUNNEL) return funnelPicks();
     var g = MAP[A.goal] || MAP.general, s = g[A.sex] || g.any, list = (s && s[A.depth]) || [];
-    if (A.goal === 'general' && A.sex === 'male' && A.age === '45plus' && A.depth === 'essential') list = ['essential-mens-panel', 'core-health-check', 'complete-wellness-panel'];
+    if (A.goal === 'general' && A.sex === 'male' && A.age === '45plus' && A.depth === 'essential') list = ['mens-health-check', 'general-health-check', 'complete-health-check'];
     var seen = {};
     return list.filter(function (h) { if (!info(h) || seen[h]) return false; seen[h] = 1; return true; });
   }
@@ -309,7 +309,7 @@
       performance: 'linked to training, recovery and body composition', thyroid: 'covering thyroid hormones and thyroid antibodies', vitamins: 'for the nutrients most often low in Australians',
       sexual: 'for the most common STIs', longevity: 'for a detailed picture of your long-term health' };
     // The widest panel is described as what it is, whatever goal was picked, so the line never overstates it
-    var lead = n && h === 'complete-wellness-panel' ? LEAD.longevity + '.' : n && LEAD[A.goal] ? LEAD[A.goal] + '.' : '';
+    var lead = n && h === 'complete-health-check' ? LEAD.longevity + '.' : n && LEAD[A.goal] ? LEAD[A.goal] + '.' : '';
     var assure = [
       'No referral or GP visit. Your request form is issued with your order',
       'Reviewed by an Australian doctor, emailed with reference ranges',
