@@ -306,3 +306,28 @@ button[disabled]{opacity:.6;cursor:progress}
 @media (max-width:1039px){.of-steps li{display:grid;grid-template-columns:120px 1fr;column-gap:16px;padding:14px}.of-steps li img{grid-row:1/6;margin:0;height:100%;aspect-ratio:auto;min-height:120px}.of-steps li>*:not(img){grid-column:2}.of-steps li::before{left:22px;top:22px;width:30px;height:30px;font-size:14px}}
 .of-steps li img{height:auto}
 @media (max-width:1039px){.of-steps li img{height:100%}}
+
+/* Blood tests dropdown, 30 Dec: full-width panel with a column per area, direct links to tests, and a finder card */
+@media (min-width:1001px){
+.nav{position:relative}.nav-dd{position:static}
+.nav-mega.nav-mega2{left:0;right:0;width:auto;top:calc(100% + 10px);padding:22px;border-radius:28px;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px}
+.nm-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.nm-col{display:flex;flex-direction:column;gap:10px;min-width:0}
+.nm-head{display:flex;flex-direction:column;gap:3px}
+.nm-head img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:14px;margin-bottom:8px;background:#EEE}
+.nm-head b{font-weight:600;font-size:16.5px;letter-spacing:-.01em}.nm-head span{font-size:13px;color:#6B6862;line-height:1.35}
+.nm-head:hover b{text-decoration:underline;text-underline-offset:3px}
+.nm-col ul{list-style:none;margin:4px 0 0;padding:10px 0 0;border-top:1px solid #ECECEA;display:flex;flex-direction:column;gap:2px}
+.nm-col li a{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:7px 8px;margin:0 -8px;border-radius:10px;font-size:14px;line-height:1.3}
+.nm-col li a:hover{background:#F4F4F2;color:inherit}
+.nm-col li span{min-width:0}.nm-col li i{display:block;font-style:normal;font-size:11.5px;font-weight:600;color:#A4502E;margin-top:1px}
+.nm-col li em{font-style:normal;font-weight:600;white-space:nowrap}
+.nm-all{font-size:13.5px;font-weight:600;color:#17302A;margin-top:auto;padding-top:6px}.nm-all:after{content:" →"}.nm-all:hover{text-decoration:underline;color:#17302A}
+.nm-side{display:flex;flex-direction:column;gap:6px;border-left:1px solid #ECECEA;padding-left:22px}
+.nm-find{background:#17302A;color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.nm-find b{font-size:17px;font-weight:600;letter-spacing:-.01em}.nm-find p{margin:0;font-size:13.5px;color:#C9D3CD;line-height:1.4}
+.nm-find a{align-self:flex-start;margin-top:6px;background:#fff;color:#12110F;font-weight:600;font-size:14px;padding:10px 16px;border-radius:999px}.nm-find a:hover{background:#F2F2F0;color:#12110F}
+.nm-link{display:flex;flex-direction:column;gap:1px;padding:10px 12px;margin:0 -12px;border-radius:12px}.nm-link:hover{background:#F4F4F2;color:inherit}
+.nm-link b{font-weight:600;font-size:15px}.nm-link span{font-size:13px;color:#6B6862}
+}
+@media (min-width:1001px) and (max-width:1180px){.nav-mega.nav-mega2{grid-template-columns:1fr}.nm-side{border-left:0;padding-left:0;border-top:1px solid #ECECEA;padding-top:14px;flex-direction:row;flex-wrap:wrap;gap:8px 28px;align-items:center}.nm-find{flex-direction:row;align-items:center;gap:14px;margin:0;padding:12px 16px}.nm-find p{display:none}.nm-find a{margin:0}.nm-link{margin:0}.nm-head span{display:none}}
