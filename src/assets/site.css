@@ -398,3 +398,29 @@ html.nav-open:after{content:"";position:fixed;inset:0;background:rgba(18,17,15,.
 
 /* Phone: the strip at the very top fits on one line */
 @media (max-width:480px){.tb-x{display:none}}
+
+/* ===== Phone menu v4: find-my-test first, then photo tiles for each area ===== */
+.mm{display:none!important}
+@media (max-width:1000px){
+  .mm{display:flex!important;flex-direction:column;gap:12px;padding:6px 0 4px!important;border-bottom:0!important}
+  .nav-links .mm a{border-bottom:0;padding:0}
+  .nav-links .mm a.mm-find{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:18px;background:#17302A;color:#fff}
+  .mm-find span{flex:1;display:flex;flex-direction:column;gap:2px}
+  .mm-find small{font-size:13px;font-weight:500;opacity:.78}
+  .mm-find b{font-size:17px;font-weight:700;letter-spacing:-.01em}
+  .mm-find i{width:34px;height:34px;border-radius:50%;background:#fff;flex:0 0 auto;position:relative}
+  .mm-find i:after{content:"";position:absolute;left:11px;top:12px;width:8px;height:8px;border-right:2px solid #17302A;border-top:2px solid #17302A;transform:rotate(45deg)}
+  .mm-h{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#6B706C;padding:6px 2px 0}
+  .mm-g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .nav-links .mm-g a{position:relative;display:block;height:108px;border-radius:16px;overflow:hidden;background:#17302A;color:#fff}
+  .mm-g img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .mm-g a:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,20,17,0) 30%,rgba(10,20,17,.82) 100%)}
+  .mm-g a span{position:absolute;left:12px;right:12px;bottom:10px;z-index:1;display:flex;flex-direction:column;gap:1px}
+  .mm-g b{font-size:16px;font-weight:700;line-height:1.15;letter-spacing:-.01em}
+  .mm-g small{font-size:13px;font-weight:500;opacity:.9}
+  .nav-links .mm-g a.mm-one{background:#EEF2EC;color:#17302A}.mm-g a.mm-one:after{display:none}
+  .mm-g a.mm-one:before{content:"+";position:absolute;right:12px;top:8px;font-size:26px;font-weight:400;line-height:1}
+  .nav-links .mm a.mm-all{display:flex;align-items:center;justify-content:center;height:50px;border-radius:999px;border:1px solid #CFD5CC;font-weight:700;font-size:16px}
+  .nav-links.open{padding:6px 10px 14px}
+  .nav-links>a{padding:13px 4px;font-size:16px;font-weight:600}
+}

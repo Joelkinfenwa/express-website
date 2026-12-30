@@ -328,3 +328,12 @@ button.s-ind-more{height:46px;padding:0 20px;border-radius:999px;border:1px soli
 #order{scroll-margin-top:110px}
 
 .s-pd-btn{scroll-margin-bottom:28px}
+
+/* Individual tests: Add works in place, with a running total and one Checkout button */
+.e .s-ind-g a.on{border-color:#17302A;background:#F3F7F2}
+.s-ind-g a.on i{background:#17302A;color:#fff}
+.s-ind-g i{min-width:58px;text-align:center}
+.s-cart{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;width:min(520px,calc(100vw - 24px));display:flex;align-items:center;gap:14px;padding:10px 10px 10px 20px;border-radius:999px;background:#17302A;color:#fff;box-shadow:0 18px 40px -14px rgba(0,0,0,.55)}
+.s-cart[hidden]{display:none}
+.s-cart span{flex:1;min-width:0;line-height:1.2}.s-cart b{display:block;font-size:17px;font-weight:700}.s-cart small{display:block;font-size:13px;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.e .s-cart a.e-pill{background:#fff;color:#17302A;height:46px;padding:0 24px;font-weight:700;flex:0 0 auto}
