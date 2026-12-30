@@ -36,7 +36,7 @@
   "welcomePercent": "10",
   "welcomeMinimum": "199",
   "welcomeDays": "30",
-  "welcomeShare": "50",
+  "welcomeShare": "100",
   "welcomeMobile": "on",
   "welcomeMobileBonus": ""
 }
