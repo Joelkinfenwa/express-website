@@ -95,8 +95,13 @@ fieldset{border:0;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid
 fieldset:last-child{border:0;margin:0;padding:0}
 legend{font-weight:600;font-size:20px;margin-bottom:14px}
 .choices{display:grid;gap:10px}
-.choices p{font-weight:600;font-size:15px;color:var(--muted);margin-top:8px}
-.choices p:first-child{margin-top:0}
+.picked{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 14px;border:1.5px solid var(--line);border-radius:16px;padding:9px 17px;background:#fff;font-size:16px}
+.picked.on{border-color:var(--ink);background:var(--tint)}
+.picked b{font-weight:600}
+.picked span{flex:none;display:flex;align-items:center;gap:18px}
+.picked strong{font:600 16px "Instrument Sans",sans-serif}
+.picked a{display:inline-flex;align-items:center;min-height:46px;color:var(--link);font-weight:600;text-underline-offset:4px}
+#panelsH{outline:0}
 #sexBox{margin-top:16px}#sexBox p{font-weight:600;font-size:14.5px;margin-bottom:6px}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .choice{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:15px 17px;cursor:pointer;background:#fff}
@@ -153,7 +158,7 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
   <div class="wrap">
     <div class="nav">
       <a class="logo" href="#top"><img src="/assets/img/protcl-mark.png" alt="" width="98" height="100"><span><b>PROTCL <i>Health</i></b><small>Powered by Express Pathology</small></span></a>
-      <a class="btn" href="#order">Book now</a>
+      <a class="btn" id="navBook" href="#panels">Book now</a>
     </div>
   </div>
 </header>
@@ -177,7 +182,7 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
 
 <section class="panels" id="panels">
   <div class="wrap">
-    <h2>Choose your panel</h2>
+    <h2 id="panelsH" tabindex="-1">Choose your panel</h2>
     <p class="sub">Every marker is listed. If you're not sure which panel you need, ask your PROTCL doctor before you book.</p>
     <div class="bar"><button class="toggle" id="tog" type="button" aria-expanded="true">Hide markers</button></div>
     <div class="grp" id="men"><h3>Men's panels</h3><div class="cards" data-g="Male"></div></div>
@@ -205,7 +210,7 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
       <form class="card" id="formCard" novalidate>
         <fieldset>
           <legend>Your panel</legend>
-          <div class="choices" id="panelChoices"></div>
+          <div class="picked" id="picked"><b id="pickName"></b><span><strong id="pickPrice"></strong><a id="pickLink" href="#panels"></a></span></div>
           <div id="sexBox" hidden>
             <p id="sexLab">Sex, for your request form</p>
             <div class="seg full" role="radiogroup" aria-labelledby="sexLab">
@@ -316,10 +321,8 @@ const title=x=>{const [a,...b]=x.n.split(' ');return `${a}<span>${b.join(' ')}</
 if(!LIVE)document.body.classList.add('preview');
 
 document.querySelectorAll('.cards').forEach(c=>{c.innerHTML=inGroup(c.dataset.g).map(k=>{const x=P[k];return `<article class="pc"><h4>${title(x)}</h4><p class="for">${x.d}</p><div class="price">$${x.p}<small>incl. GST</small></div><ul>${(x.add||[]).map(t=>`<li><b>${t}</b></li>`).join('')}${x.list.map(t=>`<li>${t}</li>`).join('')}</ul><span class="gap"></span><button class="btn" type="button" data-k="${k}">Book this panel</button></article>`}).join('')});
-$('panelChoices').innerHTML=[['Male',"Men's panels"],['Female',"Women's panels"],['','For your review']].map(([g,t])=>`<p>${t}</p>`+inGroup(g).map(k=>`<label class="choice${g==='Female'?' w':''}"><input type="radio" name="panel" value="${k}"><span><b>${P[k].n}</b><small>${P[k].d}</small></span><strong>$${P[k].p}</strong></label>`).join('')).join('');
 function setPanel(k){
  if(k!==S.panel){S.panel=k;S.sex=P[k].sex||'';document.querySelectorAll('input[name=sex]').forEach(r=>r.checked=false)}
- document.querySelectorAll('input[name=panel]').forEach(r=>r.checked=r.value===k);
  document.body.classList.toggle('f',P[k].sex==='Female');
  $('orderErr').style.display='none';total();
 }
@@ -328,6 +331,8 @@ function total(){
  $('homeFields').style.display=h?'':'none';
  $('sexBox').hidden=!x||!!x.sex;
  $('modeHint').textContent=(h?'Morning visits only. We contact you within 4 hours to confirm the time.':'Your confirmation email has your request form and a link to find your nearest centre. Go in the morning.')+fast;
+ $('picked').classList.toggle('on',!!x);$('pickName').textContent=x?x.n:'No panel chosen yet';$('pickPrice').textContent=x?'$'+x.p:'';$('pickLink').textContent=x?'Change':'Choose a panel';
+ $('navBook').href=x?'#order':'#panels';
  $('sPanel').textContent=x?x.n:'No panel chosen yet';$('sPrice').textContent=x?money(x.p):'';
  $('sMode').textContent=h?'At-home nurse visit':'Collection centre';$('sFee').textContent=h?money(FEE):'Included';
  $('totRow').style.display=x?'':'none';
@@ -336,8 +341,7 @@ function total(){
 }
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.name==='panel')setPanel(t.value);
- else if(t.name==='sex')S.sex=t.value;
+ if(t.name==='sex')S.sex=t.value;
  else if(t.name==='mode')total();
 });
 $('panels').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;setPanel(b.dataset.k);$('order').scrollIntoView()});
@@ -361,7 +365,7 @@ $('goBtn').addEventListener('click',()=>{
  const h=isHome(),need=(h?['pdate','pwin']:[]).concat(['fname','lname','email','mobile','dob','addr','suburb','state','pc']);
  let first=null;const err=$('orderErr');
  const stop=(m,el)=>{err.textContent=m;err.style.display='block';el.closest('fieldset').scrollIntoView();el.focus({preventScroll:true})};
- if(!S.panel)return stop('Please choose your panel.',document.querySelector('input[name=panel]'));
+ if(!S.panel){$('panels').scrollIntoView();$('panelsH').focus({preventScroll:true});return}
  if(!S.sex)return stop('Please select male or female for your request form.',document.querySelector('input[name=sex]'));
  need.forEach(id=>{const el=$(id),v=el.value.trim();const bad=!v||(id==='pc'&&v.length!==4)||(id==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))||(id==='mobile'&&v.replace(/\D/g,'').length<8);el.classList.toggle('err',bad);el.setAttribute('aria-invalid',bad);if(bad&&!first)first=el});
  if(first){err.textContent='Please complete the highlighted fields.';err.style.display='block';first.scrollIntoView({block:'center'});first.focus({preventScroll:true});return}
