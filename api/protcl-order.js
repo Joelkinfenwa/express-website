@@ -1,11 +1,12 @@
 // Orders from the PROTCL Health page (expresspathology.com.au/protcl).
-// The patient pays by card at checkout: panel price plus the home visit fee when chosen. Creates a
-// Stripe Checkout Session; the webhook (order_type protcl_order) issues the request form, emails
-// the team and the patient, and records the order.
+// PROTCL.billing 'patient': the patient pays by card (panel price plus the home visit fee when chosen)
+// through a Stripe Checkout Session, and the webhook (order_type protcl_order) fulfils the order.
+// PROTCL.billing 'protcl': no payment is taken; the order is fulfilled here and PROTCL is invoiced.
 // On any host other than the live site (Vercel previews) no Stripe session is created: the order is
 // validated and sent to the confirmation screen, so the flow can be walked through without paying.
 import { stripe } from '../lib/stripe.js';
 import { PROTCL } from '../lib/protcl.mjs';
+import { fulfilProtcl } from '../lib/protcl-fulfil.js';
 
 const LIVE_HOST = /^(www\.)?expresspathology\.com\.au$/;
 const ALLOWED_ORIGIN = /^https:\/\/(www\.)?expresspathology\.com\.au$/;
@@ -40,8 +41,18 @@ export default async function handler(req, res) {
   if (!/^\d{4}$/.test(p.postcode)) return res.status(400).json({ error: 'Please enter a 4-digit postcode.' });
 
   const reference = 'PT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-  const back = `/protcl?paid=1&ref=${encodeURIComponent(reference)}${home ? '&home=1' : ''}`;
+  const back = `/protcl?done=1&ref=${encodeURIComponent(reference)}${home ? '&home=1' : ''}`;
   if (process.env.VERCEL_ENV !== 'production' && !LIVE_HOST.test(String(req.headers.host || ''))) return res.status(200).json({ url: `${back}&preview=1`, reference, preview: true });
+
+  if (PROTCL.billing === 'protcl') {
+    try {
+      await fulfilProtcl({ reference, panelKey, home, date: str(body.preferredDate, 10), time: str(body.preferredTime, 20), patient: p, paid: false, total: panel.p + (home ? PROTCL.homeFee : 0) });
+      return res.status(200).json({ url: back, reference });
+    } catch (e) {
+      console.error('protcl order failed:', e.message);
+      return res.status(502).json({ error: 'We could not send your booking. Please call us on 02 9545 2940.' });
+    }
+  }
 
   const origin = ALLOWED_ORIGIN.test(String(req.headers.origin || '')) ? req.headers.origin : 'https://expresspathology.com.au';
   const items = [{ quantity: 1, price_data: { currency: 'aud', unit_amount: panel.p * 100, product_data: { name: `${panel.n} — PROTCL Health`, description: 'Private blood test. Results go to PROTCL Health.' } } }];
