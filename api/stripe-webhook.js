@@ -315,7 +315,7 @@ export default async function handler(req, res) {
       await fulfilProtcl({
         reference: m.reference, panelKey: m.panel, home: m.collection === 'home', date: m.preferred_date, time: m.preferred_time,
         patient: { firstName: m.first_name, lastName: m.last_name, email: s.customer_email || (s.customer_details || {}).email || '', phone: m.phone, dob: m.dob, sex: m.sex, address: m.address, suburb: m.suburb, state: m.state, postcode: m.postcode },
-        paid: true, total: (s.amount_total || 0) / 100
+        total: (s.amount_total || 0) / 100
       });
       return res.status(200).json({ received: true, protcl: true });
     }

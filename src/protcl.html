@@ -9,12 +9,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@500;600;700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-/* Colours taken from protclhealth.com.au on 31 Dec 2026. --hue is aqua for men and pink for women, as on that site. */
+/* Colours taken from protclhealth.com.au on 31 Dec 2026. --hue is aqua for men and pink for women, as on that site.
+   Men's and women's panels are on the page together: .w turns its section pink. */
 :root{color-scheme:light;
 --bg:#f6f5f1;--card:#fff;--ink:#061a22;--muted:#4a5d66;--line:#dcdeda;
 --dark:#04161e;--dark2:#0b2530;--dline:rgba(255,255,255,.14);--dmuted:#a9bcc4;
 --aqua:#57c8f2;--pink:#f58ac6;--hue:var(--aqua);--link:#0368ac;--tint:#e6f6fd;--err:#b3261e}
-body.f{--hue:var(--pink);--tint:#fdedf6}
+.w,body.f .summary{--hue:var(--pink);--tint:#fdedf6}
 *{box-sizing:border-box;min-width:0;margin:0;padding:0}
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -41,8 +42,11 @@ header{padding-top:16px}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:center;padding-block:44px 72px}
 h1{font-size:clamp(38px,5.6vw,64px);line-height:1.02;letter-spacing:-.03em;font-weight:600}
 .lede{margin-top:20px;font-size:19px;line-height:1.5;color:var(--muted);max-width:480px}
-.hero .btn{margin-top:28px;background:var(--aqua)}
-.hero img{width:100%;aspect-ratio:5/4;object-fit:cover;border-radius:24px;display:block}
+.cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:12px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.duo img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:24px;display:block}
+.duo img:first-child{object-position:30% 50%}
+.duo img:last-child{object-position:12% 50%}
 .facts{margin-top:30px;display:grid;gap:9px;list-style:none;font-size:16px}
 .facts li{padding-left:28px;position:relative}
 .facts li::before{content:"";position:absolute;left:4px;top:5px;width:6px;height:11px;border:solid var(--link);border-width:0 2.5px 2.5px 0;transform:rotate(42deg)}
@@ -51,25 +55,32 @@ section{padding:76px 0}
 h2{font-size:clamp(30px,4vw,46px);line-height:1.06;letter-spacing:-.025em;font-weight:600}
 .sub{margin-top:12px;color:var(--muted);font-size:17px;max-width:600px}
 .panels{background:#fff;border-block:1px solid var(--line)}
-.bar{margin-top:28px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px}
+.bar{margin-top:16px}
+.grp{margin-top:30px}
+.grp+.grp{margin-top:52px}
+.grp>h3{font-size:clamp(24px,2.6vw,30px);letter-spacing:-.02em;font-weight:600;line-height:1.15}
+.grp>h3::before{content:"";display:inline-block;margin-right:12px;vertical-align:.06em;width:14px;height:14px;border-radius:50%;background:var(--hue)}
 .seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:4px}
 .seg label{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;padding:0 28px;border-radius:999px;font-weight:600;font-size:16px;cursor:pointer;color:var(--muted)}
 .seg input{position:absolute;opacity:0;pointer-events:none}
 .seg label:has(input:checked){background:var(--hue);color:var(--ink)}
-.toggle{background:none;border:0;color:var(--link);min-height:46px;padding:0 8px;font:600 16px Figtree,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
-.cards{margin-top:22px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.toggle{background:none;border:0;color:var(--link);min-height:46px;padding:0;font:600 16px Figtree,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.cards{margin-top:18px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#followup .cards{grid-template-columns:minmax(0,1fr)}
 .pc{display:flex;flex-direction:column;background:var(--dark);color:#fff;border-radius:24px;padding:28px}
-.pc h3{font-size:27px;line-height:1.12;letter-spacing:-.02em;font-weight:600}
-.pc h3 span{display:block;color:var(--hue)}
-.pc .for{margin-top:12px;color:var(--dmuted);font-size:15.5px;min-height:3.1em}
+.pc h4{font:600 27px/1.12 "Instrument Sans",system-ui,sans-serif;font-size:27px;line-height:1.12;letter-spacing:-.02em;font-weight:600}
+.pc h4 span{display:block;color:var(--hue)}
+.pc .for{margin-top:12px;color:var(--dmuted);font-size:15.5px}
 .pc .price{margin-top:16px;font-size:42px;font-weight:600;letter-spacing:-.03em;line-height:1.1}
 .pc .price small{font:500 15px Figtree,sans-serif;color:var(--dmuted);letter-spacing:0;margin-left:8px}
-.pc ul{margin-top:18px;padding:18px 0 0 18px;border-top:1px solid var(--dline);display:grid;gap:5px;font-size:15px;color:#d5e0e4}
+.pc ul{margin-top:18px;padding:18px 0 0 18px;border-top:1px solid var(--dline);columns:2;column-gap:34px;font-size:15px;color:#d5e0e4}
+.pc li{margin-bottom:5px;break-inside:avoid}
+.pc:only-child ul{columns:3}
 .pc ul b{color:var(--hue);font-weight:600}
 .pc .gap{flex:1 0 24px}
 .pc .btn{width:100%}
-.pc:not(.on) .btn{background:var(--dark2);color:#fff;box-shadow:inset 0 0 0 1.5px var(--hue)}
-body.hide .pc ul,body.inv .price,body.inv .money{display:none!important}
+.pc:only-child .btn{max-width:360px}
+body.hide .pc ul{display:none}
 
 .steps{margin-top:34px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;counter-reset:s}
 .steps li{counter-increment:s;background:var(--aqua);border-radius:22px;padding:24px 24px 28px}
@@ -84,13 +95,16 @@ fieldset{border:0;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid
 fieldset:last-child{border:0;margin:0;padding:0}
 legend{font-weight:600;font-size:20px;margin-bottom:14px}
 .choices{display:grid;gap:10px}
+.choices p{font-weight:600;font-size:15px;color:var(--muted);margin-top:8px}
+.choices p:first-child{margin-top:0}
+#sexBox{margin-top:16px}#sexBox p{font-weight:600;font-size:14.5px;margin-bottom:6px}
 .two{grid-template-columns:repeat(2,minmax(0,1fr))}
 .choice{position:relative;display:flex;justify-content:space-between;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:15px 17px;cursor:pointer;background:#fff}
 .choice:hover{border-color:#9fb0b7}
 .choice input{position:absolute;opacity:0;pointer-events:none}
 .choice b{display:block;font-size:16px;font-weight:600}
 .choice small{display:block;font-size:14px;color:var(--muted);margin-top:2px}
-.choice strong{font:600 16px "Instrument Sans",sans-serif;white-space:nowrap}
+.choice strong{flex:none;font:600 16px "Instrument Sans",sans-serif;white-space:nowrap}
 .choice:has(input:checked){border-color:var(--ink);background:var(--tint)}
 .seg.full{display:flex;background:#fff;margin-bottom:12px}.seg.full label{flex:1}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -127,8 +141,8 @@ footer h2{max-width:660px}
 footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
 .legal{margin-top:48px;padding-top:22px;border-top:1px solid var(--dline);display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between;font-size:14px;color:var(--dmuted)}
 
-@media(max-width:980px){.hero,.book,.cards,.faq{grid-template-columns:minmax(0,1fr)}.hero{gap:32px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{position:static}.pc .for{min-height:0}.faq{gap:22px}}
-@media(max-width:620px){.steps,.two,.g2{grid-template-columns:minmax(0,1fr)}.g2.keep{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{padding-left:18px}.nav .btn{padding:0 18px;font-size:15px}.hero{padding-block:30px 48px}.hero .btn{width:100%}section{padding:54px 0}.card,.pc{padding:22px}.steps li{padding:20px 22px 22px}.steps h3{margin-top:14px}.bar .seg{display:flex;width:100%}.bar .seg label{flex:1}}
+@media(max-width:980px){.hero,.book,.faq{grid-template-columns:minmax(0,1fr)}.hero{gap:32px}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.summary{position:static}.faq{gap:22px}}
+@media(max-width:620px){.steps,.two,.g2,.cards{grid-template-columns:minmax(0,1fr)}.g2.keep{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{padding-left:18px}.nav .btn{padding:0 18px;font-size:15px}.hero{padding-block:30px 48px}.cta .btn{flex:1 1 100%}.duo{gap:10px}.duo img{border-radius:18px}.pc ul,.pc:only-child ul{columns:2;column-gap:22px;padding-left:16px;font-size:14px}.pc:only-child .btn{max-width:none}section{padding:54px 0}.card,.pc{padding:22px}.steps li{padding:20px 22px 22px}.steps h3{margin-top:14px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -146,30 +160,29 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
 
 <div class="wrap hero">
   <div>
-    <h1>Book your PROTCL bloods.</h1>
+    <h1>Men's and women's bloods for PROTCL.</h1>
     <p class="lede">A nurse comes to your home or work, or you visit a collection centre. Your results go straight to your PROTCL doctor.</p>
     <ul class="facts">
       <li>Morning visits, 60+ mobile collectors nationwide</li>
       <li>Tested by a NATA-accredited Australian laboratory</li>
       <li>We contact you within 4 hours to confirm your visit</li>
     </ul>
-    <a class="btn" href="#order">Book your bloods</a>
+    <div class="cta"><a class="btn" href="#men">Men's panels</a><a class="btn w" href="#women">Women's panels</a></div>
   </div>
-  <img src="/assets/img/heroes/men-hormones-1200.webp" alt="An Express Pathology nurse preparing a man's arm for a blood collection at his dining table">
+  <div class="duo">
+    <img src="/assets/img/heroes/men-hormones-1200.webp" width="800" height="600" alt="An Express Pathology nurse preparing a man's arm for a blood collection at his dining table">
+    <img src="/assets/img/heroes/women-hormones-1200.webp" width="800" height="600" alt="An Express Pathology nurse sitting with a woman on her sofa before a blood collection">
+  </div>
 </div>
 
 <section class="panels" id="panels">
   <div class="wrap">
     <h2>Choose your panel</h2>
-    <p class="sub">Book the panel your PROTCL doctor has approved. Every marker is listed below.</p>
-    <div class="bar">
-      <div class="seg" role="radiogroup" aria-label="Show panels for">
-        <label><input type="radio" name="sexA" value="Male" checked>Male</label>
-        <label><input type="radio" name="sexA" value="Female">Female</label>
-      </div>
-      <button class="toggle" id="tog" type="button" aria-expanded="true">Hide markers</button>
-    </div>
-    <div class="cards" id="cards"></div>
+    <p class="sub">Every marker is listed. If you're not sure which panel you need, ask your PROTCL doctor before you book.</p>
+    <div class="bar"><button class="toggle" id="tog" type="button" aria-expanded="true">Hide markers</button></div>
+    <div class="grp" id="men"><h3>Men's panels</h3><div class="cards" data-g="Male"></div></div>
+    <div class="grp w" id="women"><h3>Women's panels</h3><div class="cards" data-g="Female"></div></div>
+    <div class="grp" id="followup"><h3>For your review</h3><div class="cards" data-g=""></div></div>
   </div>
 </section>
 
@@ -177,7 +190,7 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
   <div class="wrap">
     <h2>From booking to results</h2>
     <ol class="steps">
-      <li><h3>Book your panel</h3><p id="step1"></p></li>
+      <li><h3>Book your panel</h3><p>Choose your panel and how you would like it collected, then pay securely by card.</p></li>
       <li><h3>Give your sample</h3><p>Your nurse collects at home or work, or you take your request form to a collection centre.</p></li>
       <li><h3>We test it</h3><p>Your samples go to a NATA-accredited Australian laboratory.</p></li>
       <li><h3>Meet your doctor</h3><p>Your results go to PROTCL Health, and your doctor takes you through them.</p></li>
@@ -192,17 +205,20 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
       <form class="card" id="formCard" novalidate>
         <fieldset>
           <legend>Your panel</legend>
-          <div class="seg full" role="radiogroup" aria-label="Sex">
-            <label><input type="radio" name="sexB" value="Male" checked>Male</label>
-            <label><input type="radio" name="sexB" value="Female">Female</label>
-          </div>
           <div class="choices" id="panelChoices"></div>
+          <div id="sexBox" hidden>
+            <p id="sexLab">Sex, for your request form</p>
+            <div class="seg full" role="radiogroup" aria-labelledby="sexLab">
+              <label><input type="radio" name="sex" value="Male">Male</label>
+              <label><input type="radio" name="sex" value="Female">Female</label>
+            </div>
+          </div>
         </fieldset>
         <fieldset>
           <legend>Your collection</legend>
           <div class="choices two">
-            <label class="choice"><input type="radio" name="mode" value="home" checked><span><b>At-home nurse visit</b><small>Home or workplace</small></span><strong class="money">+ $75</strong></label>
-            <label class="choice"><input type="radio" name="mode" value="centre"><span><b>Collection centre</b><small>Walk in, no appointment</small></span><strong class="money">Included</strong></label>
+            <label class="choice"><input type="radio" name="mode" value="home" checked><span><b>At-home nurse visit</b><small>Home or workplace</small></span><strong>+ $75</strong></label>
+            <label class="choice"><input type="radio" name="mode" value="centre"><span><b>Collection centre</b><small>Walk in, no appointment</small></span><strong>Included</strong></label>
           </div>
           <div class="g2" id="homeFields" style="margin-top:16px">
             <div class="field"><label for="pdate">Preferred date</label><input id="pdate" type="date"></div>
@@ -239,12 +255,12 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
 
       <div class="card summary" id="sumCard">
         <h3>Your booking</h3>
-        <div class="srow"><span id="sPanel"></span><b class="money" id="sPrice"></b></div>
-        <div class="srow"><span id="sMode"></span><b class="money" id="sFee"></b></div>
-        <div class="srow total money"><span>Total incl. GST</span><b id="sTotal"></b></div>
+        <div class="srow"><span id="sPanel"></span><b id="sPrice"></b></div>
+        <div class="srow"><span id="sMode"></span><b id="sFee"></b></div>
+        <div class="srow total" id="totRow"><span>Total incl. GST</span><b id="sTotal"></b></div>
         <button class="btn" id="goBtn" type="button"></button>
         <p class="small" id="orderErr" role="alert"></p>
-        <p class="small" id="payNote"></p>
+        <p class="small">Secure card payment through Stripe. We email your pathology request form as soon as you have paid.</p>
       </div>
     </div>
   </div>
@@ -276,8 +292,7 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
 
 <script>
 {
-// Prices, panel keys and BILL must match lib/protcl.mjs, which decides what is charged and to whom.
-let BILL='patient';
+// Prices and panel keys must match lib/protcl.mjs, which decides what is charged.
 const HORMONES=['Total testosterone','Free testosterone','SHBG','Oestradiol','FSH and LH','Progesterone','Prolactin','Cortisol','DHEA-S'];
 const GENERAL=['TSH (thyroid)','hs-CRP (inflammation)','Full blood count','Fasting insulin','Fasting glucose','Liver function','Kidney function','Cholesterol'];
 const EXTRA=['Free T3 and free T4','Thyroid antibodies (TPO and thyroglobulin)','Vitamin B12'];
@@ -290,41 +305,42 @@ const P={
  femalex:{n:'Female Extended Panel',p:409,sex:'Female',fast:1,d:'The full baseline panel with a deeper look at thyroid, plus B12.',add:EXTRA,list:F},
  followup:{n:'Follow-Up Panel',p:169,fast:0,d:'For your review, when PROTCL asks you to repeat your bloods.',list:FOLLOW}
 };
-const FEE=75,PAIR={male:'female',female:'male',malex:'femalex',femalex:'malex',followup:'followup'};
+const FEE=75;
 const LIVE=/^(www\.)?expresspathology\.com\.au$/.test(location.hostname);
 const $=id=>document.getElementById(id),money=v=>'$'+v.toFixed(2);
-const S={sex:'Male',panel:'male'};
-const shown=()=>Object.keys(P).filter(k=>!P[k].sex||P[k].sex===S.sex);
+// Nothing is chosen for the patient. A men's or women's panel sets the sex; the Follow-Up Panel asks for it.
+const S={sex:'',panel:''};
+const inGroup=g=>Object.keys(P).filter(k=>(P[k].sex||'')===g);
 const isHome=()=>document.querySelector('input[name=mode]:checked').value==='home';
 const title=x=>{const [a,...b]=x.n.split(' ');return `${a}<span>${b.join(' ')}</span>`};
 if(!LIVE)document.body.classList.add('preview');
 
-function draw(){
- document.body.classList.toggle('f',S.sex==='Female');
- document.body.classList.toggle('inv',BILL==='protcl');
- $('step1').textContent=BILL==='protcl'?'Choose the panel you ordered with PROTCL, and how you would like it collected.':'Choose your panel and how you would like it collected, then pay securely by card.';
- $('payNote').textContent=BILL==='protcl'?'There is nothing to pay here, because PROTCL has your payment. We email your pathology request form once you book.':'Secure card payment through Stripe. We email your pathology request form as soon as you have paid.';
- $('cards').innerHTML=shown().map(k=>{const x=P[k];return `<article class="pc${k===S.panel?' on':''}"><h3>${title(x)}</h3><p class="for">${x.d}</p><div class="price">$${x.p}<small>incl. GST</small></div><ul>${(x.add||[]).map(t=>`<li><b>${t}</b></li>`).join('')}${x.list.map(t=>`<li>${t}</li>`).join('')}</ul><span class="gap"></span><button class="btn" type="button" data-k="${k}">${k===S.panel?'Book this panel':'Choose this panel'}</button></article>`}).join('');
- $('panelChoices').innerHTML=shown().map(k=>`<label class="choice"><input type="radio" name="panel" value="${k}"${k===S.panel?' checked':''}><span><b>${P[k].n}</b><small>${P[k].d}</small></span><strong class="money">$${P[k].p}</strong></label>`).join('');
- document.querySelectorAll('input[name=sexA],input[name=sexB]').forEach(r=>r.checked=r.value===S.sex);
- total();
+document.querySelectorAll('.cards').forEach(c=>{c.innerHTML=inGroup(c.dataset.g).map(k=>{const x=P[k];return `<article class="pc"><h4>${title(x)}</h4><p class="for">${x.d}</p><div class="price">$${x.p}<small>incl. GST</small></div><ul>${(x.add||[]).map(t=>`<li><b>${t}</b></li>`).join('')}${x.list.map(t=>`<li>${t}</li>`).join('')}</ul><span class="gap"></span><button class="btn" type="button" data-k="${k}">Book this panel</button></article>`}).join('')});
+$('panelChoices').innerHTML=[['Male',"Men's panels"],['Female',"Women's panels"],['','For your review']].map(([g,t])=>`<p>${t}</p>`+inGroup(g).map(k=>`<label class="choice${g==='Female'?' w':''}"><input type="radio" name="panel" value="${k}"><span><b>${P[k].n}</b><small>${P[k].d}</small></span><strong>$${P[k].p}</strong></label>`).join('')).join('');
+function setPanel(k){
+ if(k!==S.panel){S.panel=k;S.sex=P[k].sex||'';document.querySelectorAll('input[name=sex]').forEach(r=>r.checked=false)}
+ document.querySelectorAll('input[name=panel]').forEach(r=>r.checked=r.value===k);
+ document.body.classList.toggle('f',P[k].sex==='Female');
+ $('orderErr').style.display='none';total();
 }
 function total(){
- const h=isHome(),x=P[S.panel],t=x.p+(h?FEE:0),fast=x.fast?'Have only water for 8 to 12 hours beforehand.':'You do not need to fast for this panel.';
+ const h=isHome(),x=P[S.panel],fast=!x?'':x.fast?' Have only water for 8 to 12 hours beforehand.':' You do not need to fast for this panel.';
  $('homeFields').style.display=h?'':'none';
- $('modeHint').textContent=h?`Morning visits only. ${fast} We contact you within 4 hours to confirm the time.`:`Your confirmation email has your request form and a link to find your nearest centre. Go in the morning. ${fast}`;
- $('sPanel').textContent=x.n;$('sPrice').textContent=money(x.p);
+ $('sexBox').hidden=!x||!!x.sex;
+ $('modeHint').textContent=(h?'Morning visits only. We contact you within 4 hours to confirm the time.':'Your confirmation email has your request form and a link to find your nearest centre. Go in the morning.')+fast;
+ $('sPanel').textContent=x?x.n:'No panel chosen yet';$('sPrice').textContent=x?money(x.p):'';
  $('sMode').textContent=h?'At-home nurse visit':'Collection centre';$('sFee').textContent=h?money(FEE):'Included';
- $('sTotal').textContent=money(t);$('goBtn').textContent=BILL==='protcl'?'Confirm booking':'Pay '+money(t);
+ $('totRow').style.display=x?'':'none';
+ if(x)$('sTotal').textContent=money(x.p+(h?FEE:0));
+ $('goBtn').textContent=x?'Pay '+$('sTotal').textContent:'Choose a panel';
 }
-function setSex(v){if(v!==S.sex){S.sex=v;S.panel=PAIR[S.panel]}draw()}
 document.addEventListener('change',e=>{
  const t=e.target;
- if(t.name==='sexA'||t.name==='sexB')setSex(t.value);
- else if(t.name==='panel'){const v=S.panel=t.value;draw();const r=document.querySelector(`input[name=panel][value=${v}]`);if(r)r.focus({preventScroll:true})}
+ if(t.name==='panel')setPanel(t.value);
+ else if(t.name==='sex')S.sex=t.value;
  else if(t.name==='mode')total();
 });
-$('cards').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;S.panel=b.dataset.k;draw();$('order').scrollIntoView()});
+$('panels').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;setPanel(b.dataset.k);$('order').scrollIntoView()});
 $('tog').addEventListener('click',()=>{const h=document.body.classList.toggle('hide');$('tog').textContent=h?'Show markers':'Hide markers';$('tog').setAttribute('aria-expanded',!h)});
 $('pc').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
 $('formCard').addEventListener('submit',e=>e.preventDefault());
@@ -332,7 +348,7 @@ const d=new Date(),iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(
 $('dob').max=iso(d);d.setDate(d.getDate()+1);$('pdate').min=iso(d);
 
 function confirmed(ref,home,pv){
- $('doneRef').textContent=pv?`Preview booking ${ref}. No payment was taken and nothing was sent. A patient would see this:`:`Booking ${ref}.`+(BILL==='protcl'?'':' Payment received.');
+ $('doneRef').textContent=pv?`Preview booking ${ref}. No payment was taken and nothing was sent. A patient would see this:`:`Booking ${ref}. Payment received.`;
  $('doneList').innerHTML=['Your confirmation email and pathology request form are on their way.',
   home?'We contact you within 4 hours to confirm your morning visit. Your nurse brings everything.':'Take the form and photo ID to a collection centre linked in the email. Go in the morning.',
   'Your results go straight to PROTCL Health, and your doctor follows up with you.'].map(t=>`<li>${t}</li>`).join('');
@@ -344,6 +360,9 @@ if(q.get('done')==='1')confirmed((q.get('ref')||'').replace(/[^\w-]/g,''),q.get(
 $('goBtn').addEventListener('click',()=>{
  const h=isHome(),need=(h?['pdate','pwin']:[]).concat(['fname','lname','email','mobile','dob','addr','suburb','state','pc']);
  let first=null;const err=$('orderErr');
+ const stop=(m,el)=>{err.textContent=m;err.style.display='block';el.closest('fieldset').scrollIntoView();el.focus({preventScroll:true})};
+ if(!S.panel)return stop('Please choose your panel.',document.querySelector('input[name=panel]'));
+ if(!S.sex)return stop('Please select male or female for your request form.',document.querySelector('input[name=sex]'));
  need.forEach(id=>{const el=$(id),v=el.value.trim();const bad=!v||(id==='pc'&&v.length!==4)||(id==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))||(id==='mobile'&&v.replace(/\D/g,'').length<8);el.classList.toggle('err',bad);el.setAttribute('aria-invalid',bad);if(bad&&!first)first=el});
  if(first){err.textContent='Please complete the highlighted fields.';err.style.display='block';first.scrollIntoView({block:'center'});first.focus({preventScroll:true});return}
  const btn=$('goBtn'),v=id=>$(id).value.trim();
@@ -356,7 +375,7 @@ $('goBtn').addEventListener('click',()=>{
   .then(res=>{if(!res.ok||!res.j.url)throw new Error((res.j&&res.j.error)||'We could not take your booking.');location.href=res.j.url})
   .catch(e=>{err.textContent=e.message||'We could not take your booking. Please call us on 02 9545 2940.';err.style.display='block';btn.disabled=false;total()});
 });
-draw();
+total();
 }
 </script>
 </body>
