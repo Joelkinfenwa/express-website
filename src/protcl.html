@@ -112,6 +112,13 @@ legend{font-weight:600;font-size:20px;margin-bottom:14px}
 .field label{display:block;font-size:14.5px;font-weight:600;margin-bottom:5px}
 .field input,.field select{width:100%;font:16px Figtree,sans-serif;color:var(--ink);background:#fff;padding:11px 13px;border:1.5px solid #bcc6ca;border-radius:12px;min-height:50px}
 .field .err{border-color:var(--err)}
+.days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 10px;margin:0 -4px;scrollbar-width:thin}
+.day{flex:none;min-width:78px;min-height:62px;border:1.5px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);cursor:pointer;font:600 17px/1.25 "Instrument Sans",sans-serif;padding:8px 12px}
+.day small{display:block;font:500 13.5px Figtree,sans-serif;color:var(--muted)}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px;margin-top:6px}
+.slot{min-height:48px;border:1.5px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);cursor:pointer;font:600 15.5px Figtree,sans-serif}
+.day:hover,.slot:hover{border-color:#9fb0b7}
+.day[aria-pressed=true],.slot[aria-pressed=true]{border-color:var(--ink);background:var(--tint)}
 .hint{font-size:15px;color:var(--muted);margin-top:12px}
 .summary{position:sticky;top:20px;background:var(--dark);color:#fff}
 .summary h3{font-size:20px;font-weight:600;margin-bottom:10px}
@@ -165,7 +172,7 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
     <ul class="facts">
       <li>Morning visits, 60+ mobile collectors nationwide</li>
       <li>Tested by a NATA-accredited Australian laboratory</li>
-      <li>We contact you within 4 hours to confirm your visit</li>
+      <li id="factTime">We contact you within 4 hours to confirm your visit</li>
     </ul>
     <div class="cta"><a class="btn" href="#men">Men's panels</a><a class="btn w" href="#women">Women's panels</a></div>
   </div>
@@ -220,6 +227,14 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
             <label class="choice"><input type="radio" name="mode" value="home" checked><span><b>At-home nurse visit</b><small>Home or workplace</small></span><strong>+ $75</strong></label>
             <label class="choice"><input type="radio" name="mode" value="centre"><span><b>Collection centre</b><small>Walk in, no appointment</small></span><strong>Included</strong></label>
           </div>
+          <div id="liveFields" style="margin-top:16px" hidden>
+            <div class="field" style="max-width:220px"><label for="vpc">Postcode for the visit</label><input id="vpc" inputmode="numeric" maxlength="4" autocomplete="postal-code"></div>
+            <p class="hint" id="vMsg" role="status" style="margin:0 0 10px" hidden></p>
+            <div id="vPick" hidden>
+              <div class="days" id="vDays" role="group" aria-label="Day"></div>
+              <div class="slots" id="vSlots" role="group" aria-label="Time"></div>
+            </div>
+          </div>
           <div class="g2" id="homeFields" style="margin-top:16px">
             <div class="field"><label for="pdate">Preferred date</label><input id="pdate" type="date"></div>
             <div class="field"><label for="pwin">Preferred time</label>
@@ -257,6 +272,7 @@ footer .lead{margin-top:14px;max-width:560px;color:var(--dmuted);font-size:17px}
         <h3>Your booking</h3>
         <div class="srow"><span id="sPanel"></span><b id="sPrice"></b></div>
         <div class="srow"><span id="sMode"></span><b id="sFee"></b></div>
+        <div class="srow" id="whenRow" style="display:none"><span>Visit time</span><b id="sWhen"></b></div>
         <div class="srow total" id="totRow"><span>Total incl. GST</span><b id="sTotal"></b></div>
         <button class="btn" id="goBtn" type="button"></button>
         <p class="small" id="orderErr" role="alert"></p>
@@ -311,6 +327,14 @@ const $=id=>document.getElementById(id),money=v=>'$'+v.toFixed(2);
 // Nothing is chosen for the patient. A men's or women's panel sets the sex; the Follow-Up Panel asks for it.
 const S={sex:'',panel:''};
 const inGroup=g=>Object.keys(P).filter(k=>(P[k].sex||'')===g);
+// Live nurse times. V.on: Doorstep is connected. V.ask: this postcode has no live times, so ask for a preferred one.
+const V={on:false,ask:false,pc:'',zone:null,byDay:{},day:'',slot:'',run:0};
+const getTimes=pc=>fetch('/api/protcl-times'+(pc?'?postcode='+pc:'')).then(r=>r.json().then(j=>{if(!r.ok)throw new Error(j.error);return j}));
+const isLive=()=>isHome()&&V.on&&!V.ask;
+const inZone=(iso,o)=>new Intl.DateTimeFormat('en-AU',{timeZone:V.zone.tz,...o}).format(new Date(iso));
+const slotDay=iso=>new Intl.DateTimeFormat('en-CA',{timeZone:V.zone.tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(iso));
+const slotText=iso=>inZone(iso,{hour:'numeric',minute:'2-digit',hour12:true}).toLowerCase();
+const whenText=()=>inZone(V.slot,{weekday:'short',day:'numeric',month:'short'})+', '+slotText(V.slot);
 const isHome=()=>document.querySelector('input[name=mode]:checked').value==='home';
 const title=x=>{const [a,...b]=x.n.split(' ');return `${a}<span>${b.join(' ')}</span>`};
 if(!LIVE)document.body.classList.add('preview');
@@ -325,9 +349,11 @@ function setPanel(k){
 }
 function total(){
  const h=isHome(),x=P[S.panel],fast=!x?'':x.fast?' Have only water for 8 to 12 hours beforehand.':' You do not need to fast for this panel.';
- $('homeFields').style.display=h?'':'none';
+ const live=isLive();
+ $('liveFields').hidden=!h||!V.on;$('homeFields').style.display=h&&!live?'':'none';
+ $('whenRow').style.display=live&&V.slot?'':'none';if(live&&V.slot)$('sWhen').textContent=whenText();
  $('sexBox').hidden=!x||!!x.sex;
- $('modeHint').textContent=(h?'Morning visits only. We contact you within 4 hours to confirm the time.':'Your confirmation email has your request form and a link to find your nearest centre. Go in the morning.')+fast;
+ $('modeHint').textContent=(live?'Morning visits only. Your nurse arrives at the time you choose.':h?'Morning visits only. We contact you within 4 hours to confirm the time.':'Your confirmation email has your request form and a link to find your nearest centre. Go in the morning.')+fast;
  $('sPanel').textContent=x?x.n:'No panel chosen yet';$('sPrice').textContent=x?money(x.p):'';
  $('sMode').textContent=h?'At-home nurse visit':'Collection centre';$('sFee').textContent=h?money(FEE):'Included';
  $('totRow').style.display=x?'':'none';
@@ -342,37 +368,69 @@ document.addEventListener('change',e=>{
 });
 $('panels').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;setPanel(b.dataset.k);$('order').scrollIntoView()});
 $('tog').addEventListener('click',()=>{const h=document.body.classList.toggle('hide');$('tog').textContent=h?'Show markers':'Hide markers';$('tog').setAttribute('aria-expanded',!h)});
-$('pc').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,4)});
+function drawTimes(){
+ const days=Object.keys(V.byDay);
+ $('vPick').hidden=!days.length;
+ $('vDays').innerHTML=days.map(d=>{const s=V.byDay[d][0];return `<button class="day" type="button" data-d="${d}" aria-pressed="${d===V.day}"><small>${inZone(s,{weekday:'short'})}</small>${inZone(s,{day:'numeric',month:'short'})}</button>`}).join('');
+ $('vSlots').innerHTML=(V.byDay[V.day]||[]).map(s=>`<button class="slot" type="button" data-s="${s}" aria-pressed="${s===V.slot}">${slotText(s)}</button>`).join('');
+ total();
+}
+function say(t){$('vMsg').textContent=t;$('vMsg').hidden=!t}
+function loadTimes(pc){
+ const run=++V.run;Object.assign(V,{pc,ask:false,zone:null,byDay:{},day:'',slot:''});drawTimes();
+ if(pc.length!==4){say('');return}
+ say('Checking times in '+pc+'…');
+ getTimes(pc).then(j=>{
+  if(run!==V.run)return;
+  if(!j.live){V.on=false;total();return}
+  V.zone=j.zone;$('pc').value=pc;$('state').value=j.zone.state;
+  j.slots.forEach(s=>{const d=slotDay(s);(V.byDay[d]=V.byDay[d]||[]).push(s)});
+  V.day=Object.keys(V.byDay)[0]||'';V.ask=!V.day;
+  say(V.day?'Choose when your nurse arrives. Times shown are '+j.zone.label+'.':j.supported?'There are no online times in '+pc+' right now. Tell us what suits you, and we will confirm by phone.':'We can\'t show online times in '+pc+' yet. Tell us what suits you, and we will confirm by phone, or choose a collection centre.');
+  drawTimes();
+ }).catch(()=>{if(run!==V.run)return;V.ask=true;say('We could not load times just now. Tell us what suits you, and we will confirm by phone.');drawTimes()});
+}
+['vpc','pc'].forEach(id=>$(id).addEventListener('input',e=>{
+ const v=e.target.value=e.target.value.replace(/\D/g,'').slice(0,4);
+ if(id==='vpc'||(V.on&&isHome()&&v.length===4&&v!==V.pc)){$('vpc').value=v;loadTimes(v)}
+}));
+$('vPick').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.d){V.day=b.dataset.d}else{V.slot=b.dataset.s;$('orderErr').style.display='none'}
+ drawTimes();const f=$('vPick').querySelector(b.dataset.d?`[data-d="${b.dataset.d}"]`:`[data-s="${b.dataset.s}"]`);if(f)f.focus({preventScroll:true});
+});
+getTimes('').then(j=>{V.on=!!j.live;if(V.on)$('factTime').textContent='Choose your visit time online where available';total()}).catch(()=>{});
 $('formCard').addEventListener('submit',e=>e.preventDefault());
 const d=new Date(),iso=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
 $('dob').max=iso(d);d.setDate(d.getDate()+1);$('pdate').min=iso(d);
 
-function confirmed(ref,home,pv){
+function confirmed(ref,home,pv,timed){
  $('doneRef').textContent=pv?`Preview booking ${ref}. No payment was taken and nothing was sent. A patient would see this:`:`Booking ${ref}. Payment received.`;
  $('doneList').innerHTML=['Your confirmation email and pathology request form are on their way.',
-  home?'We contact you within 4 hours to confirm your morning visit. Your nurse brings everything.':'Take the form and photo ID to a collection centre linked in the email. Go in the morning.',
+  home&&timed?'Your email confirms your visit time. Your nurse brings everything.':home?'We contact you within 4 hours to confirm your morning visit. Your nurse brings everything.':'Take the form and photo ID to a collection centre linked in the email. Go in the morning.',
   'Your results go straight to PROTCL Health, and your doctor follows up with you.'].map(t=>`<li>${t}</li>`).join('');
  $('formCard').style.display=$('sumCard').style.display='none';$('doneCard').classList.add('show');
  setTimeout(()=>$('order').scrollIntoView({block:'start'}),50);
 }
 const q=new URLSearchParams(location.search);
-if(q.get('done')==='1')confirmed((q.get('ref')||'').replace(/[^\w-]/g,''),q.get('home')==='1',q.get('preview')==='1');
+if(q.get('done')==='1')confirmed((q.get('ref')||'').replace(/[^\w-]/g,''),q.get('home')==='1',q.get('preview')==='1',q.get('time')==='1');
 $('goBtn').addEventListener('click',()=>{
- const h=isHome(),need=(h?['pdate','pwin']:[]).concat(['fname','lname','email','mobile','dob','addr','suburb','state','pc']);
+ const h=isHome(),live=isLive(),need=(h&&!live?['pdate','pwin']:[]).concat(['fname','lname','email','mobile','dob','addr','suburb','state','pc']);
  let first=null;const err=$('orderErr');
  const stop=(m,el)=>{err.textContent=m;err.style.display='block';el.closest('fieldset').scrollIntoView();el.focus({preventScroll:true})};
  if(!S.panel)return stop('Please choose your panel.',document.querySelector('input[name=panel]'));
  if(!S.sex)return stop('Please select male or female for your request form.',document.querySelector('input[name=sex]'));
+ if(live&&!V.slot)return stop(V.day?'Please choose your visit time.':'Please enter your postcode to see visit times.',$(V.day?'vSlots':'vpc').querySelector?.('button')||$('vpc'));
  need.forEach(id=>{const el=$(id),v=el.value.trim();const bad=!v||(id==='pc'&&v.length!==4)||(id==='email'&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))||(id==='mobile'&&v.replace(/\D/g,'').length<8);el.classList.toggle('err',bad);el.setAttribute('aria-invalid',bad);if(bad&&!first)first=el});
  if(first){err.textContent='Please complete the highlighted fields.';err.style.display='block';first.scrollIntoView({block:'center'});first.focus({preventScroll:true});return}
  const btn=$('goBtn'),v=id=>$(id).value.trim();
  btn.disabled=true;btn.textContent='One moment…';err.style.display='none';
  fetch('/api/protcl-order',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-  panel:S.panel,sex:S.sex,collection:h?'home':'clinic',preferredDate:h?v('pdate'):'',preferredTime:h?v('pwin'):'',
+  panel:S.panel,sex:S.sex,collection:h?'home':'clinic',preferredDate:h?v('pdate'):'',preferredTime:h?v('pwin'):'',startsAt:live?V.slot:'',
   firstName:v('fname'),lastName:v('lname'),email:v('email'),phone:v('mobile'),dob:v('dob'),
   address:v('addr'),suburb:v('suburb'),state:v('state'),postcode:v('pc')})})
   .then(r=>r.json().then(j=>({ok:r.ok,j})))
-  .then(res=>{if(!res.ok||!res.j.url)throw new Error((res.j&&res.j.error)||'We could not take your booking.');location.href=res.j.url})
+  .then(res=>{if(res.j&&res.j.code==='TIME_GONE')loadTimes(V.pc);if(!res.ok||!res.j.url)throw new Error((res.j&&res.j.error)||'We could not take your booking.');location.href=res.j.url})
   .catch(e=>{err.textContent=e.message||'We could not take your booking. Please call us on 02 9545 2940.';err.style.display='block';btn.disabled=false;total()});
 });
 total();

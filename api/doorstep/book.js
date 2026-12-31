@@ -1,4 +1,4 @@
-import { doorstep, doorstepConfigured, notConfigured, sendError } from '../../lib/doorstep.js';
+import { doorstep, doorstepConfigured, notConfigured, sendError, toE164Mobile } from '../../lib/doorstep.js';
 
 // Creates (or updates) the patient, books the slot, and attaches the referral if one was uploaded.
 // Patient details pass straight through to Doorstep and are never logged or stored here.
@@ -6,16 +6,6 @@ import { doorstep, doorstepConfigured, notConfigured, sendError } from '../../li
 const STATES = ['NSW', 'VIC', 'QLD', 'SA', 'WA', 'TAS', 'ACT', 'NT'];
 const MAX_DOC_BYTES = 3.5 * 1024 * 1024; // keeps the whole request under Vercel's 4.5 MB body limit
 const DOC_TYPES = ['application/pdf', 'image/jpeg', 'image/png'];
-
-export function toE164Mobile(input) {
-  const digits = String(input || '').replace(/[^\d+]/g, '');
-  let n = digits;
-  if (/^04\d{8}$/.test(n)) n = '+61' + n.slice(1);
-  else if (/^614\d{8}$/.test(n)) n = '+' + n;
-  else if (/^\+614\d{8}$/.test(n)) n = n;
-  else return null;
-  return n;
-}
 
 function bad(res, field, message) {
   return res.status(400).json({ error: { code: 'VALIDATION', field, message } });

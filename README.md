@@ -80,6 +80,18 @@ Without the two credentials, /book shows the "request a home visit" form instead
 
 Booking flow: postcode, then coverage check, then 14 days of live slots shown in the patient's local time, then patient details. The site creates or updates the patient, creates the booking with an idempotency key, and attaches the referral if one was uploaded. If a slot is taken in the meantime, the patient is asked to pick another time.
 
+### PROTCL page
+
+/protcl has its own Doorstep account, so its bookings show under PROTCL and turning it on doesn't change /book.
+
+| Name | Value |
+|---|---|
+| `DOORSTEP_PROTCL_CLIENT_ID` | Client ID for PROTCL's account |
+| `DOORSTEP_PROTCL_CLIENT_SECRET` | Its client secret |
+| `DOORSTEP_PROTCL_API_BASE` | `https://api.bookings.expresspathology.com.au` for real bookings. Unset means the sandbox, which the live site ignores |
+
+With these set, home visit patients choose a live morning time, and the visit is booked after payment with the request form attached. Without them, or where a postcode isn't covered, patients give a preferred time and the team confirms by phone.
+
 ## Tests, prices and test pages (Shopify)
 
 Every build reads the store's public product feed (`expresspathology.myshopify.com/products.json`), so names, prices and what each test includes always match Shopify. No token is needed. If the store can't be reached, the build uses `data/products.snapshot.json`.

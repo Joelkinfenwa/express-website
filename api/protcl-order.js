@@ -1,10 +1,14 @@
 // Orders from the PROTCL Health page (expresspathology.com.au/protcl).
 // The patient pays by card (panel price plus the home visit fee when chosen) through a Stripe
 // Checkout Session, and the webhook (order_type protcl_order) fulfils the order once it is paid.
+// `startsAt` is a live nurse time from Doorstep. It is checked again here, then booked by the webhook.
+// Without one, a home visit carries a preferred date and time for the team to confirm by phone.
 // On any host other than the live site (Vercel previews) no Stripe session is created: the order is
 // validated and sent to the confirmation screen, so the flow can be walked through without paying.
 import { stripe } from '../lib/stripe.js';
 import { PROTCL } from '../lib/protcl.mjs';
+import { visitsOn, visitTimes, visitTime } from '../lib/protcl-visits.js';
+import { toE164Mobile } from '../lib/doorstep.js';
 
 const LIVE_HOST = /^(www\.)?expresspathology\.com\.au$/;
 const ALLOWED_ORIGIN = /^https:\/\/(www\.)?expresspathology\.com\.au$/;
@@ -38,18 +42,34 @@ export default async function handler(req, res) {
   if (!STATES.includes(p.state)) return res.status(400).json({ error: 'Please select your state.' });
   if (!/^\d{4}$/.test(p.postcode)) return res.status(400).json({ error: 'Please enter a 4-digit postcode.' });
 
+  const startsAt = home ? str(body.startsAt, 40) : '';
+  let visit = null;
+  if (startsAt) {
+    if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?Z$/.test(startsAt)) return res.status(400).json({ error: 'Please choose a visit time.' });
+    if (!toE164Mobile(p.phone)) return res.status(400).json({ error: 'Please enter an Australian mobile number, so your nurse can reach you.' });
+    try {
+      const now = visitsOn() ? await visitTimes(p.postcode) : { slots: [] };
+      if (!now.slots.some((s) => +new Date(s) === +new Date(startsAt))) return res.status(409).json({ code: 'TIME_GONE', error: 'That time has just been taken. Please choose another.' });
+    } catch (e) {
+      console.error('protcl time check failed:', e.message);
+      return res.status(502).json({ code: 'TIMES_DOWN', error: 'We could not check that time. Please try again, or call us on 02 9545 2940.' });
+    }
+    visit = visitTime(startsAt, p.postcode);
+  }
+
   const reference = 'PT-' + Math.random().toString(36).slice(2, 7).toUpperCase();
-  const back = `/protcl?done=1&ref=${encodeURIComponent(reference)}${home ? '&home=1' : ''}`;
+  const back = `/protcl?done=1&ref=${encodeURIComponent(reference)}${home ? '&home=1' : ''}${visit ? '&time=1' : ''}`;
   if (process.env.VERCEL_ENV !== 'production' && !LIVE_HOST.test(String(req.headers.host || ''))) return res.status(200).json({ url: `${back}&preview=1`, reference, preview: true });
 
   const origin = ALLOWED_ORIGIN.test(String(req.headers.origin || '')) ? req.headers.origin : 'https://expresspathology.com.au';
   const items = [{ quantity: 1, price_data: { currency: 'aud', unit_amount: panel.p * 100, product_data: { name: `${panel.n} — PROTCL Health`, description: 'Private blood test. Results go to PROTCL Health.' } } }];
-  if (home) items.push({ quantity: 1, price_data: { currency: 'aud', unit_amount: PROTCL.homeFee * 100, product_data: { name: 'At-home nurse visit', description: 'A qualified nurse collects at your home or workplace. Exact time confirmed within 4 hours.' } } });
+  if (home) items.push({ quantity: 1, price_data: { currency: 'aud', unit_amount: PROTCL.homeFee * 100, product_data: { name: 'At-home nurse visit', description: visit ? `A qualified nurse collects at your home or workplace on ${visit.text}.` : 'A qualified nurse collects at your home or workplace. Exact time confirmed within 4 hours.' } } });
 
   try {
     const session = await stripe('POST', '/checkout/sessions', {
       mode: 'payment',
-      expires_at: Math.floor(Date.now() / 1000) + 3600,
+      // A chosen time isn't held while the patient pays, so that checkout closes sooner (Stripe's minimum is 30 minutes)
+      expires_at: Math.floor(Date.now() / 1000) + (visit ? 1860 : 3600),
       customer_email: p.email,
       client_reference_id: reference,
       success_url: `${origin}${back}`,
@@ -58,7 +78,8 @@ export default async function handler(req, res) {
       metadata: {
         order_type: 'protcl_order', reference, panel: panelKey,
         collection: home ? 'home' : 'clinic',
-        preferred_date: str(body.preferredDate, 10), preferred_time: str(body.preferredTime, 20),
+        preferred_date: visit ? visit.date : str(body.preferredDate, 10), preferred_time: visit ? visit.time : str(body.preferredTime, 20),
+        ...(visit ? { starts_at: startsAt } : {}),
         first_name: p.firstName, last_name: p.lastName, phone: p.phone, dob: p.dob, sex: p.sex,
         address: p.address, suburb: p.suburb, state: p.state, postcode: p.postcode
       },
