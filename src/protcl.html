@@ -95,10 +95,11 @@ fieldset{border:0;padding-bottom:26px;margin-bottom:26px;border-bottom:1px solid
 fieldset:last-child{border:0;margin:0;padding:0}
 legend{font-weight:600;font-size:20px;margin-bottom:14px}
 .choices{display:grid;gap:10px}
-.picked{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 14px;border:1.5px solid var(--line);border-radius:16px;padding:9px 17px;background:#fff;font-size:16px}
+.picked{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1.5px solid var(--line);border-radius:16px;padding:9px 17px;background:#fff;font-size:16px}
 .picked.on{border-color:var(--ink);background:var(--tint)}
 .picked b{font-weight:600}
-.picked span{flex:none;display:flex;align-items:center;gap:18px}
+.picked span{flex:none;display:flex;align-items:center;gap:16px}
+.picked strong:empty{display:none}
 .picked strong{font:600 16px "Instrument Sans",sans-serif}
 .picked a{display:inline-flex;align-items:center;min-height:46px;color:var(--link);font-weight:600;text-underline-offset:4px}
 #panelsH{outline:0}
